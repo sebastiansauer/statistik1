@@ -681,10 +681,11 @@ nimmt R "Frau" als *erste* Stufe bzw. als *Referenzgruppe*.
 "Mann" ist dann die zweite Stufe, 
 die in der Regression dann in Bezug zur Referenzgruppe gesetzt wird.
 `lm` wandelt uns diese Variable in `geschlechtMann` 
-um mit den zwei Stufen `0` (kein Mann, also Frau) und `1` (Mann). $\square$
+um mit den zwei Stufen `0` (kein Mann, also Frau) und `1` (Mann), s. @tbl-dummy-geschlecht. $\square$
 :::
 
 
+::::: {#tbl-dummy-geschlecht}
 :::: {layout="[ 40, 20, 40 ]"}
 ::: {#first-column}
 
@@ -722,6 +723,9 @@ d2[c(1,3)] |> knitr::kable()
 ```
 :::
 ::::
+
+Aus der Variable `geschlecht` (links) wird die Indikatorvariable `geschlechtMann` (rechts)
+:::::
 :::::
 
 :::{.callout-important}
@@ -831,6 +835,8 @@ Befragen wir dazu ein lineares Modell;
 in @tbl-lm_wetter_region sind für jeden Parameter der Punktschätzer (Koeffizient)
 und der zugehörige Schätzbereich (Konfidenzintervall) 
 mit Ober- und Untergrenze angegeben.
+Aus Platzgründen zeigt die Tabelle nur die ersten sechs der 16 Parameter;
+die übrigen Bundesländer lesen sich genauso.
 
 
 
@@ -843,13 +849,14 @@ lm_wetter_region <- lm(temp ~ region, data = wetter)
 ```{r}
 #| echo: false
 #| label: tbl-lm_wetter_region
-#| tbl-cap: "Modellparameter für `lm_wetter_region`"
+#| tbl-cap: "Modellparameter für `lm_wetter_region` (die ersten sechs Parameter)"
 #| message: false
 lm_wetter_region_params <- 
   parameters(lm_wetter_region) 
 
 lm_wetter_region_params |> 
   select(Parameter, Coefficient, CI_high, CI_low) |>
+  head(6) |> 
   print_md()
 ```
 
@@ -863,9 +870,10 @@ Allgemein gilt: Hat eine nominale Variable $k$ Stufen, so wird diese Variable vo
 
 
 Betrachten wir ein einfaches Beispiel, eine Tabelle mit der Spalte `Bundesland` -- aus Gründen der Einfachheit hier nur mit *drei* Bundesländern. 
-Damit `lm` arbeiten kann, wird `Bundesland` in *zwei* Indikatorvariablen umgewandelt.
+Damit `lm` arbeiten kann, wird `Bundesland` in *zwei* Indikatorvariablen umgewandelt, s. @tbl-dummy-bundesland.
 
 
+::::: {#tbl-dummy-bundesland}
 :::: {layout="[ 30, 10, 60 ]"}
 ::: {#first-column-bu}
 
@@ -899,6 +907,9 @@ d[c(1,3, 4)] |> knitr::kable()
 ```
 :::
 ::::
+
+Aus der Variable `Bundesland` (links) werden zwei Indikatorvariablen (rechts); Baden-Württemberg ist die Referenzgruppe
+:::::
 
 
 
@@ -1047,9 +1058,10 @@ parameters(lm_wetter_month_factor) |>
 ```{r}
 #| echo: false
 #| label: tbl-lm_wetter_month_factor
-#| tbl-cap: "Modellparameter von lm_wetter_month_factor (nur die ersten paar Parameter)"
+#| tbl-cap: "Modellparameter von `lm_wetter_month_factor` (die ersten sechs Parameter)"
 parameters(lm_wetter_month_factor) |> 
-  select(Parameter, Coefficient) 
+  select(Parameter, Coefficient) |> 
+  head(6)
 ```
 
 
@@ -1949,22 +1961,25 @@ yardstick::rmse(data = mariokart_test,
                estimate = lm_allin_predictions)  # Ihre Vorhersage
 ```
 
-```{r mae-rmse-lm-all-n}
+```{r}
 #| echo: false
+#| label: tbl-mae-rmse-allin
+#| tbl-cap: "Vorhersagefehler (MAE und RMSE) von `lm_allin` im Test-Sample"
 library(yardstick)
 
-yardstick::mae(data = mariokart_test,
-               truth = total_pr,  # echter Verkaufspreis
-               estimate = lm_allin_predictions) |>  # Ihre Vorhersage
-  knitr::kable()
-yardstick::rmse(data = mariokart_test,
-               truth = total_pr,  # echter Verkaufspreis
-               estimate = lm_allin_predictions)  |>  # Ihre Vorhersage
+bind_rows(
+  yardstick::mae(data = mariokart_test,
+                 truth = total_pr,  # echter Verkaufspreis
+                 estimate = lm_allin_predictions),  # Ihre Vorhersage
+  yardstick::rmse(data = mariokart_test,
+                  truth = total_pr,  # echter Verkaufspreis
+                  estimate = lm_allin_predictions)  # Ihre Vorhersage
+) |> 
   knitr::kable()
 ```
 
 
-Ihr mittlerer Vorhersagefehler (RMSE) liegt bei ca. 13 Dollar. Übrigens haben wir hier `yardstick::rmse` geschrieben und nicht nur `rmse`, 
+Ihr mittlerer Vorhersagefehler (RMSE) liegt bei ca. 13 Dollar, s. @tbl-mae-rmse-allin. Übrigens haben wir hier `yardstick::rmse` geschrieben und nicht nur `rmse`, 
 da es sowohl im Paket `performance` ( Teil des Metapakets `easystats`) als auch im Paket `yardstick` (Teil des Metapakets `tidymodels`) 
 einen Befehl des Namens `rmse` gibt. Name-Clash-Alarm! 
 R könnte daher den anderen `rmse` meinen als Sie, 
@@ -1973,6 +1988,7 @@ was garantiert zu Verwirrung führt. (Entweder bei R oder bei Ihnen.)
 >    [👩‍💼]{.content-visible when-format="html"}[\emoji{old-man}]{.content-visible when-format="pdf"} Ganz okay.
 
 Wie ist es um das R-Quadrat Ihrer Vorhersagen bestellt?
+@tbl-rsq-allin zeigt es.
 
 
 ```{r}
@@ -1984,8 +2000,10 @@ rsq(data = mariokart_test,
 ```
 
 
-```{r rsq-lm-all-in-preds}
+```{r}
 #| echo: false
+#| label: tbl-rsq-allin
+#| tbl-cap: "R-Quadrat von `lm_allin` im Test-Sample"
 # `rsq ` ist auch aus dem Paket yardstick:
 rsq(data = mariokart_test,
     truth = total_pr,  # echter Verkaufspreis

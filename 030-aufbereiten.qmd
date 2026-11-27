@@ -715,7 +715,8 @@ In @exr-umfrage-aufraeumen räumen Sie den Datensatz vollständig auf.
 
 ### Überblick
 
-@tbl-rohdaten-probleme fasst die typischen Probleme zusammen.
+@tbl-rohdaten-probleme fasst die typischen Probleme in den Werten zusammen,
+@tbl-rohdaten-einlesen typische Probleme beim Einlesen der Datei.
 
 | Problem | Erkennungszeichen | typische Entscheidung | R-Werkzeug |
 |:--------|:------------------|:----------------------|:-----------|
@@ -724,12 +725,18 @@ In @exr-umfrage-aufraeumen räumen Sie den Datensatz vollständig auf.
 | unplausible Werte | Wert ist unmöglich (z.$\,$B. negatives Alter) | korrigieren, wenn sicher, sonst `NA` | `summarise()`, `mutate()` |
 | Extremwerte | Wert weicht stark ab, ist aber möglich | prüfen, ob der Fall zur Fragestellung gehört | `arrange()`, `filter()` |
 | uneinheitliche Kodierung | zu viele Kategorien, Tippfehler | auf eine Schreibweise vereinheitlichen | `count()`, `mutate()` |
+
+: Typische Probleme in den Werten und wie man ihnen begegnet {#tbl-rohdaten-probleme}
+
+
+| Problem | Erkennungszeichen | typische Entscheidung | R-Werkzeug |
+|:--------|:------------------|:----------------------|:-----------|
 | Notiz-, Leer- oder Summenzeilen | zu wenige Spalten oder Zeilen, die keine Fälle sind | beim Einlesen überspringen bzw. herausfiltern | `skip =`, `filter()` |
 | unbrauchbare Spaltennamen | Leerzeichen, Klammern, Umlaute im Namen | umbenennen | `rename()` |
 | Fehlcodes | Werte wie `-99` oder `k.A.` | als fehlend kennzeichnen | `na = c(...)` |
 | Zahl als Text | Zahlenspalte hat den Typ `chr` | Ursache finden, Typ korrigieren | `glimpse()`, `type_convert()` |
 
-: Typische Probleme in Rohdaten und wie man ihnen begegnet {#tbl-rohdaten-probleme}
+: Typische Probleme beim Einlesen und wie man ihnen begegnet {#tbl-rohdaten-einlesen}
 
 
 :::{#exr-rohdaten-entscheidung}
@@ -756,7 +763,7 @@ d) Extremwert: möglich (z.$\,$B. Fernpendler), also nicht einfach löschen. Pr�
 ### Die Umfrage aufräumen
 Lesen Sie `umfrage_roh` so ein wie in @sec-einleseprobleme gezeigt.
 Räumen Sie den Datensatz dann vollständig auf, mit Hilfe des [Data-Dictionarys](https://github.com/sebastiansauer/statistik1/blob/main/data/umfrage_dictionary.md)
-und @tbl-rohdaten-probleme.
+sowie @tbl-rohdaten-probleme und @tbl-rohdaten-einlesen.
 Halten Sie jede Entscheidung als Kommentar im Code fest.
 Beantworten Sie anschließend die Frage des Kommilitonen: Wie lange pendeln die Befragten im Mittel?
 
@@ -1917,7 +1924,7 @@ die typischen Probleme (@sec-rohdaten-probleme) und die Verben (@sec-verben-date
 
 ### Der Arbeitsablauf
 
-1. **Aufgabe präzise formulieren.** Benennen Sie die Probleme und Ihre Entscheidungen in den Begriffen aus @tbl-rohdaten-probleme. Die KI kennt Ihre Forschungsfrage nicht.
+1. **Aufgabe präzise formulieren.** Benennen Sie die Probleme und Ihre Entscheidungen in den Begriffen aus @tbl-rohdaten-probleme und @tbl-rohdaten-einlesen. Die KI kennt Ihre Forschungsfrage nicht.
 2. **Code erhalten.**
 3. **Code lesen.** Übersetzen Sie jede Zeile in einen "und dann"-Satz. Taucht ein Schritt auf, den Sie nicht bestellt haben, fragen Sie nach.
 4. **Ergebnis prüfen.** Wie viele Zeilen hatte die Tabelle vorher, wie viele nachher? Welche Kategorien kommen vor? Ist die Größenordnung des Ergebnisses plausibel?

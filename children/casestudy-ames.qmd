@@ -134,16 +134,21 @@ Alles klar? Los geht's!
 
 Schauen Sie sich zu Beginn einmal die Verteilung der metrischen Variablen,
 z.$\,$B. mit `describe_distribution(d_train)` an.
+@tbl-ames-describe zeigt das Ergebnis für die AV `SalePrice` und fünf ausgewählte UV;
+`describe_distribution(d_train)` liefert dieselben Kennwerte für alle 38 metrischen Variablen.
 
-
-::: {.content-visible when-format="html" unless-format="epub"}
 
 ```{r}
 #| echo: false
-describe_distribution(d_train) |> print_md()
+#| label: tbl-ames-describe
+#| tbl-cap: "Verteilung ausgewählter metrischer Variablen in `d_train`"
+d_train |> 
+  select(SalePrice, OverallQual, GrLivArea, TotalBsmtSF, YearBuilt, LotArea) |> 
+  describe_distribution() |> 
+  select(Variable, Mean, SD, Min, Max, n) |> 
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |> 
+  knitr::kable(format.args = list(scientific = FALSE))
 ```
-
-:::
 
 ### Ein erstes Vorhersagemodell
 

@@ -1547,6 +1547,10 @@ Es zeigt die Verteilung des Abschlusspreises, gruppiert nach Anzahl Lenkräder (
 Trotzdem ist es guter Stil, `wheels` explizit mit `factor(wheels)` (verpackt in `mutate`) als nominale Variable zu kennzeichnen:
 Das dokumentiert Ihre Absicht und verhindert, dass spätere Analysen (z.$\,$B. Korrelationen oder Regressionsmodelle) `wheels` versehentlich als stetige Zahl behandeln.
 
+:::{.panel-tabset}
+
+### Boxplot
+
 ```{r}
 #| label: fig-box-wheels1
 #| fig-cap: "Abschlusspreis nach Anzahl von beigelegten Lenkrädern"
@@ -1554,6 +1558,31 @@ mariokart_no_extreme |>
   mutate(wheels = factor(wheels)) |>  # wheels als nominale Variable kennzeichnen
   ggboxplot(x = "wheels", y = "total_pr")
 ```
+
+### Raindrop-Diagramm
+
+Ein Raindrop-Diagramm (auch *Raincloud-Plot*) zeigt neben dem Boxplot auch die Dichte ("Wolke") und die Rohdaten ("Regentropfen", ein Punkt pro Spiel), s. @fig-rain-wheels1.
+So sieht man sofort, wie wenige Spiele mit 3 oder 4 Lenkrädern es gibt.
+
+```{r}
+#| label: fig-rain-wheels1
+#| fig-cap: "Abschlusspreis nach Anzahl von beigelegten Lenkrädern als Raindrop-Diagramm"
+library(ggdist)
+
+mariokart_no_extreme |>
+  mutate(wheels = factor(wheels)) |>
+  ggplot(aes(x = wheels, y = total_pr)) +
+  stat_halfeye(  # Wolke: Dichte, nach rechts versetzt
+    fill = mittelgrau, adjust = 0.6, width = 0.6,
+    justification = -0.2, .width = 0, point_colour = NA) +
+  geom_boxplot(width = 0.12, outlier.shape = NA) +  # Boxplot in der Mitte
+  stat_dots(  # Tropfen: ein Punkt pro Spiel, nach links
+    side = "left", justification = 1.15, binwidth = 0.6,
+    fill = dunkelgrau, colour = dunkelgrau) +
+  labs(x = "Anzahl Lenkräder", y = "Verkaufspreis (Dollar)")
+```
+
+:::
 
 Sie schließen aus dem Bild, dass Lenkräder und Preis (positiv) zusammenhängen.
 Allerdings scheint es wenig Daten für `wheels == 4` zu geben.

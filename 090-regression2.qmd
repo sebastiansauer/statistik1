@@ -48,7 +48,8 @@ library(ggpubr)  # Daten visualisieren, optional
 ```
 
 
-```{r libs-hidden}
+```{r}
+#| label: libs-hidden
 #| include: false
 library(ggpubr)
 library(plotly)
@@ -84,7 +85,8 @@ sondern auch mit Wetterdaten.
 
 
 
-```{r import-mariokart-csv}
+```{r}
+#| label: import-mariokart-csv
 mariokart_path <- "https://vincentarelbundock.github.io/Rdatasets/csv/openintro/mariokart.csv"
 mariokart <- read_csv(mariokart_path)
 
@@ -179,7 +181,8 @@ Hervorragend! An die Arbeit!
 
 ### Temperaturverlauf
 
-```{r fig-wetter-temp}
+```{r}
+#| label: fig-wetter-temp
 #| echo: false
 #| warning: false
 #| fig-cap: "Die Temperatur (Grad Celsius) steigt im Verlauf der Jahre"
@@ -203,7 +206,8 @@ ggplot(wetter_temp_jahr, aes(x = year, y = temp)) +
 
 ### Niederschlagsverlauf
 
-```{r fig-wetter-precip}
+```{r}
+#| label: fig-wetter-precip
 #| echo: false
 #| warning: false
 #| fig-cap: "Niederschlag pro Monat (mm) im Verlauf der Jahre"
@@ -249,7 +253,8 @@ p_wetter_temp_monat <- ggplot(wetter_temp_monat, aes(x = year, y = temp)) +
   theme_med(grid = "h")
 ```
 
-```{r fig-wetter-temp-monat}
+```{r}
+#| label: fig-wetter-temp-monat
 #| echo: false
 #| warning: false
 #| eval: !expr knitr:::is_html_output()
@@ -259,7 +264,8 @@ p_wetter_temp_monat <- ggplot(wetter_temp_monat, aes(x = year, y = temp)) +
 ggplotly(p_wetter_temp_monat)
 ```
 
-```{r fig-wetter-temp-monat-pdf}
+```{r}
+#| label: fig-wetter-temp-monat-pdf
 #| echo: false
 #| warning: false
 #| eval: !expr knitr:::is_latex_output()
@@ -272,7 +278,8 @@ p_wetter_temp_monat
 
 ### Monatsniederschlagsverlauf
 
-```{r fig-wetter-precip-monat}
+```{r}
+#| label: fig-wetter-precip-monat
 #| echo: false
 #| warning: false
 #| fig-cap: "Veränderung des Niederschlags pro Monat in Deutschland im Zeitverlauf"
@@ -1151,7 +1158,8 @@ Ein solches Modell kann auch als *Kovarianzanalyse* (engl. analysis of covarianc
 Ob sich die Niederschlagsmenge wohl unterschiedlich zwischen den Monaten entwickelt hat in den letzten gut 100 Jahren?
 Der Einfachheit halber greifen Sie sich nur zwei Monate heraus (Januar und Juli).
 
-```{r def-wetter-month}
+```{r}
+#| label: def-wetter-month
 wetter_month_1_7 <-
   wetter |> 
   filter(month == 1  | month == 7) 
@@ -1171,7 +1179,8 @@ Das kann praktisch sein, denn bei einer Faktorvariable ist immer klar, welche Au
 :::{#exm-factor1}
 ### Beispiele für Faktorvariablen
 
-```{r def-geschlecht-factor}
+```{r}
+#| label: def-geschlecht-factor
 geschlecht <- c("f", "f", "m")
 geschlecht_factor <- factor(geschlecht)
 geschlecht_factor
@@ -1190,7 +1199,8 @@ Möchten Sie die herausgefilterten Faktorstufen "löschen",
 so können Sie einfach die Faktorvariable neu definieren (mit `factor`).
 
 
-```{r wetter-month-1-7}
+```{r}
+#| label: wetter-month-1-7
 wetter_month_1_7 <-
   wetter |> 
   filter(month == 1  | month == 7) |> 
@@ -1232,7 +1242,8 @@ Die Modellgleichung von `lm_year_month` liest sich also so:
 >    Temperatur ist eine Funktion von der (zentrierten) Jahreszahl und des Monats
 
 
-```{r lm-year-month-def}
+```{r}
+#| label: lm-year-month-def
 lm_year_month <- lm(precip ~ year_c + month_factor, 
                     data = wetter_month_1_7)
 ```
@@ -1278,7 +1289,8 @@ Die Werte der Regressionskoeffizienten sind @tbl-lm-year-month entnommen.
 ### Niederschlag laut Modell Im Juli 2020?
 Hey R, berechne uns anhand neuer Daten den laut Modell zu erwartenden Niederschlag für Juli im Jahr 2020!
 
-```{r predict-lm-year-month}
+```{r}
+#| label: predict-lm-year-month
 neue_daten <- tibble(year_c = 2020-1951,
                      month_factor = factor("7"))
 predict(lm_year_month, newdata = neue_daten)
@@ -1368,7 +1380,8 @@ Nicht-parallele Regressionsgeraden erlauben wir,
 indem wir das Regressionsmodell wie folgt spezifizieren und visualisieren, s. @lst-lm-interact.
 
 
-```{r lm_year_month_interaktion}
+```{r}
+#| label: lm_year_month_interaktion
 #| lst-label: lst-lm-interact
 #| lst-cap: "Ein Interaktionsmodell spezifiziert man in dieser Art: y ~ x1 + x2 + x1:x2"
 lm_year_month_interaktion <- lm(
@@ -1378,7 +1391,8 @@ lm_year_month_interaktion <- lm(
 
 Visualisiert ist das Modell in @fig-wetter-interakt.
 
-```{r plot-lm_year_month_interaktion}
+```{r}
+#| label: plot-lm_year_month_interaktion
 #| results: hide
 #| eval: false
 plot(estimate_relation(lm_year_month_interaktion)) 
@@ -1776,7 +1790,8 @@ kommst du und wir berechnen die Güte deiner Vorhersagen in dem verbleibenden Te
 Diesen Teil nennen wir Test-Sample, alles klar?
 
 
-```{r mariokart-train-test}
+```{r}
+#| label: mariokart-train-test
 #| echo: false
 #| eval: false
 # library(readr)
@@ -1811,7 +1826,8 @@ mariokart_test <- read_csv("https://raw.githubusercontent.com/sebastiansauer/sta
 
 ::: {.content-visible when-format="pdf"}
 
-```{r import-mariokart-train-pdf}
+```{r}
+#| label: import-mariokart-train-pdf
 mariokart_train_path <- paste0( "https://raw.githubusercontent.com/sebastiansauer/",
 "statistik1/main/data/mariokart_train.csv")
 
@@ -1820,7 +1836,8 @@ mariokart_train <- read_csv(mariokart_train_path)
 
 Dann importieren wir auf gleiche Weise Test-Sample in R:
 
-```{r import-mariokart-test-pdf}
+```{r}
+#| label: import-mariokart-test-pdf
 mariokart_test_path <- paste0(
  "https://raw.githubusercontent.com/sebastiansauer/",
  "statistik1/main/data/mariokart_test.csv")
@@ -1836,7 +1853,8 @@ Alle Variablen rein in das Modell.
 Viel hilft viel, oder nicht?
 
 
-```{r lm-all-in}
+```{r}
+#| label: lm-all-in
 lm_allin <- lm(total_pr ~ ., data = mariokart_train)
 r2(lm_allin)  # aus easystats
 ```
@@ -1871,7 +1889,8 @@ um allgemeine Muster zu erkennen und damit exakte Prognosen zu erstellen.
 
 Probieren wir also die Vorhersage im Test-Sample:
 
-```{r lm-allin-predict-error}
+```{r}
+#| label: lm-allin-predict-error
 #| error: true
 predict(lm_allin, newdata = mariokart_test)
 ```
@@ -1893,7 +1912,8 @@ da diese Variablen oft zu Overfitting führen.
 Okay, also auf die Titelspalte sollten wir vielleicht besser verzichten.
 Nächster Versuch.
 
-```{r mariokart-train2}
+```{r}
+#| label: mariokart-train2
 mariokart_train2 <-
   mariokart_train |> 
   select(-c(title, id))
@@ -1910,7 +1930,8 @@ Das R-Quadrat ist durchaus ordentlich.
 >    [🤖]{.content-visible when-format="html"}[\emoji{robot}]{.content-visible when-format="pdf"} Das haben wir gut gemacht!
 
 
-```{r performance-lm-allin-no-title}
+```{r}
+#| label: performance-lm-allin-no-title
 performance::rmse(lm_allin_no_title_no_id)
 ```
 
@@ -2564,7 +2585,10 @@ list(
 )
 ```
 
-```{r quiz-kap-regr2, message=FALSE, results="asis"}
+```{r}
+#| label: quiz-kap-regr2
+#| message: false
+#| results: asis
 #| echo: false
 exams2forms(exrs_regr2, box = TRUE, check = TRUE)
 ```

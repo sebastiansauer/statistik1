@@ -100,3 +100,22 @@
 \makeatother
 
 
+
+% Listings (Quartos codelisting-Float) nicht gleiten lassen: Seit
+% specifics/listings-nummerieren.lua jede Code-Zelle nummeriert, wäre sonst
+% jede Zelle ein Float -- er verrutscht hinter den Folgetext und kann nicht
+% über einen Seitenumbruch laufen (lange Listings liefen unten aus der Seite).
+% So bleibt das Listing an Ort und Stelle; \caption funktioniert über
+% \@captype. \Needspace: Passen Beschriftung + ca. 4 Codezeilen nicht mehr
+% auf die Seite, beginnt das Listing auf der nächsten.
+\usepackage{needspace}
+\makeatletter
+\AtBeginDocument{%
+  \@ifundefined{codelisting}{}{%
+    \renewenvironment{codelisting}%
+      {\par\addvspace{\medskipamount}\Needspace{6\baselineskip}%
+       \def\@captype{codelisting}\let\centering\relax}%
+      {\par\addvspace{\medskipamount}}%
+  }%
+}
+\makeatother

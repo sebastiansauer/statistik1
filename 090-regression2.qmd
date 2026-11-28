@@ -6,12 +6,23 @@
 
 ## Einstieg
 
+Wird es in Deutschland eigentlich wärmer -- und wenn ja, um wie viel pro Jahr? Und regnet es im Juli anders als im Januar?
+Mit einem Geradenmodell können Sie solche Fragen beantworten, solange es um eine einzige metrische UV geht.
+Reale Fragen haben aber oft mehrere Einflussgrößen: das Jahr, den Monat, das Bundesland.
 
+:::{#exr-einstieg-regression2-koeffizienten}
+### Was sagen Achsenabschnitt und Steigung?
+Ein Geradenmodell sagt die Klausurpunkte anhand der Lernzeit vorher.
+Erläutern Sie in eigenen Worten, was der Achsenabschnitt und was die Steigung dieses Modells bedeuten.
+Und wann ist der Achsenabschnitt inhaltlich sinnvoll interpretierbar? $\square$
+:::
 
+:::{#exr-einstieg-regression2-r2}
+### Wie gut ist das Modell?
+Wie ist $R^2$ definiert, und was sagt ein $R^2$ von 0.2 über die Güte eines Geradenmodells aus? $\square$
+:::
 
-
-
-
+In diesem Kapitel lernen Sie, wie Sie auch binäre und nominale UV in ein Regressionsmodell aufnehmen, wie Sie mehrere UV kombinieren (inklusive Interaktionen) und wie Sie die Vorhersagegüte eines Modells in neuen Daten prüfen.
 
 
 ### Lernziele
@@ -130,7 +141,7 @@ wie gläsern man im Internet ist! $\square$
 :::
 
 
-![Prediction accuracy of regression for numeric attributes and traits expressed by the Pearson correlation coefficient between predicted and actual attribute values [@kosinski2013]](img/pnas.kosinski.1218772110fig03.jpeg){#fig-pnas1 width="50%"}
+![Prediction accuracy of regression for numeric attributes and traits expressed by the Pearson correlation coefficient between predicted and actual attribute values [@kosinski2013]](img/pnas.kosinski.1218772110fig03.jpeg){#fig-pnas1 width="50%" fig-alt="Horizontales Balkendiagramm der Vorhersagegenauigkeit (Pearson-Korrelation, 0 bis 1) für zehn Merkmale, darunter Alter, Intelligenz, Persönlichkeitszüge und Anzahl der Facebook-Freunde. Die Korrelationen liegen je nach Merkmal etwa zwischen 0.17 und 0.75; Alter wird mit 0.75 am genauesten vorhergesagt."}
 
 
 
@@ -172,6 +183,7 @@ Hervorragend! An die Arbeit!
 #| echo: false
 #| warning: false
 #| fig-cap: "Die Temperatur (Grad Celsius) steigt im Verlauf der Jahre"
+#| fig-alt: "Liniendiagramm der mittleren Jahrestemperatur in Deutschland über die Jahre (x: Jahr, y: Temperatur in Grad Celsius). Die graue Zeitreihe schwankt von Jahr zu Jahr, die blaue Trendlinie steigt erkennbar an, vor allem in den letzten Jahrzehnten."
 
 wetter_temp_jahr <- 
   wetter |>
@@ -195,6 +207,7 @@ ggplot(wetter_temp_jahr, aes(x = year, y = temp)) +
 #| echo: false
 #| warning: false
 #| fig-cap: "Niederschlag pro Monat (mm) im Verlauf der Jahre"
+#| fig-alt: "Liniendiagramm des mittleren monatlichen Niederschlags in Deutschland über die Jahre (x: Jahr, y: Niederschlag in mm). Die graue Zeitreihe schwankt stark, die blaue Trendlinie verläuft vergleichsweise flach."
 
 wetter_precip_jahr <- 
   wetter |>
@@ -241,6 +254,7 @@ p_wetter_temp_monat <- ggplot(wetter_temp_monat, aes(x = year, y = temp)) +
 #| warning: false
 #| eval: !expr knitr:::is_html_output()
 #| fig-cap: "Veränderung der Temperatur pro Monat in Deutschland im Zeitverlauf"
+#| fig-alt: "Zwölf Liniendiagramme, je eines pro Monat von Januar bis Dezember, mit der mittleren Temperatur in Deutschland über die Jahre (x: Jahr, y: Temperatur in Grad Celsius, eigene y-Achse je Monat). Je Monat zeigt eine graue Zeitreihe die jährlichen Werte und eine blaue Linie den Trend."
 
 ggplotly(p_wetter_temp_monat)
 ```
@@ -250,6 +264,7 @@ ggplotly(p_wetter_temp_monat)
 #| warning: false
 #| eval: !expr knitr:::is_latex_output()
 #| fig-cap: "Veränderung der Temperatur pro Monat in Deutschland im Zeitverlauf"
+#| fig-alt: "Zwölf Liniendiagramme, je eines pro Monat von Januar bis Dezember, mit der mittleren Temperatur in Deutschland über die Jahre (x: Jahr, y: Temperatur in Grad Celsius, eigene y-Achse je Monat). Je Monat zeigt eine graue Zeitreihe die jährlichen Werte und eine blaue Linie den Trend."
 #| fig-asp: 0.8
 
 p_wetter_temp_monat
@@ -261,6 +276,7 @@ p_wetter_temp_monat
 #| echo: false
 #| warning: false
 #| fig-cap: "Veränderung des Niederschlags pro Monat in Deutschland im Zeitverlauf"
+#| fig-alt: "Zwölf Liniendiagramme, je eines pro Monat von Januar bis Dezember, mit dem mittleren Niederschlag in Deutschland über die Jahre (x: Jahr, y: Niederschlag in mm). Die grauen Zeitreihen schwanken stark; die blauen Trendlinien verlaufen meist flach, im Januar leicht steigend, im Juli leicht fallend."
 #| fig-asp: 0.8
 
 wetter_precip_monat <- wetter |>
@@ -394,6 +410,9 @@ Komfortabel ist es, das Modell `lm_wetter1_pro_jahr` mit `plot(estimate_relation
 #| warning: false
 #| echo: false
 #| fig-cap: "Die Veränderung der mittleren Temperatur in Deutschland im Zeitverlauf [DWD2025]. Links: Jeder Punkt ist ein Tag (viel Overplotting, wenig nützlich). Rechts: Jeder Punkt ist ein Jahr (wetter_summ). Außerdem ist die Regressionsgerade dargestellt."
+#| fig-alt:
+#|   - "Streudiagramm mit einem Punkt pro Tag (x: Jahr, y: Temperatur in Grad Celsius) und blauer Regressionsgerade. Die Punkte überlagern sich so stark, dass kaum Struktur zu erkennen ist; die Gerade steigt leicht an."
+#|   - "Streudiagramm mit einem Punkt pro Jahr (x: Jahr, y: mittlere Temperatur in Grad Celsius) und blauer Regressionsgerade. Die Punkte streuen um die ansteigende Gerade, besonders die letzten Jahre liegen hoch."
 #| layout: [[45,-10, 45], [100]]
 #| out-width: 100%
 #| fig-subcap:
@@ -449,7 +468,7 @@ Diese Transformation bezeichnet man als *Zentrierung* (engl. centering) der Date
 
 :::: {.content-visible when-format="html" unless-format="epub"}
 
-![Du sollst nicht ein Modell weit außerhalb seines Datenbereichs extrapolieren](img/extrapolating.png){#fig-extrapolation width=75%}
+![Du sollst nicht ein Modell weit außerhalb seines Datenbereichs extrapolieren](img/extrapolating.png){#fig-extrapolation width=75% fig-alt="Strichzeichnung (xkcd): Eine Frau zeigt auf ein Diagramm, in dem die Zahl der Ehemänner von null auf eins gestiegen ist, und verlängert die Gerade weit nach oben. Sie schließt daraus auf über vier Dutzend Ehemänner im nächsten Monat – ein Beispiel für unsinnige Extrapolation."}
 ::::
 
 
@@ -522,9 +541,9 @@ Links ist eine grobe Temperaturrasterung zu sehen (Daten ab 1753) [@wikipedia_ze
 
 
 :::{#fig-temp-de}
-![Temperaturverlauf in Deutschland von 1753 bis 2020 [@earth_deutsch_2021]](img/temp-de.gif){width="50%"}
+![Temperaturverlauf in Deutschland von 1753 bis 2020 [@earth_deutsch_2021]](img/temp-de.gif){width="50%" fig-alt="Animierte Karte von Deutschland, die im Zeitverlauf die Abweichung der Lufttemperatur vom Mittel von 1951 bis 1980 als Farbraster zeigt; Blau steht für kälter, Rot für wärmer."}
 
-![](img/legende.png)
+![](img/legende.png){fig-alt="Farbskala von kälter (dunkelblau) über null Grad (hell) bis wärmer (dunkelrot), beschriftet von minus 2 bis plus 2 Grad Abweichung."}
 :::
 ::::
 
@@ -600,6 +619,9 @@ und zwar offenbar ein gutes halbes Grad, s. @fig-wetter2.
 #| label: fig-wetter2
 #| layout: [[45,-10, 45], [100]]
 #| fig-cap: "Modell: `temp ~ after_1950`, (a) Der Schätzbereich für den Parameter reicht von ca. 0.6 bis 0.9 Grad Unterschied. (b) Der Unterschied sieht in dieser Darstellung nicht groß aus."
+#| fig-alt:
+#|   - "Punkt-Intervall-Diagramm des Regressionskoeffizienten von after_1950TRUE mit 95-%-Konfidenzintervall (x: Koeffizient in Grad Celsius). Der blaue Punkt liegt bei etwa 0.75, das Intervall reicht ungefähr von 0.6 bis 0.9 und enthält nicht die Null."
+#|   - "Zwei Boxplots der Temperatur (y, Grad Celsius) für die Jahre bis 1950 (FALSE) und danach (TRUE). Blaue Punkte markieren die Mittelwerte und sind durch eine Linie verbunden; der Unterschied ist im Vergleich zur großen Streuung klein."
 #| fig-subcap: 
 #|   - "Mittelwertsunterschied als Regressionsparameter"
 #|   - "Mittelwertsunterschied als Verteilungsvergleich"
@@ -748,6 +770,7 @@ Der Mittelwert der 2. Gruppe entspricht der *Summe* aus Achsenabschnitt und dem 
 #| label: fig-binvar
 #| out-width: "75%"
 #| fig-cap: Sinnbild zur Interpretation eines linearen Modells mit binärer UV (reingezoomt, um den Mittelwertsunterschied hervorzuheben)
+#| fig-alt: "Streudiagramm der Julitemperatur in Bayern (y) für die Gruppen bis 1950 (x = 0) und nach 1950 (x = 1), Punkte mit horizontalem Versatz. Eine Gerade verbindet die beiden Gruppenmittelwerte; der Achsenabschnitt Beta 0 (orange) ist der Mittelwert bis 1950, der blaue Pfeil Beta 1 zeigt den Anstieg zum Mittelwert nach 1950."
 
 wetter4 <-
   wetter |> 
@@ -951,6 +974,7 @@ Am einfachsten verdeutlicht sich `lm_wetter_region` vielleicht mit einem Diagram
 #| label: fig-bin-nom
 #| out-width: 100%
 #| fig-cap: Sinnbild zur Interpretation eines linearen Modells mit nominaler UV (reingezoomt, um den Mittelwertsunterschied hervorzuheben). 
+#| fig-alt: "Punktdiagramm der mittleren Temperatur (x) für die Bundesländer (y). Baden-Württemberg ist die Referenzgruppe, ihr Mittelwert b0 wird durch eine orange gestrichelte senkrechte Linie markiert. Die übrigen Länder sind mit Strecken zu dieser Linie verbunden, deren Länge die Koeffizienten b1 bis b15 zeigt; Bayern und Thüringen liegen darunter, die meisten anderen darüber."
 
 wetter_summ <- 
   wetter |> 
@@ -1088,6 +1112,7 @@ wetter_summ2 <- wetter |>
 ```{r}
 #| label: fig-wetter-month
 #| fig-cap: "Niederschlagsmengen nach Monaten (Mittelwerte plus SD)"
+#| fig-alt: "Punkt-Intervall-Diagramm des Niederschlags (y) für die zwölf Monate (x). Die Punkte zeigen die Mittelwerte, die senkrechten Linien den Bereich Mittelwert plus minus eine Standardabweichung. Die Mittelwerte sind im Sommer, am höchsten im Juli, größer als in den übrigen Monaten; die Intervalle überlappen stark."
 #| fig-asp: 0.5
 
 ggerrorplot(data = wetter,
@@ -1277,6 +1302,7 @@ s. @fig-lm3: `plot(estimate_expectation(lm_year_month))`
 ```{r}
 #| label: fig-lm3
 #| fig-cap: "Niederschlag für Januar (month 1) und Juli (month 7) im Verlauf der Jahre. Man beachte, dass die Regressionsgeraden _parallel_ sind."
+#| fig-alt: "Streudiagramm des Niederschlags (y, mm) über dem zentrierten Jahr (x) für Januar (blaue Kreise) und Juli (orange Dreiecke) mit je einer Regressionsgeraden. Die beiden Geraden verlaufen parallel; die Juli-Gerade liegt höher."
 #| echo: false
 #| fig-asp: 0.5
 
@@ -1364,6 +1390,7 @@ plot(estimate_relation(lm_year_month_interaktion))
 #| label: fig-wetter-interakt
 #| fig-asp: 0.5
 #| fig-cap: "Niederschlag im Jahresverlauf und Monatsvergleich mit Interaktionseffekt: Die Veränderung im Verlauf der Jahre ist unterschiedlich für die Monate (Januar vs. Juli). Die beiden Regressionsgeraden sind _nicht_ parallel."
+#| fig-alt: "Streudiagramm des Niederschlags (y, mm) über dem zentrierten Jahr (x) für Januar (blaue Kreise) und Juli (orange Dreiecke) mit je einer Regressionsgeraden. Die Geraden sind nicht parallel: Die Januar-Gerade steigt, die Juli-Gerade fällt leicht."
 
 # Wie oben: Januar blau/Kreis, Juli orange/Dreieck; Label am Geradenende,
 # Schluessel im y-Titel (Untertitel), keine Legende.
@@ -1555,11 +1582,11 @@ lm3d <- lm(y ~ x1 + x2, data = df_3d)
 ::: {#fig-3d-regr-statisch layout-ncol=3}
 
 
-![Winkel 1](img/3d_scatter1.png)
+![Winkel 1](img/3d_scatter1.png){fig-alt="Dreidimensionales Streudiagramm mit Punkten, die dicht entlang einer geneigten Regressionsebene für y ~ x1 + x2 liegen (Ansicht aus Winkel 1)."}
 
-![Winkel 2](img/3d_scatter2.png)
+![Winkel 2](img/3d_scatter2.png){fig-alt="Dreidimensionales Streudiagramm mit Punkten, die dicht entlang einer geneigten Regressionsebene für y ~ x1 + x2 liegen (Ansicht aus Winkel 2)."}
 
-![Winkel 3](img/3d_scatter3.png)
+![Winkel 3](img/3d_scatter3.png){fig-alt="Dreidimensionales Streudiagramm mit Punkten, die dicht entlang einer geneigten Regressionsebene für y ~ x1 + x2 liegen (Ansicht aus Winkel 3)."}
 
 
 Ein lineares Modell, `y ~ x1 + x2` mit zwei UV im 3D-Raum.
@@ -1570,6 +1597,7 @@ Ein lineares Modell, `y ~ x1 + x2` mit zwei UV im 3D-Raum.
 
 ```{r}
 #| fig-cap: 2D-Diagramm für 3D-Modell
+#| fig-alt: "Streudiagramm von y (y-Achse) gegen x1 mit drei parallelen Vorhersagegeraden für x2 gleich minus 1 (orange), 0 (blau) und 1 (grün). Die Geraden steigen an, die Punkte liegen nahe an ihnen; je größer x2, desto höher die Gerade."
 #| echo: false
 #| out-width: 75%
 #| label: fig-3d-regr-2d
@@ -1617,7 +1645,7 @@ p_3d_2d
 
 #### 3D-Animation
 
-![Animation eines Regressionsmodells mit zwei metrischen UV, x1 und x2; y wird gut von den beiden UV erklärt](img/regression_plane_rotation.gif){#fig-regression-plane-rotation}
+![Animation eines Regressionsmodells mit zwei metrischen UV, x1 und x2; y wird gut von den beiden UV erklärt](img/regression_plane_rotation.gif){#fig-regression-plane-rotation fig-alt="Animation: Eine Regressionsebene für y in Abhängigkeit von x1 und x2 dreht sich im dreidimensionalen Raum; die Datenpunkte liegen eng an der Ebene."}
 
 
 
@@ -1627,6 +1655,7 @@ p_3d_2d
 
 ```{r}
 #| label: 2D-Diagramm für 3D-Modell
+#| fig-alt: "Streudiagramm von y gegen x1 mit drei parallelen Vorhersagegeraden für x2 gleich minus 1 (orange), 0 (blau) und 1 (grün). Die Geraden steigen an, je größer x2, desto höher die Gerade."
 #| echo: false
 lm3d_expect <- estimate_relation(lm3d)
 p_3d_2d  # Diagramm aus dem Chunk fig-3d-regr-2d
@@ -1690,12 +1719,12 @@ Verkaufspreis <- t(outer(start_seq, ship_seq,
 ::: {#fig-3d-regr-mario-statisch layout-ncol=3}
 
 
-![Winkel 1](img/3d_scatter_mario1.png)
+![Winkel 1](img/3d_scatter_mario1.png){fig-alt="Dreidimensionales Streudiagramm des Verkaufspreises (z-Achse) gegen Versandkosten und Startpreis von Mariokart-Auktionen mit Regressionsebene (Ansicht aus Winkel 1). Die Punkte streuen stark um die Ebene, einige Ausreißer liegen weit darüber."}
 
-![Winkel 2](img/3d_scatter_mario2.png)
+![Winkel 2](img/3d_scatter_mario2.png){fig-alt="Dreidimensionales Streudiagramm des Verkaufspreises (z-Achse) gegen Versandkosten und Startpreis von Mariokart-Auktionen mit Regressionsebene (Ansicht aus Winkel 2). Die Punkte streuen stark um die Ebene, einige Ausreißer liegen weit darüber."}
 
 
-![Winkel 3](img/3d_scatter_mario3.png)
+![Winkel 3](img/3d_scatter_mario3.png){fig-alt="Dreidimensionales Streudiagramm des Verkaufspreises (z-Achse) gegen Versandkosten und Startpreis von Mariokart-Auktionen mit Regressionsebene (Ansicht aus Winkel 3). Die Punkte streuen stark um die Ebene, einige Ausreißer liegen weit darüber."}
 
 Das Modell `lm_mario_2uv` mit 2 metrischen UV (und 1 metrische AV) als 3D-Diagramm
 
@@ -2141,6 +2170,24 @@ flowchart TD
 
 
 
+## Fazit
+
+In diesem Kapitel haben wir das einfache Geradenmodell erweitert: Mit binären, nominalen und mehreren UV lassen sich Mittelwertsunterschiede und Zusammenhänge im selben Modell untersuchen, und Interaktionen erlauben, dass der Effekt einer UV von einer anderen abhängt.
+Die große Botschaft: Ein Modell, das die Trainingsdaten gut beschreibt, muss neue Daten nicht gut vorhersagen -- prüfen Sie die Güte daher im Test-Sample.
+Damit haben Sie den Stoff des Moduls durchlaufen; im nächsten Kapitel wiederholen und festigen wir ihn.
+
+Das Wichtigste in Kürze:
+
+- **Konfidenzintervall**: Es gibt einen Schätzbereich plausibler Werte für einen Koeffizienten in der Population an; je schmaler, desto genauer die Schätzung, s. @def-konfidenzintervall.
+- **Zentrieren**: Zieht man von der UV einen Referenzwert (z.$\,$B. den Mittelwert) ab, ändert sich nur der Achsenabschnitt, der dann für diesen Referenzwert interpretierbar ist; die Steigung bleibt gleich.
+- **Binäre UV**: Eine Indikatorvariable mit den Werten 0 und 1 macht aus dem Regressionsmodell einen Vergleich von Gruppenmittelwerten, s. @def-binvar; der Achsenabschnitt ist der Mittelwert der Referenzgruppe, der Koeffizient die Differenz zur anderen Gruppe.
+- **Nominale UV**: Eine Variable mit $k$ Stufen wird in $k-1$ Indikatorvariablen umgewandelt; die Referenzgruppe steckt im Achsenabschnitt und ist bei `character` die alphabetisch erste Stufe, bei `factor` die erste Faktorstufe, vgl. @sec-faktorvar.
+- **Multiple Regression**: Mehrere UV trennt man in der Modellformel mit `+`; jeder Koeffizient gilt unter der Annahme, dass die übrigen UV null (bzw. den Referenzwert) haben, s. @def-mult-regr.
+- **Interaktion**: Sind die Regressionsgeraden verschiedener Gruppen nicht parallel, liegt ein Interaktionseffekt vor (in R `x1:x2`); dann gibt es nicht „den“ Effekt einer UV, s. @def-interakt.
+- **Wie viele UV?**: Wollen Sie möglichst gut vorhersagen, nehmen Sie UV auf, die Ursachen der AV sein dürften und präzise geschätzt werden; wollen Sie eine Theorie prüfen, nehmen Sie die UV, die die Theorie verlangt.
+- **Overfitting**: Die Modellgüte im Train-Sample ist oft zu optimistisch; ein Modell, das etwa Titel auswendig lernt, sagt neue Fälle schlecht vorher.
+- **Train- und Test-Sample**: Im Train-Sample sind UV und AV bekannt, im Test-Sample nur die UV, s. @def-trainsample und @def-testsample; die Vorhersagegüte prüft man im Test-Sample, z.$\,$B. mit `rsq` und `rmse` aus `yardstick`.
+
 ## Praxisbezug
 
 Ein Anwendungsbezug von moderner Datenanalyse ist es vorherzusagen, welche Kunden "abwanderungsgefährdet" sind, 
@@ -2161,7 +2208,7 @@ Das Team ist am Zusammenhang von Schnabellänge (*bill length*)
 und Schnabeltiefe (*bill depth*) interessiert, s. @fig-peng-bill.
 
 
-![Schnabellänge und Schnabeltiefe; @horst_statistics_2024](https://allisonhorst.github.io/palmerpenguins/reference/figures/culmen_depth.png){#fig-peng-bill width="50%"}
+![Schnabellänge und Schnabeltiefe; @horst_statistics_2024](https://allisonhorst.github.io/palmerpenguins/reference/figures/culmen_depth.png){#fig-peng-bill width="50%" fig-alt="Schematische Zeichnung eines Pinguinkopfes im Profil, die Schnabellänge (bill length) und Schnabeltiefe (bill depth) als Maße am Schnabel einzeichnet."}
 
 Das Team hat in schweißtreibender (eiszapfentreibender) Arbeit $n=344$ Tiere
 vermessen bei antarktischen Temperaturen. Hier sind die Daten:
@@ -2199,6 +2246,7 @@ Das ist bestimmt einen Nobelpreis wert  Schnell publizieren!
 #| label: fig-peng-simpson1
 #| out-width: 75%
 #| fig-cap: "Negativer Zusammenhang von Schanbellänge und Schnabeltiefe"
+#| fig-alt: "Streudiagramm der Schnabeltiefe gegen die Schnabellänge von Pinguinen mit einer Regressionsgeraden. Die Gerade fällt: Längere Schnäbel gehen insgesamt mit geringerer Schnabeltiefe einher."
 ggscatter(penguins, x = "bill_length_mm", y = "bill_depth_mm", 
           add = "reg.line")  # aus `ggpubr`
 ```
@@ -2228,6 +2276,7 @@ Es gibt einen *positiven* Zusammenhang von Schnabellänge und Schnabeltiefe, s. 
 
 ```{r}
 #| fig-cap: "Der Zusammenhang von Schnabellänge und Schnabeltiefe pro Gruppe von Pinguinen: Die Regressionsgerade pro Gruppe steigt. Hingegen sinkt die Regressionsgerade ohne Beachtung der Gruppen (schwarze gestrichelte Linie)"
+#| fig-alt: "Streudiagramm der Schnabeltiefe gegen die Schnabellänge für die Arten Adelie (orange Kreise), Chinstrap (blaue Dreiecke) und Gentoo (grüne Quadrate), jeweils mit steigender Regressionsgerade. Die schwarz gestrichelte Gerade über alle Pinguine fällt dagegen."
 #| label: fig-penguins-groups
 #| out-width: 75% 
 #| echo: false
@@ -2348,6 +2397,9 @@ Dann bleibt unklar, ob die Modellkoeffizienten belastbar, robust, stichhaltig si
 #| label: fig-confounder
 #| fig-asp: 0.8
 #| fig-cap: "Fügt man in ein Modell eine Variable hinzu, können sich die Koeffizienten massiv ändern. In beiden Diagrammen wurden die gleichen Daten verwendet. (a) starker positiver Zusammenhang, (b) kein Zusammenhang in beiden Gruppen"
+#| fig-alt:
+#|   - "Streudiagramm von y gegen x mit zwei Punktwolken (Gruppe A orange Kreise, Gruppe B blaue Dreiecke) und einer gemeinsamen Regressionsgeraden, die deutlich ansteigt."
+#|   - "Dasselbe Streudiagramm mit je einer Regressionsgeraden pro Gruppe. Beide Geraden verlaufen praktisch waagrecht; Gruppe B liegt insgesamt höher als Gruppe A."
 #| layout: [[45,-10, 45], [100]]
 #| out-width: 100%
 #| fig-subcap: 
@@ -2442,9 +2494,9 @@ Wenn Sie dran bleiben an der Statistik, wird der Erfolg sich einstellen, s. @fig
 
 :::{#fig-dranbleiben layout-ncol=2}
 
-![Sie gestern](img/meme-stat1.jpg){#fig-gestern}
+![Sie gestern](img/meme-stat1.jpg){#fig-gestern fig-alt="Meme: Ein junger Mann („Ich“) dreht sich nach einer Frau im roten Kleid („Party“) um, während seine Freundin („Statistik“) empört schaut."}
 
-![Sie morgen](img/meme-stat2.jpg){#fig-morgen}
+![Sie morgen](img/meme-stat2.jpg){#fig-morgen fig-alt="Meme: Ein junger Mann („Ich“) dreht sich nach einer Frau im roten Kleid („Statistik“) um, während seine Freundin („Party“) empört schaut."}
 
 Statistik, Sie und Party: Gestern und (vielleicht) morgen. 
 Wenn Sie dran bleiben, wird die Statistik Ihre beste Freundin [@imgflip2024].

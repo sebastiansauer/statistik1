@@ -2070,10 +2070,59 @@ Das Wichtigste in Kürze:
 - **Effektstärke**: Sie beschreibt die Größe eines Unterschieds unabhängig von der Einheit, s. @def-effektstaerke. Cohens *d* misst die Mittelwertsdifferenz in Standardabweichungen, s. @def-cohens-d.
 - **Common Language Effect Size (CLES)**: Sie gibt die Wahrscheinlichkeit an, dass ein zufällig gezogener Wert aus der einen Gruppe größer ist als einer aus der anderen, s. @def-cles. Je größer *d*, desto größer die CLES.
 
+## Praxisbezug
+
+Wann immer in den Nachrichten von "dem Durchschnitt" die Rede ist -- Durchschnittseinkommen, Durchschnittsmiete, Durchschnittsalter --,
+steckt dahinter eine Entscheidung für ein Punktmodell.
+Bei Einkommen und Vermögen, deren Verteilungen stark rechtsschief sind (wenige sehr hohe Werte, s. unser Hörsaal mit Mbappé),
+ist der Mittelwert deutlich größer als der Median.
+Deshalb berichten Statistikämter und Studien zu Einkommen häufig den Median
+oder gleich mehrere Quantile (s. @sec-median und @sec-lage).
+Wer die Lage einer Verteilung beurteilen soll, fragt daher zuerst: Welches Modell steckt hinter der Zahl?
+
+Auch Effektstärken (@sec-effektstaerken) sind in der Praxis unverzichtbar.
+Mit großen Stichproben wird fast jeder Unterschied "statistisch signifikant";
+ob er auch *praktisch bedeutsam* ist, sagt erst die Effektstärke.
+Ein Medikament, das den Blutdruck im Mittel um einen halben Millimeter senkt,
+ist vielleicht nachweisbar, aber nicht nützlich.
+
+
 ## Wie man mit Statistik lügt
 
-Es heißt, mit Statistik könne man vortrefflich lügen.
-Woran liegt das? Der Grund ist, dass die Statistik Freiheitsgrade lässt:
+Wer eine Botschaft verkaufen will, sucht sich das passende Lagemaß heraus.
+Die Wahl zwischen Mittelwert und Median ist dabei das Klassiker-Werkzeug.
+
+:::{#exm-luege-lagemass}
+### Gehälter im Start-up
+
+Ein Start-up wirbt um neue Mitarbeitende:
+"Bei uns verdient man im Schnitt 58 000 Euro im Jahr!"
+Die Gehälter der neun Beschäftigten und der Gründerin (in 1000 Euro):
+
+```{r}
+gehaelter <- c(28, 29, 30, 30, 31, 32, 33, 34, 35, 300)
+mean(gehaelter)
+median(gehaelter)
+```
+
+Beide Zahlen sind richtig berechnet.
+Der Mittelwert wird aber von einem einzigen Gehalt, dem der Gründerin, nach oben gezogen;
+neun von zehn Personen verdienen *weniger* als der "Durchschnitt".
+Der Median beschreibt das typische Gehalt deutlich ehrlicher.
+Umgekehrt würde ein Betriebsrat, der niedrige Gehälter beklagen will,
+vielleicht gerade den Median wählen, wenn sich der Mittelwert besser anhört.
+Ehrlich ist es, beide Maße und die Verteilung zu zeigen -- oder die Wahl zu begründen. $\square$
+:::
+
+:::{.callout-important}
+### Kritisch nachgefragt
+
+- Ist mit "Durchschnitt" der Mittelwert oder der Median gemeint?
+- Ist die Verteilung schief oder gibt es Extremwerte? Ein Histogramm klärt das schnell.
+- Wie stark unterscheiden sich Mittelwert und Median? Ein großer Abstand ist ein Warnsignal. $\square$
+:::
+
+Allgemeiner liegt der Grund für die Manipulierbarkeit darin, dass die Statistik Freiheitsgrade lässt:
 Es gibt nicht nur einen richtigen Weg, um eine statistische Analyse durchzuführen. 
 Viele Wege führen nach Rom (aber nicht alle).
 Um Manipulationsversuche abzuwehren oder einfache Fehler und Unschärfen ohne böse Absicht aufzudecken, 
@@ -2097,38 +2146,6 @@ was Sie nachprüfen sollten, um die Belastbarkeit einer Analyse sicherzustellen 
 Stellen Sie hohe Anforderungen an die Transparenz einer statistischen Analyse. Nur durch Nachprüfbarkeit können Sie sich von der Stichhaltigkeit der Ergebnisse und deren Interpretation überzeugen.
 :::
 
-
-
-## Vertiefung
-
-:::{#exm-survival1}
-### Survival-Tipp
-
-Eine Studentin aus dem Bachelorstudiengang *Angewandte Medien- und Wirtschaftspsychologie* mit Schwerpunkt *Data Science* berichtet ihre "Survival-Tipps" für Statistik.
-
-1. Wenn man mal nicht weiterkommt, hilft es auch mal ein paar Tage Abstand von R und Statistik zu nehmen. 
-2. Es hilft, sich während des Semesters neue Begriffe und ihre Erklärung zusammenschreiben.
-3. Gut ist auch, sich mit KommilitonInnen auszutauschen oder in höheren Semestern nach Tipps zu fragen. $\square$
-:::
-
-
->    [🧑‍🎓]{.content-visible when-format="html"}[\emoji{student}]{.content-visible when-format="pdf"} Irgendwie kann ich mir R-Code so schlecht merken.
-
->    [🧑‍🏫]{.content-visible when-format="html"}[\emoji{teacher}]{.content-visible when-format="pdf"} Frag doch mal ChatGPT oder einen anderen Chatbot -- dort bekommt man auch R-Code ausgegeben.
-
-
-
-
-
-:::{#exr-chatgpt}
-### Übungsfragen vom Chat-Bot
-
-Fragen Sie einen Chat-Bot wie ChatGPT nach Übungsaufgaben.
-Sie können sich an folgenden Prompt orientieren. 
-Empfehlenswert ist mit verschiedenen Prompts zu experimentieren.
-
->    [🧑‍🎓]{.content-visible when-format="html"}[\emoji{student}]{.content-visible when-format="pdf"} Ich bin Student in einem Bachelor-Studiengang. Gerade bereite ich mich auf die Klausur im Fach "Grundlagen der Statistik" vor. Bitte schreibe mir Aufgaben, die mir helfen, mich auf die Prüfung vorzubereiten. Die Fragen sollten folgende Themen beinhalten: Maße der zentralen Tendenz, Grundlagen von R, Skalenniveau (z.$\,$B. Nominalskala vs. Intervallskala), Verteilungsformen, Normalverteilungen, *z*-Werte. Bitte schreibe die Aufgabe im Stil von Richtig-Falsch-Aufgaben. Schreibe ca. 10 Aufgaben.  $\square$
-:::
 
 
 ## Quiz
@@ -2205,6 +2222,38 @@ Schauen Sie sich auch mal auf [sebastiansauer.github.io/datenwerk](https://sebas
 Mittlerweile verfügen Sie einige wesentliche Werkzeuge des Datenjudo. [Hier](https://sebastiansauer.github.io/data_se/2022/02/23/data-sets-for-for-teaching/) finden Sie einen Überblick an Datensätze, die Sie nach Herzenslust analysieren können.^[<https://sebastiansauer.github.io/data_se/2022/02/23/data-sets-for-for-teaching/>] $\square$
 :::
 
+:::
+
+
+## Vertiefung 
+
+:::{#exm-survival1}
+### Survival-Tipp
+
+Eine Studentin aus dem Bachelorstudiengang *Angewandte Medien- und Wirtschaftspsychologie* mit Schwerpunkt *Data Science* berichtet ihre "Survival-Tipps" für Statistik.
+
+1. Wenn man mal nicht weiterkommt, hilft es auch mal ein paar Tage Abstand von R und Statistik zu nehmen. 
+2. Es hilft, sich während des Semesters neue Begriffe und ihre Erklärung zusammenschreiben.
+3. Gut ist auch, sich mit KommilitonInnen auszutauschen oder in höheren Semestern nach Tipps zu fragen. $\square$
+:::
+
+
+>    [🧑‍🎓]{.content-visible when-format="html"}[\emoji{student}]{.content-visible when-format="pdf"} Irgendwie kann ich mir R-Code so schlecht merken.
+
+>    [🧑‍🏫]{.content-visible when-format="html"}[\emoji{teacher}]{.content-visible when-format="pdf"} Frag doch mal ChatGPT oder einen anderen Chatbot -- dort bekommt man auch R-Code ausgegeben.
+
+
+
+
+
+:::{#exr-chatgpt}
+### Übungsfragen vom Chat-Bot
+
+Fragen Sie einen Chat-Bot wie ChatGPT nach Übungsaufgaben.
+Sie können sich an folgenden Prompt orientieren. 
+Empfehlenswert ist mit verschiedenen Prompts zu experimentieren.
+
+>    [🧑‍🎓]{.content-visible when-format="html"}[\emoji{student}]{.content-visible when-format="pdf"} Ich bin Student in einem Bachelor-Studiengang. Gerade bereite ich mich auf die Klausur im Fach "Grundlagen der Statistik" vor. Bitte schreibe mir Aufgaben, die mir helfen, mich auf die Prüfung vorzubereiten. Die Fragen sollten folgende Themen beinhalten: Maße der zentralen Tendenz, Grundlagen von R, Skalenniveau (z.$\,$B. Nominalskala vs. Intervallskala), Verteilungsformen, Normalverteilungen, *z*-Werte. Bitte schreibe die Aufgabe im Stil von Richtig-Falsch-Aufgaben. Schreibe ca. 10 Aufgaben.  $\square$
 :::
 
 

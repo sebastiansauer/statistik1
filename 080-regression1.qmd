@@ -1134,6 +1134,16 @@ Das Wichtigste in Kürze:
 - **Modellgüte $R^2$**: $R^2$ gibt an, um welchen Anteil das Modell die Fehlerstreuung gegenüber dem Nullmodell verringert, s. @def-r2. Es liegt zwischen 0 und 1; bei $y \sim x$ gilt $R^2 = r_{xy}^2$.
 - **Interpretation**: Achsenabschnitt und Steigung sind nur eingeschränkt interpretierbar und nicht kausal zu verstehen, s. @sec-interpret-reg-mod. Der Zusammenhang von $r$ und $R^2$ ist nicht linear, s. @fig-r-r2.
 
+## Praxisbezug
+
+Regressionsmodelle sind das Standardwerkzeug, um Dinge vorherzusagen:
+Wie viel Strom wird morgen verbraucht, welchen Preis erzielt ein Gebrauchtwagen, wie viele Kunden erwarten wir im nächsten Monat?
+In all diesen Fällen schätzt man aus vorhandenen Daten eine Gerade und liest damit Vorhersagen für neue Fälle ab.
+Wichtig ist, die Grenzen des Modells zu kennen: 
+Wie gut (Modellgüte, $R^2$) und für welchen Wertebereich der UV die Gerade trägt -- 
+außerhalb davon ("Extrapolation") sind Vorhersagen riskant.
+
+
 ## Wie man mit Statistik lügt
 
 
@@ -1238,7 +1248,7 @@ In Worten:
 >    Der vorhergesagte Gesamtpreis eines Spiels liegt bei `r round(coef(lm3)[1])` Dollar "Sockelbetrag" plus `r round(coef(lm3)[2])` mal die Versandkosten.
 
 
-### Vertiefung
+### Erwartete Werte schätzen
 
 Man kann sich die erwarteten Werte ("expectations") des Verkaufspreises in Abhängigkeit vom Wert der UV (`ship_pr`) auch schätzen ("to estimate") lassen, und zwar so mit `estimate_expectation(lm3)`, s. @tbl-lm3-expect.
 
@@ -1393,6 +1403,32 @@ vielleicht können Sie einige Aufgaben nicht lösen.
 Ignorieren Sie einfach diese Aufgaben.
 
 
+
+## Vertiefung
+
+### Einflussreiche Beobachtungen
+
+Auch eine Regressionsgerade lässt sich von einzelnen Beobachtungen stark lenken, 
+vor allem von Beobachtungen mit extremen Werten der UV oder der AV.
+Im Mariokart-Datensatz zeigt sich das an der Regression des Gesamtpreises auf die Versandkosten:
+
+```{r}
+#| echo: true
+#| lst-label: lst-lm-einfluss
+#| lst-cap: Regression von Gesamtpreis auf Versandkosten, mit und ohne die zwei Extremauktionen
+lm_alle <- lm(total_pr ~ ship_pr, data = mariokart)
+lm_ohne <- lm(total_pr ~ ship_pr, data = filter(mariokart, total_pr < 100))
+
+coef(lm_alle)
+coef(lm_ohne)
+```
+
+Mit allen Auktionen steigt der Gesamtpreis pro Dollar Versandkosten um 4.3 Dollar ($R^2=0.29$).
+Ohne die zwei Auktionen mit Preisen über 100 Dollar beträgt die Steigung nur noch etwa 0.06 Dollar, 
+und $R^2$ fällt praktisch auf null.
+Zwei Beobachtungen haben also das gesamte Modell bestimmt.
+Daher gilt: Vor dem Interpretieren eines Regressionsmodells ein Streudiagramm betrachten
+und prüfen, ob einzelne Punkte das Ergebnis dominieren. $\square$
 
 ## Literaturhinweise
 

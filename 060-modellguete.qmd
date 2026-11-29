@@ -1516,34 +1516,6 @@ Ehrlich ist, mehrere Maße zu berichten oder die Wahl zu begründen. $\square$
 - Hängt das Ergebnis an wenigen Einzelfällen? Ein Blick auf die Rohdaten (z.$\,$B. ein Diagramm) hilft. $\square$
 :::
 
-## Vertiefung
-
-### Warum durch $n-1$ teilen?
-
-Die Stichprobenvarianz teilt durch $n-1$ statt durch $n$.
-Der Grund: Die Abweichungen werden vom *Stichproben*mittelwert gemessen, 
-und dieser liegt per Konstruktion näher an den Daten als der (unbekannte) Mittelwert der Population.
-Teilte man durch $n$, würde man die Streuung der Population im Schnitt etwas unterschätzen.
-Man kann das selbst ausprobieren:
-
-```{r}
-#| echo: true
-#| lst-label: lst-var-n1
-#| lst-cap: Varianz mit Teiler n bzw. n-1 im Vergleich zur wahren Varianz (Simulation)
-set.seed(42)
-sim <- replicate(10000, {
-  x <- rnorm(n = 5, mean = 0, sd = 1)  # wahre Varianz: 1
-  c(durch_n = sum((x - mean(x))^2) / 5,
-    durch_n_minus_1 = sum((x - mean(x))^2) / 4)
-})
-rowMeans(sim)  # mittlere Schätzung über 10000 Stichproben
-```
-
-Der Teiler $n$ liegt systematisch zu niedrig (bei $n=5$ im Schnitt bei etwa 0.8), 
-der Teiler $n-1$ trifft die wahre Varianz von 1 im Mittel recht gut.
-Für große Stichproben spielt der Unterschied kaum eine Rolle. $\square$
-
-
 ## Quiz
 
 ```{r}
@@ -1684,6 +1656,34 @@ um ein tieferes Verständnis für die Lebenszufriedenheit in verschiedenen Länd
 
 :::::::
 
+
+
+## Vertiefung
+
+### Warum durch $n-1$ teilen?
+
+Die Stichprobenvarianz teilt durch $n-1$ statt durch $n$.
+Der Grund: Die Abweichungen werden vom *Stichproben*mittelwert gemessen, 
+und dieser liegt per Konstruktion näher an den Daten als der (unbekannte) Mittelwert der Population.
+Teilte man durch $n$, würde man die Streuung der Population im Schnitt etwas unterschätzen.
+Man kann das selbst ausprobieren:
+
+```{r}
+#| echo: true
+#| lst-label: lst-var-n1
+#| lst-cap: Varianz mit Teiler n bzw. n-1 im Vergleich zur wahren Varianz (Simulation)
+set.seed(42)
+sim <- replicate(10000, {
+  x <- rnorm(n = 5, mean = 0, sd = 1)  # wahre Varianz: 1
+  c(durch_n = sum((x - mean(x))^2) / 5,
+    durch_n_minus_1 = sum((x - mean(x))^2) / 4)
+})
+rowMeans(sim)  # mittlere Schätzung über 10000 Stichproben
+```
+
+Der Teiler $n$ liegt systematisch zu niedrig (bei $n=5$ im Schnitt bei etwa 0.8), 
+der Teiler $n-1$ trifft die wahre Varianz von 1 im Mittel recht gut.
+Für große Stichproben spielt der Unterschied kaum eine Rolle. $\square$
 
 
 ## Literaturhinweise

@@ -1,4 +1,32 @@
+---
+# quarto-live: interaktive R-Zellen (webR), s. 030-aufbereiten.qmd
+filters:
+  - live
+ojs-engine: true
+resources:
+  - data/mariokart.csv   # damit die CSV-Datei mit ins _book kopiert wird
+webr:
+  resources:
+    - data/mariokart.csv
+---
+
 # Punktmodelle 1 {#sec-punktmodelle1}
+
+{{< include children/webr-knitr.qmd >}}
+
+::: {.content-visible when-format="html"}
+```{webr}
+#| edit: false
+#| echo: false
+#| output: false
+# Unsichtbare Vorbereitung für die interaktiven R-Zellen (WebR):
+# Daten so einlesen wie im Buch (ohne Zeilennummer und Titel)
+mariokart <- read.csv("data/mariokart.csv")
+mariokart$V1 <- NULL
+mariokart$title <- NULL
+```
+:::
+
 
 
 
@@ -596,6 +624,17 @@ das `1e6` ist zu lesen als "1 Mal 10 hoch 6, also mit 6 im *E*xponenten".
 
 Der Mittelwert im Hörsaal beträgt also `r scales::label_comma()(einkommen_mw)` Euro, etwas mehr als eine Million.
 Ist das ein gutes Modell für das typische Vermögen im Hörsaal?^[Nein. Es beschreibt weder das Vermögen der Studierenden noch das des Fußballers gut.]
+
+
+::: {.content-visible when-format="html"}
+Probieren Sie den Unterschied selbst aus: Der folgende Code läuft direkt hier im Browser. Ändern Sie z.$\,$B. das Einkommen des Fußballers und vergleichen Sie Mittelwert und Median.
+
+```{webr}
+einkommen <- c(rep(1000, 100), 120e6)  # 100 Studis, 1 Fußballer
+mean(einkommen)
+median(einkommen)
+```
+:::
 
 
 ### Der Mittelwert als lineares Modell

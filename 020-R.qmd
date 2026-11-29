@@ -1,5 +1,32 @@
+---
+# quarto-live: interaktive R-Zellen (webR), s. 030-aufbereiten.qmd
+filters:
+  - live
+ojs-engine: true
+resources:
+  - data/mariokart.csv   # damit die CSV-Datei mit ins _book kopiert wird
+webr:
+  resources:
+    - data/mariokart.csv
+---
 
 # Daten einlesen {#sec-dateneinlesen}
+
+{{< include children/webr-knitr.qmd >}}
+
+::: {.content-visible when-format="html"}
+```{webr}
+#| edit: false
+#| echo: false
+#| output: false
+# Unsichtbare Vorbereitung für die interaktiven R-Zellen (WebR):
+# Daten so einlesen wie im Buch (ohne Zeilennummer und Titel)
+mariokart <- read.csv("data/mariokart.csv")
+mariokart$V1 <- NULL
+mariokart$title <- NULL
+```
+:::
+
 
 
 
@@ -1072,6 +1099,16 @@ x <- c(1, 2, 3)
 ```{r}
 x - mean(x)
 ```
+
+
+::: {.content-visible when-format="html"}
+Probieren Sie es selbst aus: Der folgende Code läuft direkt hier im Browser (klicken Sie auf *Run Code*). Ändern Sie die Werte von `x` und rechnen Sie erneut.
+
+```{webr}
+x <- c(1, 2, 3)
+x - mean(x)
+```
+:::
 
 
 Etwas eleganter ausgedrückt: 

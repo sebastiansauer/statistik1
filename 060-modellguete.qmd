@@ -1422,6 +1422,18 @@ Man kann jede Normalverteilung in eine Standardnormalverteilung überführen mit
 
 
 
+## Praxisbezug
+
+Streuung ist in der Praxis oft wichtiger als der Mittelwert.
+Zwei Lieferdienste mit gleicher mittlerer Lieferzeit von 30 Minuten sind keineswegs gleich gut,
+wenn der eine fast immer nach 25 bis 35 Minuten liefert und der andere mal nach 10, mal nach 90 Minuten.
+In der Qualitätssicherung werden Fertigungsprozesse deshalb über ihre Standardabweichung überwacht;
+in der Finanzwelt dient die Streuung von Renditen als Maß für das Risiko einer Geldanlage.
+Auch die *z*-Transformation begegnet Ihnen ständig:
+Wo Werte aus verschiedenen Skalen verglichen werden müssen (z.$\,$B. Punkte in zwei Klausuren), 
+macht sie diese vergleichbar.
+
+
 ## Wie man mit Statistik lügt
 
 Sie kennen jetzt mehrere Streuungsmaße: Spannweite, MAA, IQR, Varianz und SD.
@@ -1503,6 +1515,34 @@ Ehrlich ist, mehrere Maße zu berichten oder die Wahl zu begründen. $\square$
 - Wie sähe das Ergebnis mit einem anderen Maß aus?
 - Hängt das Ergebnis an wenigen Einzelfällen? Ein Blick auf die Rohdaten (z.$\,$B. ein Diagramm) hilft. $\square$
 :::
+
+## Vertiefung
+
+### Warum durch $n-1$ teilen?
+
+Die Stichprobenvarianz teilt durch $n-1$ statt durch $n$.
+Der Grund: Die Abweichungen werden vom *Stichproben*mittelwert gemessen, 
+und dieser liegt per Konstruktion näher an den Daten als der (unbekannte) Mittelwert der Population.
+Teilte man durch $n$, würde man die Streuung der Population im Schnitt etwas unterschätzen.
+Man kann das selbst ausprobieren:
+
+```{r}
+#| echo: true
+#| lst-label: lst-var-n1
+#| lst-cap: Varianz mit Teiler n bzw. n-1 im Vergleich zur wahren Varianz (Simulation)
+set.seed(42)
+sim <- replicate(10000, {
+  x <- rnorm(n = 5, mean = 0, sd = 1)  # wahre Varianz: 1
+  c(durch_n = sum((x - mean(x))^2) / 5,
+    durch_n_minus_1 = sum((x - mean(x))^2) / 4)
+})
+rowMeans(sim)  # mittlere Schätzung über 10000 Stichproben
+```
+
+Der Teiler $n$ liegt systematisch zu niedrig (bei $n=5$ im Schnitt bei etwa 0.8), 
+der Teiler $n-1$ trifft die wahre Varianz von 1 im Mittel recht gut.
+Für große Stichproben spielt der Unterschied kaum eine Rolle. $\square$
+
 
 ## Quiz
 

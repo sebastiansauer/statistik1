@@ -720,6 +720,17 @@ und auf die Schwere des Corona-Verlaufs
 
 
 
+## Praxisbezug
+
+Zusammenhänge sind das tägliche Brot der Praxis:
+Hängt die Werbeausgabe mit dem Umsatz zusammen, die Lernzeit mit der Note, die Dauer eines Online-Angebots mit seinem Endpreis?
+Eine Korrelation ist dabei meist der erste Blick auf die Daten.
+Sie sagt, ob zwei Größen "gemeinsam schwanken", aber nicht, *warum*.
+Für Prognosen ist das schon nützlich: 
+Wer weiß, dass zwei Größen eng zusammenhängen, kann die eine aus der anderen vorhersagen -- 
+das ist der Einstieg in die Regression, der nächste Schritt dieses Buchs.
+
+
 ## Wie man mit Statistik lügt
 
 ### Einschränkung der Spannweite
@@ -1066,6 +1077,37 @@ Oder Sie suchen nach einer Lösung anhand von Konzepten bzw. R-Befehlen, die Sie
 ::::
 
 
+
+## Vertiefung
+
+### Wenn zwei Auktionen die Korrelation machen
+
+Die Pearson-Korrelation reagiert empfindlich auf Extremwerte.
+Im Datensatz `mariokart` hängt der Gesamtpreis mit den Versandkosten zusammen:
+
+```{r}
+#| echo: true
+#| lst-label: lst-cor-ausreisser
+#| lst-cap: Korrelation von Gesamtpreis und Versandkosten, mit und ohne die zwei Extremauktionen
+mario_ohne <- mariokart |> filter(total_pr < 100)  # ohne die zwei Pakete mit Ausreißerpreis
+
+cor(mariokart$total_pr, mariokart$ship_pr)  # alle Auktionen
+cor(mario_ohne$total_pr, mario_ohne$ship_pr)  # ohne die zwei Ausreißer
+```
+
+Aus einer mittleren Korrelation von $r=0.54$ wird ohne die beiden Auktionen mit Preisen über 100 Dollar 
+praktisch *keine* Korrelation ($r=0.02$).
+Zwei von 143 Beobachtungen entscheiden also über das Ergebnis.
+Eine robuste Alternative ist die *Rangkorrelation* nach Spearman, die nur die Rangplätze der Werte nutzt 
+und daher kaum auf Extremwerte reagiert:
+
+```{r}
+#| echo: true
+cor(mariokart$total_pr, mariokart$ship_pr, method = "spearman")
+```
+
+Die Rangkorrelation liegt nahe 0 -- sie bestätigt, dass der Zusammenhang an den beiden Ausreißern hängt.
+Einen Blick auf das Streudiagramm sollte man daher nie sparen (vgl. auch @Anscombe_1973). $\square$
 
 ## Literaturhinweise
 

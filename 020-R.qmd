@@ -1341,6 +1341,7 @@ d <- mariokart
 
 
 Eine Data-Dictionary für `mariokart` findet sich in @sec-data-dict.
+Eine Übersicht aller Wege, den Datensatz zu importieren (R-Paket, Webseite, GitHub, lokal), finden Sie in @sec-mariokart-importieren.
 [Online](https://vincentarelbundock.github.io/Rdatasets/doc/openintro/mariokart.html) findet sich eine Erklärung (Data-Dictionary) des Datensatzes.^[<https://vincentarelbundock.github.io/Rdatasets/doc/openintro/mariokart.html>]
 
 
@@ -2053,38 +2054,90 @@ s. @fig-arnie.
 
 
 
-### Benötigte Daten
+### Benötigte Daten {#sec-mariokart-importieren}
 
-Sie benötigen in den meisten Kapiteln dieses Buches den Datensatz `mariokart`, 
-der entweder online^[ über diese Internetadresse: <https://vincentarelbundock.github.io/Rdatasets/csv/openintro/mariokart.csv>] oder über R-Paket `openintro` importiert werden kann.
+Sie benötigen in den meisten Kapiteln dieses Buches den Datensatz `mariokart` [@openintro]. 
+Dieser Abschnitt ist die *zentrale Stelle*, an der der Import erklärt wird; 
+die anderen Kapitel verweisen hierher.
+Es gibt vier Wege, die Daten in R zu bekommen. 
+Alle liefern (bis auf Kleinigkeiten, s. unten) dieselbe Tabelle mit 143 Zeilen (Auktionen).
+Ein Data-Dictionary finden Sie in @sec-data-dict.
 
-Import via Download:
+Wir verwenden in diesem Buch als Standard die Variante 2 (Download von einer Webseite),
+da sie ohne weitere Vorbereitung funktioniert (außer einer Internetverbindung).
+Die Pakete `tidyverse` und `easystats` müssen dafür bereits gestartet sein, s. @sec-r-pckgs.
 
-::: {.content-visible when-format="html"}
+**Variante 1: Aus dem R-Paket `openintro`**
+
+Der Datensatz "wohnt" im R-Paket `openintro`. 
+Das Paket muss installiert sein (einmalig: `install.packages("openintro")`).
+
 ```{r}
-#| label: import-mariokart-html
-mariokart <- read_csv("https://vincentarelbundock.github.io/Rdatasets/csv/openintro/mariokart.csv")
+#| eval: false
+data("mariokart", package = "openintro")
 ```
-:::
 
-::: {.content-visible when-format="pdf"}
+Diese Variante braucht kein Internet beim Importieren (nur beim einmaligen Installieren des Pakets).
+Zu beachten: Hier sind Textspalten wie `cond` als *Faktor* gespeichert, in den anderen Varianten als Text (`chr`).
+Mit `help(mariokart)` öffnet sich die Hilfeseite zum Datensatz.
+
+**Variante 2: Von einer Webseite (Standard in diesem Buch)**
+
+Der Datensatz ist auch als CSV-Datei online verfügbar, 
+bereitgestellt von der Sammlung *Rdatasets*.^[<https://vincentarelbundock.github.io/Rdatasets/csv/openintro/mariokart.csv>. Auf <https://vincentarelbundock.github.io/Rdatasets/articles/data.html> finden Sie außerdem eine große Zahl weiterer Datensätze.]
+Das ist der Code, der auch in den anderen Kapiteln steht:
+
 ```{r}
-#| label: import-mariokart-pdf
+#| eval: false
 mariokart <- read_csv(paste0(
   "https://vincentarelbundock.github.io/Rdatasets/",
   "csv/openintro/mariokart.csv"))
 ```
-:::
 
+`paste0` fügt die beiden Textstücke zu einer Internetadresse zusammen; 
+das ist nur dem Zeilenumbruch (besonders im PDF) geschuldet. 
+Sie können die Adresse auch in einem Stück schreiben.
+Diese CSV-Datei enthält eine zusätzliche erste Spalte mit der Zeilennummer (`rownames`). 
 
+**Variante 3: Von GitHub**
 
-Import via R-Paket:
+Die Daten zu diesem Buch liegen im GitHub-Repositorium des Buches (Ordner `data`).^[<https://github.com/sebastiansauer/statistik1/tree/main/data>]
+Verwenden Sie die "Raw"-Adresse der Datei:
 
 ```{r}
 #| eval: false
-# Das Paket 'openintro' muss installiert sein:
-data(mariokart, package = "openintro") 
+mariokart <- read_csv(paste0(
+  "https://raw.githubusercontent.com/sebastiansauer/statistik1/",
+  "main/data/mariokart.csv"))
+mariokart$V1 <- NULL  # Zeilennummer entfernen
 ```
+
+Auch diese Datei hat eine zusätzliche Spalte mit der Zeilennummer (`V1`), 
+die wir hier löschen.
+
+**Variante 4: Lokal von Ihrem Computer**
+
+Laden Sie die Datei herunter (z.$\,$B. von GitHub, s. Variante 3,
+oder im HTML-Buch in @sec-dateneinlesen über die Download-Schaltflächen)
+und speichern Sie sie in Ihrem R-Projektordner, 
+z.$\,$B. im Unterordner `data`:
+
+```{r}
+#| eval: false
+mariokart <- read_csv("data/mariokart.csv")
+mariokart$V1 <- NULL  # Zeilennummer entfernen
+```
+
+Der Pfad ist *relativ* zu Ihrem Projektordner. 
+Liegt die Datei direkt im Projektordner, genügt `read_csv("mariokart.csv")`. 
+Das ist die robusteste Variante, wenn Sie mal ohne Internet arbeiten (müssen).
+
+:::{.callout-note}
+Auf welchem Weg Sie die Daten auch importieren: 
+Der Name der Tabelle ist `mariokart`.
+Wenn Ihre Tabelle anders heißt (z.$\,$B. `d`), 
+müssen Sie den Namen in allen Beispielen entsprechend anpassen.
+:::
 
 
 

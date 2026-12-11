@@ -1,0 +1,351 @@
+/*-- scss:defaults --*/
+
+// =====================================================================
+// Statistik1 — Folien-Theme (übernommen aus Start:Bayes!) (RevealJS), Ergänzung zu `theme: default`
+//
+// Einbinden im YAML-Kopf eines Decks:
+//   format:
+//     revealjs:
+//       theme: [default, statistik1.scss]
+//
+// Was das Theme automatisch erledigt (keine Attribute im .qmd nötig):
+// - Titelfolie und Abschnittsfolien (`# Titel {.center footer=false}`)
+//   bekommen den dunklen Marine-Hintergrund. reveal.js kopiert die Klassen
+//   jeder <section> auf ihr Hintergrund-Element und erkennt die dunkle
+//   Farbe selbst (-> Klasse `has-dark-background`, helle Schrift).
+//   Eine Folie mit eigenem `background-color="..."` behält ihre Farbe.
+// - Callout-Farben laufen über Quartos Sass-Variablen statt !important.
+//
+// Palette: Marineblau als Grundton, Okabe-Ito-Blau als Akzent,
+// Okabe-Ito-Orange sparsam für Hervorhebungen (farbenblind-tauglich,
+// wie die Diagramme im Buch).
+// =====================================================================
+
+// ---------- Palette ----------
+$sb-navy:        #16324f;   // Überschriften, dunkle Folien
+$sb-navy-tief:   #0e2238;
+$sb-blau:        #0072b2;   // Okabe-Ito "blue": Akzent, Links, Aufzählungen
+$sb-blau-text:   #005a8c;   // dunkleres Blau für Code-Text (Kontrast > 7:1)
+$sb-himmel:      #56b4e9;   // Okabe-Ito "sky blue": Akzent auf Dunkel
+$sb-orange:      #e69f00;   // Okabe-Ito "orange": Signalfarbe, sparsam
+$sb-zinnober:    #d55e00;   // Okabe-Ito "vermillion"
+$sb-gruen:       #009e73;   // Okabe-Ito "bluish green"
+$sb-text:        #1f2933;
+$sb-grau:        #66717e;   // Nebeninfos (Fußzeile, Bildunterschrift)
+$sb-linie:       #d5dde6;   // Haarlinien
+$sb-papier:      #f3f6fa;   // Flächen (Zitat, Callout, Code-Block)
+
+// ---------- Grundfarben ----------
+$body-bg: #ffffff;
+$body-color: $sb-text;
+$link-color: $sb-blau;
+$link-color-hover: $sb-navy;
+$selection-bg: rgba($sb-himmel, 0.45);
+$selection-color: $sb-text;
+$text-muted: $sb-grau;
+
+// ---------- Typografie ----------
+// Source Sans Pro liegt nur in 400 und 600 vor; 700 würde stillschweigend
+// auf 600 zurückfallen, daher direkt 600.
+$presentation-font-size-root: 40px;
+$presentation-line-height: 1.3;
+$presentation-block-margin: 12px;
+$presentation-heading-color: $sb-navy;
+$presentation-heading-font-weight: 600;
+$presentation-heading-line-height: 1.15;
+$presentation-heading-text-transform: none;
+$presentation-h1-font-size: 2em;
+$presentation-h2-font-size: 1.4em;
+$presentation-h3-font-size: 1.1em;
+$presentation-h4-font-size: 1em;
+$presentation-title-slide-text-align: left;
+
+// ---------- Code ----------
+$code-color: $sb-blau-text;
+$code-bg: rgba($sb-blau, 0.08);
+$code-block-bg: $sb-papier;
+$code-block-border-color: $sb-linie;
+
+// ---------- Folien mit hellem/dunklem Hintergrund ----------
+$light-bg-text-color: $sb-text;
+$light-bg-link-color: $sb-blau;
+$light-bg-code-color: $sb-blau-text;
+$dark-bg-text-color: #ffffff;
+$dark-bg-link-color: $sb-himmel;
+$dark-bg-code-color: #ffffff;   // Quarto-Standard wäre Lachsrot
+
+// ---------- Callouts ----------
+// Quarto leitet daraus Randfarbe, getönten Titelbalken und Icon ab.
+$callout-color-note: $sb-blau;
+$callout-color-tip: $sb-gruen;
+$callout-color-important: $sb-orange;
+$callout-color-warning: $sb-orange;
+$callout-color-caution: $sb-zinnober;
+$callout-border-width: 6px;
+$callout-margin-top: 0.6em;
+$callout-margin-bottom: 0.6em;
+
+// Tabellen
+$table-border-color: $sb-linie;
+
+
+/*-- scss:rules --*/
+
+// =====================================================================
+// Überschriften
+// =====================================================================
+
+// Folientitel: Haarlinie über die ganze Breite, darauf ein kurzer
+// kräftiger Akzent. Gilt für normale Inhaltsfolien, nicht für Titel-
+// und Abschnittsfolien.
+.reveal .slides section.slide:not(.title-slide):not(.center) > h2:first-child {
+  position: relative;
+  margin-bottom: 0.25em;
+  padding-bottom: 0.12em;
+  border-bottom: 1px solid $sb-linie;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 2.2em;
+    height: 3px;
+    border-radius: 2px;
+    background: $sb-blau;
+  }
+}
+
+.reveal h3 { color: $sb-blau; }
+.reveal h4 { color: $sb-navy; }
+
+.reveal strong, .reveal b {
+  font-weight: 600;
+  color: $sb-navy;
+}
+
+// =====================================================================
+// Listen
+// =====================================================================
+// Aufzählungszeichen: native Marker, nur eingefärbt — sitzen bei jeder
+// Zeilenhöhe und Schriftgröße richtig, auch in Callouts, auf
+// .smaller-Folien und bei Fragmenten.
+.reveal ul > li::marker,
+.reveal ol > li::marker { color: $sb-blau; }
+.reveal ul > li,
+.reveal ol > li { margin-bottom: 0.15em; }
+.reveal li > ul,
+.reveal li > ol { margin-top: 0.1em; }
+.reveal li > ul > li,
+.reveal li > ol > li { margin-bottom: 0.05em; }
+.reveal ul ul { list-style-type: circle; }
+.reveal ol > li::marker { font-weight: 600; }
+
+// =====================================================================
+// Code
+// =====================================================================
+.reveal code {
+  padding: 0.05em 0.18em;
+  border-radius: 4px;
+}
+.reveal pre code {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.reveal div.sourceCode {
+  border: 1px solid $sb-linie;
+  border-radius: 6px;
+}
+// Code in Links (z. B. Querverweise) nicht doppelt einfärben
+.reveal a code { color: inherit; }
+
+// =====================================================================
+// Zitat = Forschungsfrage als Karte
+// =====================================================================
+.reveal blockquote {
+  display: block;
+  width: auto;
+  margin: 0.6em 0;
+  padding: 0.25em 0.75em;
+  background: $sb-papier;
+  border-left: 6px solid $sb-blau;
+  border-radius: 0 8px 8px 0;
+  box-shadow: none;
+  font-style: normal;
+  color: $sb-text;
+
+  p { margin: 0.15em 0; }
+  em { font-style: italic; }
+}
+
+// =====================================================================
+// Callouts
+// =====================================================================
+// Schriftgröße bleibt bei Quartos 0.7em: Die Decks sind darauf hin
+// gebaut; schon 0.75em lässt Callout-Text umbrechen und Folien überlaufen.
+.reveal .slides section div.callout {
+  background: $sb-papier;
+  border-radius: 0 8px 8px 0;
+  overflow: hidden;
+
+  &.callout-style-default,
+  &.callout-style-simple {
+    border-top: 1px solid $sb-linie;
+    border-right: 1px solid $sb-linie;
+    border-bottom: 1px solid $sb-linie;
+  }
+
+  &.callout-style-default div.callout-title {
+    opacity: 1;
+    p { color: $sb-navy; }
+  }
+
+  .callout-content p { margin-top: 0.4em; }
+
+  // Innenabstand oben/unten: sonst sitzt der Text direkt am Rand der Box
+  // (impeccable `cramped-padding`); bewusst klein, damit Folien nicht überlaufen.
+  .callout-body { padding-top: 0.15em; padding-bottom: 0.15em; }
+}
+
+// =====================================================================
+// Abbildungen
+// =====================================================================
+// Diagramme bewusst ohne Rahmen, Schatten und runde Ecken: Die Plots
+// folgen dem Tufte-Stil des Buchs (Range-Frame, wenig Tinte), ein
+// Karten-Rahmen wäre dort zusätzliche Tinte ohne Information.
+// (Bildunterschriften blendet specifics/styles.css auf Folien aus.)
+
+// =====================================================================
+// Tabellen
+// =====================================================================
+.reveal table {
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+
+  th {
+    color: $sb-navy;
+    font-weight: 600;
+    border-bottom: 2px solid $sb-navy;
+  }
+  td { border-bottom: 1px solid $sb-linie; }
+  tbody tr:last-child td { border-bottom: 0; }
+}
+
+// =====================================================================
+// Fußzeile, Foliennummer, Logo, Bedienknöpfe
+// =====================================================================
+// Anordnung am unteren Rand:
+//   links: Menü + Kreide-Tafel | Mitte: Fußzeile | rechts: Nummer + Logo
+// (Quarto schiebt die Nummer bei gesetztem Logo nach oben rechts —
+// unten wirkt ruhiger und stört keine Überschrift.)
+.reveal .footer {
+  color: $sb-grau;
+  letter-spacing: 0.01em;
+}
+
+.reveal .slide-logo {
+  max-height: 38px !important;
+  height: 38px !important;
+  right: 16px !important;
+  bottom: 10px !important;
+}
+
+// `body` hebt die Spezifität über Quartos footer.css, das gleich
+// spezifisch ist, aber nach dem Theme geladen wird.
+body .reveal .slide-number,
+body .reveal.has-logo .slide-number {
+  top: auto;
+  bottom: 18px;
+  right: 66px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: $sb-grau;
+  background: transparent;
+}
+
+// Dunkle Folien: Fußzeilenelemente zurücknehmen, Icons hell einfärben
+.reveal.has-dark-background .slide-number { color: rgba(#fff, 0.55); }
+.reveal.has-dark-background .slide-menu-button,
+.reveal.has-dark-background .slide-chalkboard-buttons {
+  filter: brightness(0) invert(1);
+  opacity: 0.55;
+}
+
+// =====================================================================
+// Titel- und Abschnittsfolien (dunkel)
+// =====================================================================
+
+// Hintergründe — ersetzt `background-color="..."` an jeder Folie
+.reveal .backgrounds .slide-background.quarto-title-block,
+.reveal .backgrounds .slide-background.title-slide.level1 {
+  background-color: $sb-navy;
+  background-image: linear-gradient(135deg, $sb-navy 0%, $sb-navy-tief 100%);
+}
+
+.reveal .slides section.has-dark-background {
+  strong, b { color: #fff; }
+  code {
+    background: rgba(#fff, 0.14);
+    color: #fff;
+  }
+  a { color: $sb-himmel; }
+}
+
+// Abschnittsfolien (`# Abschnitt {.center}`)
+.reveal .slides section.title-slide.level1 {
+  h1 {
+    margin: 0 0 0.4em;
+    padding-left: 0.5em;
+    border-left: 8px solid $sb-orange;
+    font-size: 1.9em;
+    line-height: 1.12;
+
+    code {
+      font-size: 0.85em;
+      padding: 0.02em 0.25em;
+    }
+  }
+  p {
+    margin-left: calc(0.5em * 1.9 + 8px); // bündig mit dem Titeltext
+    max-width: 85%;
+    font-size: 0.95em;
+    color: rgba(#fff, 0.8);
+  }
+}
+
+// Titelfolie des Decks
+.reveal .slides section#title-slide {
+  h1.title {
+    position: relative;
+    margin-top: 0.6em;
+    font-size: 2.4em;
+    color: #fff;
+
+    // kurzer oranger Balken über dem Titel — Echo der Abschnittsfolien
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: -0.35em;
+      width: 1.6em;
+      height: 0.13em;
+      background: $sb-orange;
+    }
+  }
+  .subtitle {
+    margin-top: 0.1em;
+    font-size: 1.25em;
+    font-weight: 600;
+    color: $sb-himmel;
+  }
+  .quarto-title-authors {
+    justify-content: flex-start;
+    margin-top: 1.6em;
+  }
+  .quarto-title-author-name,
+  .date {
+    color: rgba(#fff, 0.75);
+    font-size: 0.85em;
+  }
+}

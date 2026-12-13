@@ -1810,6 +1810,90 @@ Für den Unterschied zweier Mittelwerte lernen Sie jetzt zwei Effektstärken ken
 
 
 
+### Der Unterschied hängt auch von der Streuung ab
+
+Ob ein Unterschied zwischen zwei Gruppen "groß" wirkt, hängt also von zwei Dingen ab:
+vom Abstand der Mittelwerte *und* von der Streuung innerhalb der Gruppen.
+@fig-mw-streuung macht das sichtbar.
+Gezeigt sind jeweils zwei normalverteilte Gruppen A und B.
+Von links nach rechts nimmt die Streuung zu, von oben nach unten die Differenz der Mittelwerte.
+
+
+```{r}
+#| label: fig-mw-streuung
+#| fig-alt: "Vier Paare sich überlappender Normalverteilungen A (blau, durchgezogen) und B (orange, gestrichelt) in einem Raster. Spalten: kleine bzw. große Streuung (Standardabweichung 5 bzw. 20). Zeilen: kleine bzw. große Differenz der Mittelwerte (5 bzw. 20). Bei kleiner Streuung und großer Differenz überlappen die Gruppen kaum (d = 4), bei großer Streuung und kleiner Differenz fast vollständig (d = 0.25). Bei kleiner Streuung und kleiner Differenz sowie bei großer Streuung und großer Differenz ist die Überlappung gleich (jeweils d = 1)."
+#| fig-cap: "Der Unterschied zwischen zwei Gruppen hängt von der Differenz der Mittelwerte und von der Streuung ab. Gleiche Differenz bei größerer Streuung bedeutet mehr Überlappung. Oben links und unten rechts ist das Verhältnis von Differenz zu Streuung gleich (jeweils d = 1), obwohl die Differenz in Einheiten der Daten 5 bzw. 20 beträgt."
+#| fig-asp: 0.75
+#| echo: false
+diff_werte <- c(klein = 5, groß = 20)
+sd_werte   <- c(klein = 5, groß = 20)
+
+streu_raster <-
+  expand_grid(diff_name = names(diff_werte), sd_name = names(sd_werte)) |>
+  mutate(diff = diff_werte[diff_name],
+         s    = sd_werte[sd_name],
+         d    = diff / s,
+         zeile  = factor(paste("Differenz", diff_name), 
+                         levels = paste("Differenz", names(diff_werte))),
+         spalte = factor(paste("Streuung", sd_name),
+                         levels = paste("Streuung", names(sd_werte))))
+
+streu_kurven <-
+  streu_raster |>
+  rowwise() |>
+  reframe(zeile, spalte,
+          x = seq(40, 160, length.out = 400),
+          B = dnorm(x, mean = 100, sd = s),
+          A = dnorm(x, mean = 100 + diff, sd = s)) |>
+  pivot_longer(c(A, B), names_to = "gruppe", values_to = "dichte")
+
+streu_labels <-
+  bind_rows(
+    streu_raster |> transmute(zeile, spalte, gruppe = "A",
+                              x = 100 + diff + 2 * s, y = dnorm(1.3) / s),
+    streu_raster |> transmute(zeile, spalte, gruppe = "B",
+                              x = 100 - 2 * s, y = dnorm(1.3) / s))
+
+streu_d <-
+  streu_raster |>
+  transmute(zeile, spalte,
+            label = paste0("d = ", d))
+
+farben_ab <- c(A = okabe_linie[2], B = okabe_linie[1])
+texte_ab  <- c(A = okabe_text[2], B = okabe_text[1])
+
+ggplot(streu_kurven, aes(x = x, y = dichte, color = gruppe, fill = gruppe)) +
+  geom_area(alpha = 0.25, position = "identity", color = NA) +
+  geom_line(aes(linetype = gruppe), linewidth = 1) +
+  geom_text(data = streu_labels,
+            aes(x = x, y = y, label = gruppe, color = I(texte_ab[gruppe])),
+            fontface = "bold", inherit.aes = FALSE) +
+  geom_text(data = streu_d, aes(label = label), x = 42, y = Inf,
+            hjust = 0, vjust = 1.5, color = grau_dunkel,
+            inherit.aes = FALSE) +
+  facet_grid(zeile ~ spalte) +
+  scale_color_manual(values = farben_ab, guide = "none") +
+  scale_fill_manual(values = farben_ab, guide = "none") +
+  scale_linetype_manual(values = c(A = "solid", B = "dashed"), guide = "none") +
+  labs(x = "Messwert", y = "Wahrscheinlichkeitsdichte") +
+  tufte_aus()
+```
+
+
+Vergleichen Sie die Spalten:
+Bei gleicher Differenz der Mittelwerte überlappen die Gruppen umso stärker, je größer die Streuung ist.
+Ein Unterschied von 5 Einheiten ist bei einer Streuung von 5 deutlich erkennbar,
+bei einer Streuung von 20 geht er im "Rauschen" fast unter.
+Vergleichen Sie die Zeilen:
+Bei gleicher Streuung wird der Unterschied größer, je weiter die Mittelwerte auseinander liegen.
+Besonders lehrreich sind die beiden Diagramme auf der Diagonalen:
+Die Differenz ist unten rechts viermal so groß wie oben links,
+aber auch die Streuung ist viermal so groß.
+Die Überlappung der Gruppen ist deshalb gleich.
+Ein Unterschied ist also nur im Verhältnis zur Streuung groß oder klein.
+Genau dieses Verhältnis misst Cohens *d*.
+
+
 ### Cohens *d*
 
 Die Idee von Cohens *d* ist einfach:

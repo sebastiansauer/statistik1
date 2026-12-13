@@ -764,15 +764,16 @@ wir besprechen das später (@sec-gerade1) ausführlich.
 
 
 @fig-mbappe stellt die Verteilung des Einkommens im Hörsaal dar.
-Zur Erinnerung: 4.0+e07 bedeutet $4 \cdot 10^{07} = 40000000$, eine 4 gefolgt von 7 Nullen.
-<!-- Die logarithmische X-Achse stellt den Unterschied von Mittelwert (MW) -->
-<!-- und Median deutlicher heraus als die normale (additive) Achse.  -->
+Die X-Achse ist hier *logarithmisch*: Jeder Schritt nach rechts bedeutet das Zehnfache
+(1 Tsd. → 10 Tsd. → 100 Tsd. → ...).
+Nur so sieht man, wie weit der Mittelwert (rund 1.2 Mio.) vom Median (1 Tsd.) weggezogen wird:
+um den Faktor 1000, und das allein wegen einer einzigen Person.
 
 ```{r}
 #| echo: false
-#| fig-cap: "Die Einkommensverteilung im Hörsaal"
+#| fig-cap: "Die Einkommensverteilung im Hörsaal (logarithmische X-Achse): Der Extremwert zieht den Mittelwert weit vom Median weg"
 #| label: fig-mbappe
-#| fig-alt: "Histogramm des Einkommens im Hörsaal: Fast alle Personen liegen im ersten Balken ganz links bei sehr kleinen Einkommen, ein einzelner Extremwert liegt weit rechts bei etwa 1.2e+08. Der orange Median und der blaue Mittelwert liegen beide dicht am linken Rand."
+#| fig-alt: "Histogramm des Einkommens im Hörsaal auf logarithmischer X-Achse: 100 Personen liegen im Balken bei 1 Tausend, eine Person (Extremwert) bei 100 Millionen. Der orange Median liegt bei 1 Tausend, der blaue Mittelwert bei etwa 1 Million, also um den Faktor 1000 weiter rechts."
 #| layout-ncol: 1
 #| out-width: 75%
 #| fig-asp: 0.5
@@ -785,23 +786,22 @@ d <-
 # Median Orange, Mittelwert Blau (im ganzen Kapitel einheitlich)
 p1 <- ggplot(d) +
   aes(x = einkommen) +
-  geom_histogram(color = "white") +
-  geom_vline(xintercept = c(mean(einkommen)), color = okabe_linie[2], linewidth = 1) +
-  geom_vline(xintercept = c(median(einkommen)), color = okabe_linie[1], linewidth = 1) +
-  annotate("label", x = median(einkommen), y = 100, label = "Median", hjust = 0,
+  geom_histogram(color = "white", bins = 40) +
+  geom_vline(xintercept = mean(einkommen), color = okabe_linie[2], linewidth = 1) +
+  geom_vline(xintercept = median(einkommen), color = okabe_linie[1], linewidth = 1) +
+  annotate("label", x = median(einkommen), y = 90, label = "Median", hjust = -0.2,
            color = okabe_text[1], fontface = "bold",
            fill = alpha("white", 0.85), border.colour = NA) +
-  annotate("label", x = mean(einkommen), y = 50, label = "MW", hjust = 0,
+  annotate("label", x = mean(einkommen), y = 60, label = "MW", hjust = 1.2,
            color = okabe_text[2], fontface = "bold",
            fill = alpha("white", 0.85), border.colour = NA) +
-  annotate("label",
-           x = Inf,
-           y = 10,
-           hjust = 1.1,
-           label = "Extremwert", border.colour = NA) +
-  labs(caption = "MW: Mittelwert",
+  annotate("label", x = max(einkommen), y = 12, label = "Extremwert",
+           hjust = 1.1, border.colour = NA) +
+  scale_x_log10(breaks = 10^(3:8),
+                labels = c("1 Tsd.", "10 Tsd.", "100 Tsd.", "1 Mio.", "10 Mio.", "100 Mio.")) +
+  labs(caption = "MW: Mittelwert; logarithmische X-Achse: jeder Schritt nach rechts = Faktor 10",
        y = NULL, subtitle = "Anzahl",
-       x = "Einkommen") +
+       x = "Einkommen (logarithmische Achse)") +
   theme(plot.margin = margin(10, 10, 10, 10))
 
 p1

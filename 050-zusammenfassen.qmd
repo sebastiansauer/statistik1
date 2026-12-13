@@ -1504,7 +1504,7 @@ Das 25%-Quantil nennt man auch 1. Quartil; das 50%-Quantil (Median) auch 2. Quar
 #| message: false
 #| fig-cap: Größenverteilung von 1325 amerikanischen Studentis
 #| label: fig-stud-height
-#| fig-alt: "Zwei Diagramme zur Körpergröße (cm). Links ein Boxplot mit den einzelnen Rohdaten als graue Punkte; die Box reicht von etwa 160 bis 175 cm, der Median liegt bei etwa 168 cm. Rechts ein Histogramm mit Gipfel bei etwa 168 cm und gestrichelten Linien beim 25%-, 50%- und 75%-Quantil (160.0, 167.6, 175.3)."
+#| fig-alt: "Zwei Diagramme zur Körpergröße (cm). Links ein Boxplot mit einem Halbviolin der Dichte und den einzelnen Rohdaten als graue Punkte; die Box reicht von etwa 160 bis 175 cm, der Median liegt bei etwa 168 cm. Rechts ein Histogramm mit Gipfel bei etwa 168 cm und gestrichelten Linien beim 25%-, 50%- und 75%-Quantil (160.0, 167.6, 175.3)."
 #| fig-width: 10
 
 speed_gender_height <-
@@ -1514,6 +1514,10 @@ speed_gender_height <-
 p1 <- speed_gender_height |> 
   ggplot() +
   aes(x = 1, y = height_cm) +
+  # Halbviolin (Dichte der Verteilung) links, Box und Rohdaten rechts davon
+  geom_violinhalf(fill = grau_mittel, color = NA, alpha = 0.5, width = 0.4,
+                  scale = "width", trim = TRUE, flip = TRUE,
+                  position = position_nudge(x = -0.27)) +
   # Rohdaten hinter der Box (gejittert, da Größen auf ganze Zoll gerundet sind)
   geom_jitter(width = 0.2, height = 0.6, alpha = 0.3, size = 0.8,
               color = grau_mittel) +
@@ -1521,8 +1525,8 @@ p1 <- speed_gender_height |>
   geom_boxplot(width = 0.5, fill = NA, outlier.shape = NA) +
   labs(x = NULL,
        y = NULL, subtitle = "Größe (cm)",
-       title = "Die Box zeigt das 25%-,\n50%- und 75%-Quantil,\ndie Punkte die Rohdaten") +
-  scale_x_continuous(breaks = NULL, limits = c(0.5, 1.5))
+       title = "Die Box zeigt das 25%-,\n50%- und 75%-Quantil,\ndie Punkte die Rohdaten,\ndas Halbviolin die Dichte") +
+  scale_x_continuous(breaks = NULL, limits = c(0.3, 1.5))
 
 height_summary_long <- 
   speed_gender_height |> 

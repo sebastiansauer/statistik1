@@ -2314,6 +2314,73 @@ Mittlerweile verfügen Sie einige wesentliche Werkzeuge des Datenjudo. [Hier](ht
 :::
 
 
+:::{#exr-dashboard-ki}
+### Fallstudie: Ein Dashboard für Mariokart-Auktionen -- mit Hilfe von KI
+
+**Die Ausgangslage.**
+Sie arbeiten als Werkstudentin oder Werkstudent bei einem kleinen Online-Händler für gebrauchte Videospiele.
+Ihre Chefin möchte wissen, zu welchem Preis sie Mariokart-Spiele einstellen soll.
+Sie hat keine Lust auf R-Code und keine Zeit für einen langen Bericht:
+"Bauen Sie mir doch so ein Dashboard. Eine Seite, auf der ich sofort sehe, was Sache ist."
+Ihre Datengrundlage ist der Datensatz `mariokart` (s. @sec-punktmodelle1).
+Weil die Zeit drängt, lassen Sie sich beim Programmieren von einer KI (einem Chat-Bot oder einem KI-Assistenten in Ihrer Entwicklungsumgebung) helfen.
+
+**Was ist ein Dashboard?**
+Ein Dashboard (Armaturenbrett) zeigt die wichtigsten Kennzahlen und Diagramme zu einer Fragestellung auf einen Blick,
+meist auf einer einzigen Bildschirmseite.
+Im Kern ist ein Dashboard also eine Sammlung von Punktmodellen und Verteilungsdiagrammen:
+Genau das, was Sie in diesem und im letzten Kapitel gelernt haben.
+
+**Was macht ein gutes Dashboard aus?**
+Bevor Sie die KI losschicken, sollten Sie wissen, wohin die Reise geht.
+Ein gutes Dashboard ...
+
+1. *beantwortet eine Frage*: Es ist für ein bestimmtes Publikum und einen bestimmten Zweck gebaut ("Zu welchem Preis stelle ich ein?"), nicht für "alles, was in den Daten steckt".
+2. *zeigt das Wichtigste zuerst*: Oben stehen wenige Kennzahlen (z.$\,$B. Median-Preis für neue und für gebrauchte Spiele), darunter die Diagramme, die diese Zahlen erklären.
+3. *wählt das passende Punktmodell*: Bei schiefen Verteilungen oder Extremwerten (s. @sec-median) ist der Median meist ehrlicher als der Mittelwert. Zeigen Sie Quantile, wenn eine Spanne interessiert ("Die Hälfte der Auktionen endet zwischen ... und ... Dollar").
+4. *zeigt die Verteilung, nicht nur eine Zahl*: Ein Histogramm oder Boxplot neben der Kennzahl verhindert, dass ein einzelner Wert in die Irre führt (s. @exm-luege-lagemass).
+5. *ist sparsam*: Wenige Diagramme, wenige Farben, keine 3D-Effekte, kein Tachometer-Kitsch. Farbe dient der Unterscheidung von Gruppen, nicht der Dekoration [@wilke_fundamentals_2019].
+6. *ist ehrlich beschriftet*: Einheiten, Achsentitel, Datenquelle, Stand der Daten und die Zahl der Beobachtungen stehen dabei. Entfernte Extremwerte werden erwähnt.
+7. *ist so interaktiv wie nötig, nicht so interaktiv wie möglich*: Ein Filter (z.$\,$B. "neu/gebraucht") kann helfen; zehn Schieberegler überfordern.
+
+**Die technischen Optionen.**
+Für ein Dashboard mit R-Daten bieten sich drei Wege an.
+Alle drei kann eine KI recht gut programmieren -- aber sie unterscheiden sich darin, was *Sie* danach noch verstehen, prüfen und betreiben müssen.
+
+- **flexdashboard** (bzw. der Nachfolger *Quarto Dashboards*): Sie schreiben ein R-Markdown- bzw. Quarto-Dokument mit ein paar Layout-Angaben; heraus kommt eine statische HTML-Seite mit Kennzahl-Kacheln und Diagrammen.
+- **Shiny**: Ein R-Paket für echte Web-Apps. Der R-Code läuft auf einem Server und rechnet bei jeder Eingabe (z.$\,$B. einem Filter) neu [@wickham_mastering_2021-1].
+- **JavaScript** (z.$\,$B. mit Bibliotheken wie Chart.js, D3 oder Observable Plot): Sie exportieren die Daten (oder die fertigen Kennzahlen) und bauen eine Webseite, die komplett im Browser läuft.
+
+: Pro und Contra der technischen Herangehensweisen für diese Fallstudie {#tbl-dashboard-optionen}
+
+| Ansatz | Pro | Contra |
+|----------------|--------------------------------------|--------------------------------------|
+| flexdashboard / Quarto | Bleibt in R und Quarto, also in der Welt dieses Kurses; Analyse und Dashboard in *einem* Dokument, gut nachprüfbar; Ergebnis ist eine einfache HTML-Datei, die man per E-Mail verschicken oder ins Intranet legen kann; KI-Code ist kurz und gut lesbar | Wenig Interaktivität (nur, was in HTML-Widgets wie `plotly` steckt); Kennzahlen werden beim Rendern berechnet und ändern sich erst nach erneutem Rendern |
+| Shiny | Echte Interaktivität: Filter, Auswahl, Neuberechnung von Kennzahlen; weiterhin R-Code, den Sie prüfen können; skaliert zu größeren Anwendungen | Braucht einen laufenden R-Server (z.$\,$B. shinyapps.io oder Posit Connect), also Kosten und Betrieb; reaktive Programmierung ist ein eigenes Konzept, KI-Code wird schnell lang und schwer zu durchschauen; für diese Fallstudie vermutlich zu viel des Guten |
+| JavaScript | Läuft ohne Server in jedem Browser, auch auf dem Handy; sehr flexibles, modernes Aussehen; KI ist darin besonders geübt | Neue Programmiersprache: Sie können den KI-Code kaum prüfen; die Statistik (z.$\,$B. Median, Quantile) wird in JavaScript neu programmiert und kann unbemerkt von Ihren R-Ergebnissen abweichen; Analyse und Darstellung sind getrennt, das erschwert die Nachprüfbarkeit |
+
+Als Faustregel für diese Fallstudie: Ein statisches Dashboard (flexdashboard oder Quarto) reicht, solange die Chefin nur *schauen* will.
+Shiny lohnt sich, wenn sie selbst *filtern und rechnen* möchte.
+JavaScript lohnt sich, wenn Aussehen und Verbreitung wichtiger sind als die Nachprüfbarkeit durch Sie selbst.
+
+**Ihre Aufgaben.**
+
+a) Formulieren Sie in einem Satz die *eine* Frage, die das Dashboard beantworten soll, und für wen.
+b) Legen Sie fest, welche Kennzahlen (höchstens vier) und welche Diagramme (höchstens drei) auf das Dashboard gehören. Begründen Sie Ihre Wahl zwischen Mittelwert und Median mit einem Blick auf die Verteilung von `total_pr`.
+c) Berechnen Sie die Kennzahlen *zuerst selbst* in R, z.$\,$B. mit `group_by()` und `summarise()`. Diese Werte sind später Ihre Kontrolle.
+d) Entscheiden Sie sich anhand von @tbl-dashboard-optionen für einen technischen Ansatz und begründen Sie die Entscheidung in zwei, drei Sätzen.
+e) Lassen Sie sich das Dashboard von einer KI bauen. Geben Sie der KI Ihre Frage, Ihr Publikum, die Kennzahlen, die Diagramme und die Gütekriterien von oben mit. Ein Beispiel-Prompt:
+
+    >    [🧑‍🎓]{.content-visible when-format="html"}[\emoji{student}]{.content-visible when-format="pdf"} Erstelle mir ein Dashboard mit flexdashboard in R für den Datensatz `mariokart` aus dem R-Paket `openintro`. Zielgruppe ist eine Geschäftsführerin ohne Statistik-Kenntnisse; sie will wissen, zu welchem Preis sie neue und gebrauchte Spiele einstellen soll. Oben sollen drei Kennzahl-Kacheln stehen: Median-Preis (`total_pr`) für neue und für gebrauchte Spiele sowie die Anzahl der Auktionen. Darunter ein Histogramm von `total_pr`, getrennt nach `cond`. Entferne Auktionen über 100 Dollar und schreibe das auf das Dashboard. Beschrifte alle Achsen auf Deutsch mit Einheit, nutze wenige, farbenblind-taugliche Farben und gib die Datenquelle an. Erkläre mir jeden Code-Abschnitt in einem Satz.
+
+f) Prüfen Sie das Ergebnis kritisch: Stimmen die Kennzahlen mit Ihren eigenen Werten aus Teil c) überein? Hat die KI stillschweigend Daten entfernt, Variablen verwechselt oder den Mittelwert statt des Medians berechnet? Erfüllt das Dashboard die sieben Gütekriterien von oben? Verbessern Sie das Dashboard in ein, zwei weiteren Prompts.
+g) Reflektieren Sie kurz: Welche Teile des Codes verstehen Sie, welche nicht? Würden Sie das Dashboard mit gutem Gewissen an Ihre Chefin schicken?
+
+Merke: Die KI nimmt Ihnen das Tippen ab, nicht das Denken.
+Welche Frage beantwortet wird, welches Punktmodell passt und ob die Zahlen stimmen, bleibt Ihre Verantwortung. $\square$
+:::
+
+
 ## Vertiefung 
 
 :::{#exm-survival1}

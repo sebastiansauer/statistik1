@@ -309,6 +309,7 @@ tufte_alpha <- function(plot) {
   for (i in seq_along(plot@layers)) {
     l <- plot@layers[[i]]
     if (!inherits(l$geom, "GeomPoint")) next
+    if (inherits(l$stat, "StatSummary")) next  # Kennwerte: kein Overplotting
     if (!is.null(l$aes_params$alpha) || !is.null(l$mapping$alpha) ||
         (!isFALSE(l$inherit.aes) && !is.null(plot@mapping$alpha))) next
     d <- tryCatch({
@@ -426,6 +427,60 @@ theme_leer <- function(medium = plot_medium()) {
   bs <- switch(medium, html = 11, pdf = 10.5, folien = 19)
   ggplot2::theme_void(base_size = bs) +
     ggplot2::theme(legend.position = "bottom")
+}
+
+# --- Abgestufter Boxplot (nach C. Scherer) ---
+# Statt Box + Whisker: gestufte Bereiche, die die mittleren 10/25/50/75/100%
+# der Werte umfassen (je dunkler, desto zentraler), weisser Strich = Median,
+# daneben optional eine blasse Halbdichte. Keine Legende: die Stufen werden an
+# der ersten Gruppe direkt beschriftet. Ersetzt geom_boxplot():
+#   ggplot(d, aes(x = gruppe, y = wert)) + boxplot_abgestuft()
+.stufen_farben <- function(n) grDevices::colorRampPalette(c("#CCCCCC", dunkelgrau))(n)
+
+StatStufen <- ggplot2::ggproto("StatStufen", ggplot2::Stat,
+  required_aes = c("x", "y"),
+  dropped_aes = "y",
+  compute_group = function(data, scales, stufen, breite, beschriften) {
+    stufen <- sort(stufen, decreasing = TRUE)        # aussen (hell) zuerst
+    y <- data$y[is.finite(data$y)]
+    unten <- stats::quantile(y, (1 - stufen) / 2, names = FALSE)
+    oben  <- stats::quantile(y, (1 + stufen) / 2, names = FALSE)
+    x <- data$x[1]
+    if (beschriften) {                              # Label je Stufe am oberen Rand
+      if (x != 1) return(data.frame())
+      innen <- c(oben[-1], stats::median(y))        # naechstinnere Stufe
+      return(data.frame(x = x - breite / 2 - 0.03, y = (oben + innen) / 2,
+                        label = paste0(stufen * 100, "%")))
+    }
+    data.frame(xmin = x - breite / 2, xmax = x + breite / 2,
+               ymin = unten, ymax = oben,
+               fill = .stufen_farben(length(stufen)))  # direkt, ohne Skala
+  }
+)
+
+boxplot_abgestuft <- function(stufen = c(1, 0.75, 0.5, 0.25, 0.1),
+                              breite = 0.12, dichte = TRUE,
+                              beschriftung = TRUE) {
+  list(
+    if (dichte)
+      ggdist::stat_slab(side = "right", scale = 0.5, normalize = "all",
+                        fill = grau_mittel, alpha = 0.15, colour = NA,
+                        position = ggplot2::position_nudge(x = breite / 2)),
+    ggplot2::layer(stat = StatStufen, geom = "rect", position = "identity",
+                   params = list(stufen = stufen, breite = breite,
+                                 beschriften = FALSE, colour = NA),
+                   inherit.aes = TRUE, show.legend = FALSE),
+    ggplot2::stat_summary(fun = stats::median, geom = "errorbar",
+                          ggplot2::aes(ymin = ggplot2::after_stat(y),
+                                       ymax = ggplot2::after_stat(y)),
+                          width = breite, colour = "white", linewidth = 1),
+    if (beschriftung)
+      ggplot2::layer(stat = StatStufen, geom = "text", position = "identity",
+                     params = list(stufen = stufen, breite = breite,
+                                   beschriften = TRUE, hjust = 1,
+                                   size = 3.2, colour = dunkelgrau),
+                     inherit.aes = TRUE, show.legend = FALSE)
+  )
 }
 
 # --- Balkendiagramme ---

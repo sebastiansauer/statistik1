@@ -629,7 +629,7 @@ und zwar offenbar ein gutes halbes Grad, s. @fig-wetter2.
 #| fig-cap: "Modell: `temp ~ after_1950`, (a) Der Schätzbereich für den Parameter reicht von ca. 0.6 bis 0.9 Grad Unterschied. (b) Der Unterschied sieht in dieser Darstellung nicht groß aus."
 #| fig-alt:
 #|   - "Punkt-Intervall-Diagramm des Regressionskoeffizienten von after_1950TRUE mit 95-%-Konfidenzintervall (x: Koeffizient in Grad Celsius). Der blaue Punkt liegt bei etwa 0.75, das Intervall reicht ungefähr von 0.6 bis 0.9 und enthält nicht die Null."
-#|   - "Zwei Boxplots der Temperatur (y, Grad Celsius) für die Jahre bis 1950 (FALSE) und danach (TRUE). Blaue Punkte markieren die Mittelwerte und sind durch eine Linie verbunden; der Unterschied ist im Vergleich zur großen Streuung klein."
+#|   - "Zwei abgestufte Boxplots der Monatstemperatur (y, Grad Celsius) für die Jahre bis 1950 (FALSE) und danach (TRUE): Graustufen markieren die Bereiche, in denen die mittleren 10, 25, 50, 75 und 100 Prozent der Werte liegen, ein weißer Strich den Median, daneben eine blasse Dichte mit zwei Gipfeln (Winter und Sommer). Beide Verteilungen reichen von etwa -12 bis 22 Grad. Blaue Punkte markieren die Mittelwerte (etwa 8 und 9 Grad) und sind durch eine Linie verbunden; der Unterschied ist im Vergleich zur großen Streuung klein."
 #| fig-subcap: 
 #|   - "Mittelwertsunterschied als Regressionsparameter"
 #|   - "Mittelwertsunterschied als Verteilungsvergleich"
@@ -651,10 +651,10 @@ lm_wetter_bin_uv |>
   labs(x = "Koeffizient mit 95%-KI (°C)", y = NULL) +
   theme_med(grid = "v")
 
-# (b) Boxplots; Mittelwerte als blaue Punkte, verbunden durch eine Linie
+# (b) Abgestufte Boxplots; Mittelwerte als blaue Punkte, verbunden durch eine Linie
 wetter |> 
   ggplot(aes(x = after_1950, y = temp)) +
-  geom_boxplot() +
+  boxplot_abgestuft() +
   stat_summary(fun = mean,
                geom = "line",
                aes(group = 1), color = trendcol,

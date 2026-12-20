@@ -1622,7 +1622,10 @@ Ehrlich ist, mehrere Maße zu berichten oder die Wahl zu begründen. $\square$
 - Hängt das Ergebnis an wenigen Einzelfällen? Ein Blick auf die Rohdaten (z.$\,$B. ein Diagramm) hilft. $\square$
 :::
 
-## Quiz
+## Aufgaben
+
+
+### Quiz
 
 ```{r}
 #| include: false
@@ -1654,11 +1657,83 @@ list(
 exams2forms(exs_modellguete, box = TRUE, check = TRUE)
 ```
 
-## Aufgaben
+
+### Papier-und-Bleistift-Aufgaben
+
+Zu diesem Kapitel gibt es (noch) keine eigenen Papier-und-Bleistift-Aufgaben.
+Die Fallstudie @exr-retroplay lässt sich aber gut von Hand rechnen.
 
 
-Die Webseite [Statistik1 - Aufgabensammlung](https://sebastiansauer.github.io/statistik1-aufgabensammlung/) stellt eine Reihe von einschlägigen Übungsaufgaben bereit. 
-Suchen Sie dort im entsprechenden Kapitel.
+### Aufgaben am Computer
+
+Zu diesem Kapitel gibt es (noch) keine eigenen Aufgaben am Computer.
+
+
+### Fallstudien
+
+:::{#exr-retroplay}
+### Fallstudie: Eine Preisgarantie für gebrauchte Konsolen-Bundles
+
+**Die Ausgangslage.**
+Ein kleiner Online-Händler verkauft gebrauchte Konsolen-Bundles.
+Um mehr Besucherinnen und Besucher des Shops zu Kunden zu machen, schlägt der Vertrieb eine *Preisgarantie* vor:
+
+> Unter $P_{\text{gar}}$ bekommen Sie dieses Bundle nirgends. Finden Sie es bei der Konkurrenz doch günstiger, erstatten wir Ihnen die Differenz.
+
+Der Shop verkauft zu seinem Listenpreis; $P_{\text{gar}}$ ist nur die Schwelle der Garantie.
+Je höher $P_{\text{gar}}$, desto attraktiver ist die Garantie für die Kunden -- und desto öfter muss der Shop zahlen.
+Findet eine Kundin das Bundle bei der Konkurrenz zum Preis $y_i$, so kostet die Garantie den Shop
+
+$$\text{Schaden}_i = \max(0,\; P_{\text{gar}} - y_i).$$
+
+Für drei Produktlinien liegen je fünf beobachtete Marktpreise $y_i$ (in Euro) vor, s. @tbl-retroplay.
+
+: Beobachtete Marktpreise der drei Produktlinien {#tbl-retroplay}
+
+| Linie | Marktpreise $y_i$ (Euro) | Besonderheit |
+|:------|:-------------------------|:-------------|
+| A (Standard) | 46, 49, 50, 51, 54 | klassische Bundles, geringe Schwankung |
+| B (Ausreißer) | 20, 48, 50, 52, 80 | einzelne Fehlbewertungen und Raritäten im Markt |
+| C (gemischt) | 30, 33, 60, 63, 64 | ohne Lenkrad ($G = 0$: 30, 33) und mit Lenkrad ($G = 1$: 60, 63, 64) |
+
+In allen drei Linien ist der Mittelwert $\bar{y} = 50$ Euro.
+Der erste Vorschlag des Vertriebs lautet daher: "Der Mittelwert ist überall 50 Euro. Setzen wir die Garantie doch einheitlich auf $P_{\text{gar}} = 50$ Euro!"
+
+**Ihre Aufgaben.**
+
+a) *Streuung als Modellfehler.* Betrachten Sie das Nullmodell `y ~ 1`, also $\hat{y}_i = \bar{y} = 50$. Berechnen Sie für jede Linie Spannweite, IQR (mit `IQR()` in R), MAE, Varianz und Standardabweichung.
+b) *Rangfolge.* Bringen Sie die drei Linien nach MAE, nach IQR und nach SD in eine Rangfolge. Wo unterscheiden sich die Rangfolgen? Erklären Sie in zwei, drei Sätzen, warum die SD bei Linie B so groß ist, während der IQR klein bleibt. Welche Kennzahl empfehlen Sie dem Controlling für ein robustes Standard-Reporting?
+c) *Schaden bei $P_{\text{gar}} = 50$.* Berechnen Sie für jede Linie den gesamten und den durchschnittlichen Schaden pro Verkauf. Warum sind die Prognose $\hat{y} = 50$ und ein sinnvoller Garantiepreis nicht dasselbe?
+d) *Gruppenmodell für Linie C.* Vergleichen Sie `y ~ 1` mit `y ~ G`: Berechnen Sie die Gruppenmittelwerte $\bar{y}_G$, die Residuen $e_i = y_i - \bar{y}_G$ und den MAE. Um wie viel Prozent sinkt der MAE? Wann lohnt es sich in der Praxis, das Merkmal $G$ ("Lenkrad dabei?") zu erheben?
+e) *Risikopuffer.* Ein Controller schlägt $P_{\text{gar}} = \bar{y} - s$ vor. Welche Schwelle ergibt sich für Linie A und Linie B, und wie hoch ist dann der durchschnittliche Schaden? Beurteilen Sie das Ergebnis aus Sicht des Vertriebs (Attraktivität der Garantie) und des Controllings (Risiko).
+f) *z-Werte.* Ein Bundle der Linie A kostet bei der Konkurrenz 54 Euro ($\bar{y} = 50$, $s_A \approx 2.92$). Seine Lieferzeit beträgt 4.0 Tage, bei einer mittleren Lieferzeit von $\bar{t} = 3.0$ Tagen und $s_t = 0.5$ Tagen. Berechnen Sie beide $z$-Werte. Welcher Wert ist relativ zur eigenen Streuung ungewöhnlicher? Welche Information geht durch die $z$-Transformation verloren?
+g) *Kritisch nachgefragt.* Angenommen, das Gruppenmodell für Linie C hätte einen sehr kleinen Fehler. Warum könnte die Garantie in der Praxis trotzdem teuer werden? (Stichworte: kleine Gruppen, neue Daten, Kunden, die die Garantie gezielt ausnutzen.) $\square$
+:::
+
+
+:::{.callout-tip collapse="true"}
+### Kontrollwerte zu @exr-retroplay
+
+Mit diesen Zahlen können Sie Ihre Rechnungen prüfen.
+Die Begründungen und Bewertungen (Teile b, c, e, f und g) sollen Sie selbst erarbeiten; sie werden im Seminar besprochen.
+
+| Kennzahl | A | B | C |
+|:---------|--:|--:|--:|
+| Spannweite | 8 | 60 | 34 |
+| IQR (`IQR()` in R) | 2 | 4 | 30 |
+| MAE (Nullmodell) | 2.0 | 12.8 | 14.8 |
+| Varianz | 8.5 | 452.0 | 288.5 |
+| SD | 2.92 | 21.26 | 16.99 |
+| mittlerer Schaden bei $P_{\text{gar}} = 50$ | 1.00 | 6.40 | 7.40 |
+| $P_{\text{gar}} = \bar{y} - s$ | 47.08 | 28.74 | -- |
+| mittlerer Schaden bei $P_{\text{gar}} = \bar{y} - s$ | 0.22 | 1.75 | -- |
+
+Gruppenmodell für Linie C: $\bar{y}_0 = 31.5$, $\bar{y}_1 \approx 62.33$, MAE $\approx 1.53$.
+
+$z$-Werte: $z_{\text{Preis}} \approx 1.37$, $z_{\text{Zeit}} = 2.00$. $\square$
+:::
+
+
 
 ::::::: {.content-visible when-format="html" unless-format="epub"}
 
@@ -1748,7 +1823,7 @@ glimpse(smartphone_raw)
 
 
 
-### Komplette Lösung
+**Komplette Lösung**
 
 😁
 
@@ -1758,75 +1833,25 @@ glimpse(smartphone_raw)
 
 
 
+:::{#exr-oecd-lebenszufriedenheit}
 ### Fallstudie zur Lebenszufriedenheit
 
 Die OECD führt eine [weltweite Studie zur Lebenszufriedenheit](https://www.oecd.org/wise/measuring-well-being-and-progress.htm) durch.^[<https://www.oecd.org/wise/measuring-well-being-and-progress.htm>]
 Arbeiten Sie die die [Fallstudie "oecd-yacsda" im Datenwerk](https://sebastiansauer.github.io/datenwerk/posts/oecd-yacsda/) durch, 
-um ein tieferes Verständnis für die Lebenszufriedenheit in verschiedenen Ländern der Welt zu bekommen.
+um ein tieferes Verständnis für die Lebenszufriedenheit in verschiedenen Ländern der Welt zu bekommen. $\square$
+:::
 
 :::::::
 
-
-:::{#exr-retroplay}
-### Fallstudie: Eine Preisgarantie für gebrauchte Konsolen-Bundles
-
-**Die Ausgangslage.**
-Ein kleiner Online-Händler verkauft gebrauchte Konsolen-Bundles.
-Um mehr Besucherinnen und Besucher des Shops zu Kunden zu machen, schlägt der Vertrieb eine *Preisgarantie* vor:
-
-> Unter $P_{\text{gar}}$ bekommen Sie dieses Bundle nirgends. Finden Sie es bei der Konkurrenz doch günstiger, erstatten wir Ihnen die Differenz.
-
-Der Shop verkauft zu seinem Listenpreis; $P_{\text{gar}}$ ist nur die Schwelle der Garantie.
-Je höher $P_{\text{gar}}$, desto attraktiver ist die Garantie für die Kunden -- und desto öfter muss der Shop zahlen.
-Findet eine Kundin das Bundle bei der Konkurrenz zum Preis $y_i$, so kostet die Garantie den Shop
-
-$$\text{Schaden}_i = \max(0,\; P_{\text{gar}} - y_i).$$
-
-Für drei Produktlinien liegen je fünf beobachtete Marktpreise $y_i$ (in Euro) vor, s. @tbl-retroplay.
-
-: Beobachtete Marktpreise der drei Produktlinien {#tbl-retroplay}
-
-| Linie | Marktpreise $y_i$ (Euro) | Besonderheit |
-|:------|:-------------------------|:-------------|
-| A (Standard) | 46, 49, 50, 51, 54 | klassische Bundles, geringe Schwankung |
-| B (Ausreißer) | 20, 48, 50, 52, 80 | einzelne Fehlbewertungen und Raritäten im Markt |
-| C (gemischt) | 30, 33, 60, 63, 64 | ohne Lenkrad ($G = 0$: 30, 33) und mit Lenkrad ($G = 1$: 60, 63, 64) |
-
-In allen drei Linien ist der Mittelwert $\bar{y} = 50$ Euro.
-Der erste Vorschlag des Vertriebs lautet daher: "Der Mittelwert ist überall 50 Euro. Setzen wir die Garantie doch einheitlich auf $P_{\text{gar}} = 50$ Euro!"
-
-**Ihre Aufgaben.**
-
-a) *Streuung als Modellfehler.* Betrachten Sie das Nullmodell `y ~ 1`, also $\hat{y}_i = \bar{y} = 50$. Berechnen Sie für jede Linie Spannweite, IQR (mit `IQR()` in R), MAE, Varianz und Standardabweichung.
-b) *Rangfolge.* Bringen Sie die drei Linien nach MAE, nach IQR und nach SD in eine Rangfolge. Wo unterscheiden sich die Rangfolgen? Erklären Sie in zwei, drei Sätzen, warum die SD bei Linie B so groß ist, während der IQR klein bleibt. Welche Kennzahl empfehlen Sie dem Controlling für ein robustes Standard-Reporting?
-c) *Schaden bei $P_{\text{gar}} = 50$.* Berechnen Sie für jede Linie den gesamten und den durchschnittlichen Schaden pro Verkauf. Warum sind die Prognose $\hat{y} = 50$ und ein sinnvoller Garantiepreis nicht dasselbe?
-d) *Gruppenmodell für Linie C.* Vergleichen Sie `y ~ 1` mit `y ~ G`: Berechnen Sie die Gruppenmittelwerte $\bar{y}_G$, die Residuen $e_i = y_i - \bar{y}_G$ und den MAE. Um wie viel Prozent sinkt der MAE? Wann lohnt es sich in der Praxis, das Merkmal $G$ ("Lenkrad dabei?") zu erheben?
-e) *Risikopuffer.* Ein Controller schlägt $P_{\text{gar}} = \bar{y} - s$ vor. Welche Schwelle ergibt sich für Linie A und Linie B, und wie hoch ist dann der durchschnittliche Schaden? Beurteilen Sie das Ergebnis aus Sicht des Vertriebs (Attraktivität der Garantie) und des Controllings (Risiko).
-f) *z-Werte.* Ein Bundle der Linie A kostet bei der Konkurrenz 54 Euro ($\bar{y} = 50$, $s_A \approx 2.92$). Seine Lieferzeit beträgt 4.0 Tage, bei einer mittleren Lieferzeit von $\bar{t} = 3.0$ Tagen und $s_t = 0.5$ Tagen. Berechnen Sie beide $z$-Werte. Welcher Wert ist relativ zur eigenen Streuung ungewöhnlicher? Welche Information geht durch die $z$-Transformation verloren?
-g) *Kritisch nachgefragt.* Angenommen, das Gruppenmodell für Linie C hätte einen sehr kleinen Fehler. Warum könnte die Garantie in der Praxis trotzdem teuer werden? (Stichworte: kleine Gruppen, neue Daten, Kunden, die die Garantie gezielt ausnutzen.) $\square$
+::: {.content-visible when-format="pdf"}
+Weitere Fallstudien finden Sie in der Online-Version des Buchs.
 :::
 
-:::{.callout-tip collapse="true"}
-### Kontrollwerte zu @exr-retroplay
 
-Mit diesen Zahlen können Sie Ihre Rechnungen prüfen.
-Die Begründungen und Bewertungen (Teile b, c, e, f und g) sollen Sie selbst erarbeiten; sie werden im Seminar besprochen.
+### Sonstiges
 
-| Kennzahl | A | B | C |
-|:---------|--:|--:|--:|
-| Spannweite | 8 | 60 | 34 |
-| IQR (`IQR()` in R) | 2 | 4 | 30 |
-| MAE (Nullmodell) | 2.0 | 12.8 | 14.8 |
-| Varianz | 8.5 | 452.0 | 288.5 |
-| SD | 2.92 | 21.26 | 16.99 |
-| mittlerer Schaden bei $P_{\text{gar}} = 50$ | 1.00 | 6.40 | 7.40 |
-| $P_{\text{gar}} = \bar{y} - s$ | 47.08 | 28.74 | -- |
-| mittlerer Schaden bei $P_{\text{gar}} = \bar{y} - s$ | 0.22 | 1.75 | -- |
-
-Gruppenmodell für Linie C: $\bar{y}_0 = 31.5$, $\bar{y}_1 \approx 62.33$, MAE $\approx 1.53$.
-
-$z$-Werte: $z_{\text{Preis}} \approx 1.37$, $z_{\text{Zeit}} = 2.00$. $\square$
-:::
+Die Webseite [Statistik1 - Aufgabensammlung](https://sebastiansauer.github.io/statistik1-aufgabensammlung/)^[<https://sebastiansauer.github.io/statistik1-aufgabensammlung/>] stellt eine Reihe von einschlägigen Übungsaufgaben bereit.
+Suchen Sie dort im entsprechenden Kapitel.
 
 
 

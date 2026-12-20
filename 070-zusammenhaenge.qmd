@@ -1104,6 +1104,65 @@ plot(qr)
 ::::
 
 
+:::{#exr-retroplay-fotos}
+### Fallstudie: Bringen mehr Produktfotos höhere Preise?
+
+**Die Ausgangslage.**
+Der Online-Händler für gebrauchte Konsolen-Bundles aus @exr-retroplay überlegt, einen Fotografen zu beauftragen.
+Die Marketingabteilung argumentiert:
+
+> Inserate mit vielen Fotos erzielen höhere Preise. Mehr Fotos, mehr Umsatz!
+
+Als Beleg legt sie sechs zuletzt verkaufte Bundles vor, s. @tbl-retroplay-fotos.
+Neben der Anzahl der Fotos im Inserat ($x$) und dem erzielten Preis ($y$, in Euro) ist vermerkt, ob das Bundle in Originalverpackung (OVP) verkauft wurde.
+
+: Anzahl der Fotos und Verkaufspreis von sechs Bundles {#tbl-retroplay-fotos}
+
+| Inserat | Fotos $x_i$ | Preis $y_i$ (Euro) | OVP |
+|:-------:|------------:|-------------------:|:---:|
+| 1 | 2 | 34 | nein |
+| 2 | 3 | 24 | nein |
+| 3 | 4 | 32 | nein |
+| 4 | 6 | 74 | ja |
+| 5 | 7 | 64 | ja |
+| 6 | 8 | 72 | ja |
+
+Es gilt $\bar{x} = 5$ Fotos und $\bar{y} = 50$ Euro.
+Teilen Sie bei Kovarianz, Standardabweichung und $z$-Werten durch $n$, wie in @eq-cov4 und @eq-r-def.
+(R teilt bei `cov()` und `sd()` durch $n-1$; die Korrelation `cor()` ist davon nicht betroffen, da sich der Teiler herauskürzt.)
+
+**Ihre Aufgaben.**
+
+a) *Streudiagramm und Abweichungsrechtecke.* Skizzieren Sie das Streudiagramm und zeichnen Sie die beiden Mittelwertlinien ein. Bestimmen Sie für jedes Inserat die Abweichungen $dx_i$ und $dy_i$ und das Vorzeichen seines Abweichungsrechtecks. Was lässt das Bild schon vor jeder Rechnung erwarten?
+b) *Kovarianz.* Berechnen Sie die Kovarianz $s_{xy}$. In welcher Einheit wird sie gemessen?
+c) *Skalierung.* Das Controlling rechnet Preise in Cent. Wie groß ist die Kovarianz dann, und wie groß die Korrelation? Warum eignet sich die Kovarianz kaum für ein Reporting über mehrere Abteilungen hinweg?
+d) *Korrelation als mittleres $z$-Produkt.* Berechnen Sie $s_x$, $s_y$, die $z$-Werte und deren Produkte und daraus $r$. Ordnen Sie den Wert nach @tbl-cohen-cor ein. Prüfen Sie Ihr Ergebnis mit `cor()` in R.
+e) *Scheinkorrelation.* Berechnen Sie $r$ getrennt für die Bundles ohne OVP (Inserate 1 bis 3) und mit OVP (Inserate 4 bis 6). Vergleichen Sie mit Teil d. Welche gemeinsame Ursache könnte hinter Fotoanzahl und Preis stecken? Empfehlen Sie der Geschäftsführung, den Fotografen zu beauftragen?
+f) *Ausreißer.* Nachträglich taucht ein siebtes Inserat auf: eine seltene Sonderedition, verkauft mit nur einem Foto für 120 Euro. Berechnen Sie $r$ für alle sieben Inserate (gern mit R). Was sagt das über die Robustheit von $r$ bei kleinen Stichproben?
+g) *Kritisch nachgefragt.* Wie könnte der Shop herausfinden, ob mehr Fotos den Preis tatsächlich *erhöhen*? Skizzieren Sie ein Vorgehen, das die Scheinkorrelation aus Teil e ausschließt. (Stichworte: dasselbe Produkt, zufällige Zuteilung, A/B-Test.) $\square$
+:::
+
+:::{.callout-tip collapse="true"}
+### Kontrollwerte zu @exr-retroplay-fotos
+
+Mit diesen Zahlen können Sie Ihre Rechnungen prüfen.
+Die Begründungen und Bewertungen (Teile a, c, e, f und g) sollen Sie selbst erarbeiten; sie werden im Seminar besprochen.
+
+| Kennzahl | alle 6 | ohne OVP | mit OVP |
+|:---------|-------:|---------:|--------:|
+| Mittelwerte $\bar{x}$, $\bar{y}$ | 5, 50 | 3, 30 | 7, 70 |
+| Kovarianz $s_{xy}$ | 39.33 | -0.67 | -0.67 |
+| $s_x$ | 2.16 | 0.82 | 0.82 |
+| $s_y$ | 20.46 | 4.32 | 4.32 |
+| Korrelation $r$ | 0.89 | -0.19 | -0.19 |
+
+Summe der Abweichungsrechtecke (alle 6): 236.
+Kovarianz mit Preisen in Cent: 3933.33.
+Summe der $z$-Produkte (alle 6): 5.34.
+Mit dem siebten Inserat (Teil f): $r \approx -0.01$. $\square$
+:::
+
+
 
 :::: {.content-visible when-format="html" unless-format="epub"}
 

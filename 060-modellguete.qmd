@@ -665,86 +665,7 @@ Außerdem gilt: Sind Ihre Daten normalverteilt,
 dann sind die Abweichungen vom Mittelwert auch normalverteilt.
 Denn wenn man eine Konstante zu einer Verteilung addiert (bzw. subtrahiert), 
 "verschiebt man den Berg" nur zur Seite, 
-ohne die Form zu verändern, s. @fig-norm-dev.
-
-
-
-```{r}
-#| echo: false
-#| label: fig-norm-dev
-#| fig-alt: "Zwei gleich geformte Glockenkurven: eine blaue, zentrierte Verteilung mit Mittelwert 0.0 und eine orange, unzentrierte Verteilung mit Mittelwert 47.4. Ein Pfeil von 47.4 nach 0 zeigt, dass das Zentrieren die Verteilung nur nach links verschiebt."
-#| fig-cap: "Die Abweichungen zum Mittelwert (MW) einer normalverteilten Variable sind selber normalverteilt. Rechts: unzentrierte Verteilung; links: zentriert."
-#| fig-asp: 0.5
-#| out-width: 75%
-
-mw <- 47.4
-streuung <- 9.11
-
-d <- 
-  tibble(groesse = rnorm(1e5, mw, streuung),
-         groesse_zentriert = groesse - mean(groesse))
-
-d_sum <-
-  d |> 
-  pivot_longer(everything()) |>
-  group_by(name) |> 
-  summarise(MW = mean(value))
-  
-
-d |> 
-  ggplot() +
-  # zentriert: Blau, unzentriert: Orange; direkt beschriftet
-  stat_function(fun = dnorm,
-                args = list(mean = 0, sd = streuung),
-                color = okabe_linie[2], linewidth = 1) +
-  stat_function(fun = dnorm,
-                args = list(mean = mw, sd = streuung),
-                color = okabe_linie[1], linewidth = 1) +
-  #geom_density(aes(x = groesse), color = "#E69F00FF", size = 2) +
-  #geom_density(aes(x = groesse_zentriert), color = "#0072B2FF", size = 2) +
-  geom_vline(
-             xintercept = mw,
-             color = grau_mittel, linetype = "dashed") +
-  geom_vline(
-             xintercept = 0,
-             color = grau_mittel, linetype = "dashed") +
-  annotate("label", x = 0, y = 0, label = "MW: 0.0",
-           color = okabe_text[2], fontface = "bold", border.colour = NA) +
-  annotate("label", x = mw, y = 0, label = sprintf("MW: %.1f", mw),
-           color = okabe_text[1], fontface = "bold", border.colour = NA) +
-  annotate("text", x = -streuung * 1.3, y = dnorm(streuung * 1.3, 0, streuung),
-           label = "zentriert", hjust = 1, color = okabe_text[2], fontface = "bold") +
-  annotate("text", x = mw + streuung * 1.3, y = dnorm(streuung * 1.3, 0, streuung),
-           label = "unzentriert", hjust = 0, color = okabe_text[1], fontface = "bold") +
-  labs(x = "(zentrierte) Variable", 
-       y = NULL) +
-  annotate("segment", x = mw, xend = 0, y = 0.01, yend = 0.01,
-           color = grau_dunkel,
-           arrow = arrow(type = "closed", length = unit(0.02, "npc"))) +
-  scale_y_continuous(labels = NULL) +
-  scale_x_continuous(limits = c(-50, 100)) +
-  theme_med(grid = "none")
-
-
-
-# d |> 
-#   pivot_longer(everything()) |> 
-#   ggplot() +
-#   aes(x = value) +
-#   geom_density() +
-#   facet_wrap(~ name) +
-#   theme_minimal() +
-#   geom_vline(data = d_sum,
-#              aes(xintercept = MW), color = "red") +
-#   geom_label(data = d_sum,
-#              aes(label = paste0("MW: ", round(MW, 0)), x = MW),
-#              y = 0) +
-#   labs(x = "(zentrierte) Körpergröße", 
-#        y = "")
-```
-
-
-
+ohne die Form zu verändern, s. @fig-mariokart_no_extreme.
 
 Hat man normalverteilte Variablen, so ist die *Standardabweichung* 
 (engl. standard deviation, SD, $\sigma, s$) eine geeignete Maßeinheit der Streuung,
@@ -1255,46 +1176,17 @@ Dort wurde von allen Werten der Mittelwert abgezogen.
 
 
 ```{r}
-#| fig-asp: 0.4
 #| echo: false
 #| label: fig-mariokart_no_extreme
-#| fig-alt: "Zwei Dichtekurven des Preises: Die orange, unzentrierte Verteilung hat ihren Mittelwert bei etwa 47 Dollar, die blaue, zentrierte Verteilung bei 0. Beide Kurven haben dieselbe Form; ein Pfeil zeigt die Verschiebung nach links."
-#| fig-cap: "Verteilung von `mariokart_no_extreme`; das Zentrieren ändert die Verteilung nicht, sondern 'schiebt die Verteilung nur zur Seite'. Zentrierte Werte zeigen, wie weit die unzentrierten Werte von ihrem Mittelwert entfernt sind. Zentrieren erreicht man, indem von allen Werten den Mittelwert abzieht."
-
-mariokart_no_extreme_zentriert <- 
-  mariokart_no_extreme |> 
-  mutate(total_pr_zentriert = total_pr - mean(total_pr, na.rm = TRUE))
-
-total_pr_mean <- mean(mariokart_no_extreme_zentriert$total_pr, na.rm = TRUE)
-total_pr_zentriert_mean <- mean(mariokart_no_extreme_zentriert$total_pr_zentriert, na.rm = TRUE)
-
-
-
-mariokart_no_extreme_zentriert |> 
-  select(total_pr, total_pr_zentriert) |> 
-  ggplot() +
-  # unzentriert Orange, zentriert Blau; direkt beschriftet
-  geom_density(aes(x = total_pr), fill = okabe_linie[1], alpha = .5,
-               color = okabe_linie[1]) +
-  geom_density(aes(x = total_pr_zentriert), fill = okabe_linie[2], alpha = .5,
-               color = okabe_linie[2]) +
-  annotate("segment", x = total_pr_mean, 
-               xend = 0, 
-               y = 0, yend = 0, 
-               arrow = arrow(length = unit(0.2, "cm"), type = "closed"),
-               color = grau_dunkel, linewidth = 1.2) +
-  geom_vline(xintercept = total_pr_mean, color = okabe_linie[1], 
-             linetype = "dashed") +
-  geom_vline(xintercept = 0, color = okabe_linie[2],
-             linetype = "dashed") +
-  annotate("label", x = 0, y = Inf, label = "Preis zentriert", vjust = 1,
-           color = okabe_text[2], fontface = "bold", border.colour = NA) +
-  annotate("label", x = total_pr_mean, y = Inf, label = "Preis unzentriert", vjust = 1,
-           color = okabe_text[1], fontface = "bold", border.colour = NA)  +
-  labs(caption = "Die vertikalen gestrichelten Linien zeigen die Mittelwerte der Verteilungen.",
-       x = "Verkaufspreis bzw. Abweichung vom MW (Dollar)", y = NULL, subtitle = "Wahrscheinlichkeitsdichte") +
-  scale_x_continuous(limits = c(-50, 100))
+#| out-width: !expr if (knitr::is_html_output()) "85%" else "100%"
+#| fig-alt: "Ein Berg aus orangen Punkten, je Punkt ein verkauftes Spiel, unter einer Dichtekurve mit Mittelwert 47.4 Dollar. Zuerst wandert ein einzelner Punkt von 61.0 um 47.4 nach links auf 13.6, dann wandern alle übrigen Punkte um dieselbe Strecke. Am Ende liegen die Punkte blau unter einer gleich geformten Kurve mit Mittelwert 0.0."
+#| fig-cap: "Verteilung von `mariokart_no_extreme`; das Zentrieren ändert die Form der Verteilung nicht, sondern 'schiebt die Verteilung nur zur Seite'. Jeder Punkt ist ein Spiel (die Höhe der Punkte hat keine Bedeutung). Zentrierte Werte zeigen, wie weit die unzentrierten Werte von ihrem Mittelwert (MW) entfernt sind. Zentrieren erreicht man, indem man von allen Werten den Mittelwert abzieht (Pfeil: $61.0 - 47.4 = 13.6$)."
+knitr::include_graphics(
+  if (knitr::is_html_output()) "img/zentrieren-anim.gif" else "img/zentrieren-statisch.pdf"
+)
 ```
+
+[Im Online-Buch ist @fig-mariokart_no_extreme animiert.]{.content-visible when-format="pdf"}
 
 
 
@@ -1347,7 +1239,7 @@ Also rechnen Sie diese Abweichung aus, @lst-zentrieren und @tbl-zentriert.
 mariokart_no_extreme_zentriert <-
   mariokart_no_extreme |> 
   mutate(
-    total_pr_zentriert = total_pr - 47.7)  
+    total_pr_zentriert = total_pr - mean(total_pr))  
 ```
 
 

@@ -2042,7 +2042,99 @@ Suchen Sie dort im entsprechenden Kapitel.
 
 ### Fallstudien
 
-Zu diesem Kapitel gibt es (noch) keine Fallstudie.
+:::::{#exr-retroplay-folien}
+### Fallstudie Retro Games GmbH: Drei Folien im Faktencheck
+
+**Die Ausgangslage.**
+Die Retro Games GmbH ist ein kleiner Online-Händler für gebrauchte Videospiele.
+Sie arbeiten dort als Werkstudentin oder Werkstudent.
+Morgen ist Quartalsmeeting, und der Vertrieb möchte drei Folien zeigen.
+Die Geschäftsführerin ist misstrauisch und bittet Sie um Hilfe:
+
+> Das sieht mir alles zu schön aus. Prüfen Sie bitte, ob die Bilder halten, was die Überschriften versprechen!
+
+**Folie 1: "Unser Umsatz geht durch die Decke!"**
+Als Beleg dient @fig-retroplay-umsatz.
+Die Zahlen dahinter: 100, 102, 103 und 106 Tausend Euro in den Quartalen 1 bis 4.
+
+```{r}
+#| echo: false
+#| label: fig-retroplay-umsatz
+#| fig-cap: "Folie 1 des Vertriebs: Umsatz pro Quartal"
+#| fig-alt: "Balkendiagramm des Umsatzes in vier Quartalen. Die y-Achse beginnt bei 98 statt bei 0; dadurch wirkt der Balken des vierten Quartals viermal so hoch wie der des ersten."
+#| out-width: 50%
+
+tibble(quartal = paste0("Q", 1:4),
+       umsatz = c(100, 102, 103, 106)) |>
+  ggplot(aes(x = quartal, y = umsatz)) +
+  geom_col(width = 0.7) +
+  # absichtlich irreführend: abgeschnittene y-Achse
+  coord_cartesian(ylim = c(98, 107), expand = FALSE) +
+  scale_y_continuous(breaks = seq(98, 106, by = 2)) +
+  labs(x = "Quartal", y = "Umsatz (Tausend Euro)")
+```
+
+**Folie 2: "Die App läuft rund: nur halb so viele Reklamationen wie im Webshop!"**
+Die Folie zeigt zwei Balken, einen mit der Höhe 40 (Webshop) und einen mit der Höhe 20 (App).
+Die Bestellzahlen stehen nicht auf der Folie; Sie finden sie in der Datenbank, s. @tbl-retroplay-reklamationen.
+
+: Bestellungen und Reklamationen nach Verkaufskanal {#tbl-retroplay-reklamationen}
+
+| Kanal | Bestellungen | davon reklamiert |
+|:------|-------------:|-----------------:|
+| Webshop | 400 | 40 |
+| App | 100 | 20 |
+
+**Folie 3: "Lieferzeit: im Schnitt 5 Tage, schön normalverteilt."**
+Ein Diagramm fehlt.
+Im Kleingedruckten stehen nur Mittelwert (5 Tage) und Streuung (rund 3 Tage).
+Sie besorgen sich die Lieferzeiten der letzten 20 Bestellungen, die aus zwei Lagern verschickt wurden, s. @tbl-retroplay-lieferzeit.
+
+: Lieferzeiten von 20 Bestellungen aus zwei Lagern {#tbl-retroplay-lieferzeit}
+
+| Lager | Lieferzeiten (Tage) |
+|:------|:--------------------|
+| Nord | 1, 1, 2, 2, 2, 2, 2, 2, 3, 3 |
+| Süd | 7, 7, 8, 8, 8, 8, 8, 8, 9, 9 |
+
+**Ihre Aufgaben.**
+
+a) *Folie 1: Achse.* Wievielmal so hoch wie der Balken von Q1 ist der Balken von Q4 *im Bild*? Um wie viel Prozent ist der Umsatz *tatsächlich* gestiegen? Welcher Trick steckt dahinter? Zeichnen Sie das Diagramm so, dass es ehrlich ist, und geben Sie ihm eine passende Überschrift.
+b) *Folie 2: Anteile.* Berechnen Sie für beide Kanäle den Anteil der Reklamationen. Skizzieren Sie ein gefülltes Balkendiagramm (vgl. @fig-zshg-nom1). Hängen Kanal und Reklamation in diesen Daten zusammen? Was sagen Sie zur Überschrift der Folie?
+c) *Folie 3: Histogramm.* Zeichnen Sie ein Histogramm aller 20 Lieferzeiten mit einem Balken pro Tag. Beschreiben Sie die Form der Verteilung. Zeichnen Sie das Histogramm dann noch einmal mit nur zwei Balken (1 bis 5 Tage, 6 bis 10 Tage). Was geht verloren?
+d) *Folie 3: Normalverteilung.* Angenommen, die Lieferzeit wäre tatsächlich normalverteilt mit $\mu = 5$ und $\sigma = 3$. In welchem Bereich müssten dann nach der 68-95-99.7-Prozentregel 95$\,$% der Lieferzeiten liegen? Was ist daran merkwürdig? Wie viele der 20 Bestellungen kamen nach 4 bis 6 Tagen an, also "ungefähr im Schnitt"?
+e) *Folie 3: Boxplot.* Zeichnen Sie einen Boxplot aller 20 Lieferzeiten. Hätte er Sie vor dem Fehler der Folie bewahrt? Stellen Sie die Daten nun so dar, dass der Unterschied zwischen den Lagern auf einen Blick sichtbar ist. Welche Information sollte eine Kundin bei der Bestellung erhalten?
+f) *Eigene Folie in R.* Die Geschäftsführerin möchte auch eine Folie von Ihnen sehen. Wählen Sie eine der folgenden Fragen zum Datensatz `mariokart`, bestimmen Sie mit @tbl-nom-plots den Diagrammtyp und erstellen Sie das Diagramm in R. Schließen Sie Auktionen ab 100 Dollar aus und vermerken Sie das auf der Folie.
+    - Wie verteilen sich die Verkaufspreise (`total_pr`)?
+    - Erzielen neue Spiele höhere Preise als gebrauchte (`cond`)?
+    - Hängen Startgebot (`start_pr`) und Verkaufspreis zusammen?
+    - Liegt neuen Spielen häufiger mindestens ein Lenkrad bei als gebrauchten (`wheels > 0`)?
+g) *Selbstkontrolle.* Prüfen Sie Ihre eigene Folie anhand der vier Faustregeln aus @sec-gestaltung. Formulieren Sie eine Überschrift, die nicht mehr verspricht, als das Diagramm zeigt.
+h) *Kritisch nachgefragt.* Der Vertrieb wehrt sich: "Auf den Folien steht keine einzige falsche Zahl!" Stimmt das? Und reicht das für ein ehrliches Diagramm? $\square$
+:::::
+
+
+:::{.callout-tip collapse="true"}
+### Kontrollwerte zu @exr-retroplay-folien
+
+Mit diesen Zahlen können Sie Ihre Ergebnisse prüfen.
+Die Diagramme, Begründungen und Bewertungen sollen Sie selbst erarbeiten; sie werden im Seminar besprochen.
+
+*Folie 1:* Im Bild ist der Balken von Q4 viermal so hoch wie der von Q1; der Umsatz stieg um 6$\,$%.
+
+*Folie 2:* Anteil der Reklamationen: 10$\,$% (Webshop) und 20$\,$% (App).
+
+*Folie 3:* Die Häufigkeiten im Histogramm mit einem Balken pro Tag zeigt die folgende Tabelle; mit nur zwei Balken sind es 10 und 10.
+
+| Tage | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|:-----|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Bestellungen | 2 | 6 | 2 | 0 | 0 | 0 | 2 | 6 | 2 |
+
+95-Prozent-Bereich bei Normalverteilung: -1 bis 11 Tage.
+Boxplot aller 20 Werte: Minimum 1, 1. Quartil 2, Median 5, 3. Quartil 8, Maximum 9.
+
+*Eigene Folie:* Nach dem Ausschluss von zwei Auktionen bleiben 141 übrig, davon 59 neue und 82 gebrauchte Spiele. $\square$
+:::
 
 
 

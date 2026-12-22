@@ -1510,6 +1510,62 @@ Man schreibt kurz: $X \sim \mathcal{N}(0, 1)\quad \square$.
 
 Man kann jede Normalverteilung in eine Standardnormalverteilung überführen mit der *z-Transformation*.
 
+### Vertiefung: *z*-Werte oder Prozentränge? {#sec-z-prozentrang}
+
+Ob ein Wert groß oder klein ist, kann man auch ohne *z*-Transformation angeben, nämlich mit seinem *Prozentrang*.
+
+:::{#def-prozentrang}
+### Prozentrang
+Der Prozentrang eines Werts $x$ gibt an, wie viel Prozent der Werte einer Verteilung kleiner oder gleich $x$ sind. $\square$
+:::
+
+Prozentrang und Perzentil sind zwei Blickrichtungen auf dieselbe Sache (vgl. @def-quantile):
+Beim Perzentil gibt man den Prozentsatz vor und sucht den Wert,
+beim Prozentrang gibt man den Wert vor und sucht den Prozentsatz.
+
+:::{#exm-z-prozentrang}
+### Die drei teuersten Mariokart-Spiele
+
+Wir berechnen *z*-Wert und Prozentrang für alle Verkaufspreise, dieses Mal einschließlich der Extremwerte.
+Die Funktion `cume_dist()` aus `dplyr` liefert den Anteil der Werte, die kleiner oder gleich dem jeweiligen Wert sind.
+
+```{r}
+mariokart |> 
+  mutate(z = (total_pr - mean(total_pr)) / sd(total_pr),
+         prozentrang = 100 * cume_dist(total_pr)) |> 
+  select(total_pr, z, prozentrang) |> 
+  arrange(desc(total_pr)) |> 
+  slice_head(n = 3)
+```
+
+Nach Prozenträngen liegen die drei Spiele fast gleichauf.
+Erst die *z*-Werte zeigen, dass das teuerste Spiel weit entfernt von allen anderen liegt. $\square$
+:::
+
+@tbl-z-prozentrang stellt die Vor- und Nachteile gegenüber.
+
+|  | *z*-Wert | Prozentrang |
+|:-----|:----------|:----------|
+| **Aussage** | Abstand vom Mittelwert in SD-Einheiten | Anteil der Werte, die nicht größer sind |
+| **Vorteile** | Abstände bleiben erhalten; Extremwerte fallen auf; man kann damit weiterrechnen, z.$\,$B. Mittelwerte bilden | Auch für Laien verständlich; für jede Verteilungsform gleich zu deuten; robust gegenüber Extremwerten |
+| **Nachteile** | Weniger anschaulich; Extremwerte verzerren Mittelwert und SD und damit alle *z*-Werte; bei schiefen Verteilungen verrät der *z*-Wert nicht, wie viele Werte darunter liegen | Abstände gehen verloren, nur die Rangfolge bleibt; Differenzen und Mittelwerte sind kaum sinnvoll zu deuten |
+
+: Vor- und Nachteile von *z*-Werten und Prozenträngen {#tbl-z-prozentrang tbl-colwidths="[16,42,42]"}
+
+Vorsicht bei Differenzen von Prozenträngen:
+Bei normalverteilten Variablen drängen sich die Werte in der Mitte, an den Rändern sind sie selten.
+Steigt der IQ von 100 auf 105, so steigt der Prozentrang von 50 auf 63.
+Steigt er von 130 auf 135, so steigt der Prozentrang nur von 98 auf 99.
+Der *z*-Wert wächst in beiden Fällen gleich stark, um 0.33.
+
+Ist eine Variable normalverteilt, kann man *z*-Werte und Prozentränge ineinander umrechnen:
+$z = 0$ entspricht dem Prozentrang 50, $z = 1$ dem Prozentrang 84 und $z = 2$ dem Prozentrang 98.
+Bei anderen Verteilungsformen gilt diese Umrechnung nicht.
+
+Als Faustregel: Nutzen Sie Prozentränge, um einer Person ihr Ergebnis verständlich mitzuteilen,
+und *z*-Werte, wenn es auf Abstände ankommt oder Sie mit den Werten weiterrechnen möchten.
+
+
 
 
 ## Fazit
@@ -1527,6 +1583,7 @@ Das Wichtigste in Kürze:
 - **Streuungsmaße in R**: Mit `sd()`, `var()` und `IQR()` berechnen Sie gängige Streuungsmaße.
 - **Zentrieren und z-Werte**: Zentrieren zieht den Mittelwert ab und verschiebt die Verteilung, s. @def-zentrieren. Die Standardisierung teilt zusätzlich durch die Standardabweichung; ein *z*-Wert gibt an, um wie viele Standardabweichungen ein Wert vom Mittelwert abweicht, s. @def-z-werte.
 - **Standardnormalverteilung**: Sie ist eine Normalverteilung mit Mittelwert 0 und Standardabweichung 1, s. @def-snv.
+- **Prozentrang (Vertiefung)**: Er gibt an, wie viel Prozent der Werte nicht größer sind, s. @def-prozentrang. Prozentränge sind leicht verständlich und robust, *z*-Werte erhalten dagegen die Abstände, s. @tbl-z-prozentrang.
 
 ## Praxisbezug
 

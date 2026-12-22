@@ -2829,6 +2829,70 @@ Suchen Sie dort im entsprechenden Kapitel.
 ### Fallstudien
 
 Bearbeiten Sie die Fallstudien in @sec-fallstudie-mariokart und @sec-weitere-fallstudien-aufbereiten selbst in R.
+Die folgende Fallstudie übt zusätzlich das Umformen vom Breit- ins Langformat.
+
+:::{#exr-retroplay-sortiment}
+### Fallstudie Retro Games GmbH: Welche Konsole fliegt aus dem Sortiment?
+
+**Die Ausgangslage.**
+Die Retro Games GmbH ist ein kleiner Online-Händler für gebrauchte Videospiele.
+Das Lager ist voll, die Spiele für eine der fünf Konsolen müssen weichen.
+Die Chefin hat schon eine Vermutung:
+
+> Dreamcast natürlich! Davon haben wir im ganzen Jahr nur 40 Spiele verkauft, so wenig wie bei keiner anderen Konsole.
+
+Sie schickt Ihnen ihre Excel-Liste und bittet um eine kurze Bestätigung.
+Die Spalten `Q1` bis `Q4` enthalten die Anzahl der verkauften Spiele pro Quartal,
+`gewinn_pro_spiel` den mittleren Gewinn pro verkauftem Spiel (in Euro).
+Spiele für die Dreamcast führt der Shop erst seit Juli.
+
+```{r}
+sortiment_breit <- tribble(
+  ~konsole,     ~gewinn_pro_spiel, ~Q1, ~Q2, ~Q3, ~Q4,
+  "NES",                       15,  12,  14,  10,  24,
+  "SNES",                      12,  20,  18,  22,  40,
+  "N64",                        5,  30,  26,  24,  60,
+  "Mega Drive",                10,  16,  12,  14,  18,
+  "Dreamcast",                 20,  NA,  NA,  15,  25,
+  "Summe",                     NA,  78,  70,  85, 167
+)
+sortiment_breit
+```
+
+**Ihre Aufgaben.**
+
+a) *Erst schauen, dann rechnen.* Eine Zeile der Tabelle ist kein Fall. Welche? Entfernen Sie sie. Was käme für die Gesamtzahl der verkauften Spiele heraus, wenn Sie die Zeile übersehen?
+b) *Fehlende Werte.* Was bedeuten die beiden `NA` bei der Dreamcast? Ein Kollege will sie durch 0 ersetzen. Bei welcher Kennzahl macht das keinen Unterschied, bei welcher schon: bei der Summe oder beim Mittelwert?
+c) *Umformen auf Papier.* Wie viele Zeilen und Spalten hat die bereinigte Tabelle im Langformat, wenn es darin eine Spalte `quartal` und eine Spalte `verkauft` gibt? Schreiben Sie die vier Zeilen für das NES auf.
+d) *Umformen in R.* Erzeugen Sie diese Tabelle mit `pivot_longer()` und speichern Sie sie als `sortiment_lang`. Stimmt Ihre Antwort aus Teil c?
+e) *Die Vermutung der Chefin.* Berechnen Sie pro Konsole die Summe der verkauften Spiele und die mittlere Anzahl pro Quartal. Sortieren Sie die Tabelle einmal nach der Summe, einmal nach dem Mittelwert. Warum ändert sich der Rang der Dreamcast?
+f) *Gewinn statt Stückzahl.* Berechnen Sie mit `mutate()` den Gewinn pro Zeile und daraus pro Konsole den Gesamtgewinn und den mittleren Gewinn pro Quartal. Welche Konsole verkauft sich am besten, bringt aber wenig ein?
+g) *Fairer Vergleich.* Das vierte Quartal enthält das Weihnachtsgeschäft. Warum bevorzugt der Mittelwert aus Teil f die Dreamcast? Wiederholen Sie die Rechnung nur mit den Quartalen, in denen alle fünf Konsolen im Sortiment waren.
+h) *Alles in einer Kette.* Schreiben Sie die Schritte aus a, d, f und g als eine einzige Pfeifenkette, von `sortiment_breit` bis zur sortierten Ergebnistabelle.
+i) *Empfehlung.* Schreiben Sie der Chefin zwei bis drei Sätze: Welche Konsole sollte weichen, und warum nicht die Dreamcast? Nennen Sie auch eine Information, die in den Daten fehlt, für die Entscheidung aber wichtig wäre. $\square$
+:::
+
+
+:::{.callout-tip collapse="true"}
+### Kontrollwerte zu @exr-retroplay-sortiment
+
+Mit diesen Zahlen können Sie Ihre Rechnungen prüfen.
+Die Begründungen und Bewertungen (vor allem in den Teilen b, e, g und i) sollen Sie selbst erarbeiten.
+
+| Konsole | Spiele: Summe | Spiele pro Quartal | Gewinn: Summe | Gewinn pro Quartal | Gewinn Q3 und Q4 |
+|:--------|----:|----:|----:|----:|----:|
+| NES | 60 | 15 | 900 | 225 | 510 |
+| SNES | 100 | 25 | 1200 | 300 | 744 |
+| N64 | 140 | 35 | 700 | 175 | 420 |
+| Mega Drive | 60 | 15 | 600 | 150 | 320 |
+| Dreamcast | 40 | 20 | 800 | 400 | 800 |
+
+Gewinne in Euro; Mittelwerte mit `na.rm = TRUE`.
+
+Verkaufte Spiele insgesamt: 400 (mit der übersehenen Zeile: 800).
+Größe von `sortiment_lang`: 20 Zeilen, 4 Spalten. $\square$
+:::
+
 
 :::{.callout-tip}
 ### KI als Helfer

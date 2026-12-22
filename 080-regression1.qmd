@@ -1402,7 +1402,70 @@ Suchen Sie dort im entsprechenden Kapitel.
 
 ### Fallstudien
 
-Bearbeiten Sie die Fallstudie Ames zu den Immobilienpreisen (@sec-fallstudie-ames).
+:::{#exr-retroplay-ankauf}
+### Fallstudie Retro Games GmbH: Was ist ein Ankauf wert?
+
+**Die Ausgangslage.**
+Die Retro Games GmbH, der Online-Händler aus @exr-retroplay und @exr-retroplay-fotos, kauft neuerdings Spielesammlungen von Privatleuten an und verkauft sie als Paket weiter.
+Bisher schätzt der Einkauf nach Bauchgefühl, was ein Paket später einbringt.
+Die Einkaufsleiterin wünscht sich etwas Besseres:
+
+> Sagen Sie mir, wie viele Spiele drin sind, und ich sage Ihnen, was wir dafür bekommen. Dafür muss es doch eine Formel geben!
+
+Zu sechs bereits verkauften Paketen liegen die Anzahl der enthaltenen Spiele ($x$) und der erzielte Verkaufspreis ($y$, in Euro) vor, s. @tbl-retroplay-ankauf.
+
+: Anzahl der Spiele und Verkaufspreis von sechs Paketen {#tbl-retroplay-ankauf}
+
+| Paket | Spiele $x_i$ | Preis $y_i$ (Euro) |
+|:-----:|-------------:|-------------------:|
+| 1 | 1 | 29 |
+| 2 | 2 | 36 |
+| 3 | 3 | 46 |
+| 4 | 5 | 52 |
+| 5 | 6 | 70 |
+| 6 | 7 | 79 |
+
+Es gilt $\bar{x} = 4$ Spiele und $\bar{y} = 52$ Euro.
+Die Koeffizienten der Regressionsgeraden können Sie aus Kovarianz und Varianz berechnen (beide mit demselben Teiler, also beide mit $n$ oder beide mit $n-1$):
+
+$$\beta_1 = \frac{s_{xy}}{s_x^2}, \qquad \beta_0 = \bar{y} - \beta_1 \cdot \bar{x}.$$
+
+**Ihre Aufgaben.**
+
+a) *Nullmodell.* Welchen Preis sagt das Nullmodell `y ~ 1` für jedes Paket vorher? Berechnen Sie seinen MAE. Warum hilft dieses Modell dem Einkauf wenig?
+b) *Gerade.* Skizzieren Sie das Streudiagramm. Berechnen Sie $\beta_1$ und $\beta_0$ und zeichnen Sie die Gerade ein. Prüfen Sie Ihr Ergebnis mit `lm()` in R.
+c) *Interpretation.* Erklären Sie der Einkaufsleiterin beide Koeffizienten in je einem Satz, mit Einheiten. Ist der Achsenabschnitt hier inhaltlich sinnvoll zu deuten?
+d) *Residuen.* Berechnen Sie für jedes Paket $\hat{y}_i$ und $e_i = y_i - \hat{y}_i$. Welches Paket wurde laut Modell auffällig billig verkauft? Wäre es auch im Nullmodell aufgefallen? Nennen Sie zwei mögliche Gründe für den niedrigen Preis.
+e) *Modellgüte.* Berechnen Sie MAE und MSE des Geradenmodells und daraus $R^2$ (s. @def-r2). Um wie viel Prozent sinkt der MAE gegenüber dem Nullmodell? Prüfen Sie, dass $R^2 = r^2$ gilt.
+f) *Ankaufsentscheidung.* Jemand bietet dem Shop ein Paket mit vier Spielen für 40 Euro an. Für Versand, Reinigung und Gewinn rechnet der Shop mit 15 Euro pro Paket. Sollte er kaufen? Wo läge die Preisobergrenze? Berücksichtigen Sie in Ihrer Empfehlung auch den typischen Vorhersagefehler.
+g) *Extrapolation.* Ein Sammler löst seine Sammlung auf: 40 Spiele. Welchen Verkaufspreis sagt das Modell vorher? Würden Sie sich darauf verlassen?
+h) *Kritisch nachgefragt.* Der Vertrieb schlägt vor: "Wir legen jedem Paket ein billiges Restposten-Spiel bei, dann steigt der Preis um $\beta_1$ Euro." Was ist an diesem Schluss problematisch? Wie könnte der Shop die Behauptung überprüfen? $\square$
+:::
+
+
+:::{.callout-tip collapse="true"}
+### Kontrollwerte zu @exr-retroplay-ankauf
+
+Mit diesen Zahlen können Sie Ihre Rechnungen prüfen.
+Die Begründungen und Bewertungen (vor allem in den Teilen c, d, f, g und h) sollen Sie selbst erarbeiten; sie werden im Seminar besprochen.
+
+| Kennzahl | Nullmodell | Geradenmodell |
+|:---------|-----------:|--------------:|
+| MAE | 15.00 | 2.67 |
+| MSE | 312.33 | 13.67 |
+| $R^2$ | 0 | 0.96 |
+
+Regressionsgerade: $\hat{y} = 20 + 8 \cdot x$.
+Kovarianz und Varianz (Teiler $n$): $s_{xy} = 37.33$, $s_x^2 = 4.67$; Korrelation: $r = 0.98$.
+
+Residuen $e_1$ bis $e_6$: 1, 0, 2, -8, 2, 3 (Summe: 0).
+
+Vorhersagen: 52 Euro bei 4 Spielen, 340 Euro bei 40 Spielen.
+Preisobergrenze in Teil f, ohne Sicherheitsabschlag: 37 Euro. $\square$
+:::
+
+
+Bearbeiten Sie außerdem die Fallstudie Ames zu den Immobilienpreisen (@sec-fallstudie-ames).
 
 
 

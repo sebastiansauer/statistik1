@@ -1,0 +1,166 @@
+---
+title: "Musterlösung: Was ist ein Ankauf wert?"
+subtitle: "Fallstudie Retro Games GmbH, Kapitel Regression 1"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+```
+
+```{r}
+library(tidyverse)
+
+ankauf <- tibble(
+  paket = 1:6,
+  x = c(1, 2, 3, 5, 6, 7),
+  y = c(29, 36, 46, 52, 70, 79))
+```
+
+## a) Nullmodell
+
+Das Nullmodell sagt für jedes Paket den Mittelwert vorher: $\hat{y} = 52$ Euro.
+
+$$\text{MAE}_0 = \frac{23 + 16 + 6 + 0 + 18 + 27}{6} = \frac{90}{6} = 15 \text{ Euro}$$
+
+Dem Einkauf hilft das wenig: Ein Paket mit einem Spiel bekäme dieselbe Prognose wie eines mit sieben. 
+Das Modell nutzt die bekannte Information (Anzahl der Spiele) nicht und liegt im Schnitt um 15 Euro daneben, bei Preisen zwischen 29 und 79 Euro.
+
+## b) Gerade
+
+$$\beta_1 = \frac{s_{xy}}{s_x^2} = \frac{37.33}{4.67} = 8, \qquad \beta_0 = 52 - 8 \cdot 4 = 20$$
+
+Die Regressionsgerade lautet also $\hat{y} = 20 + 8 \cdot x$.
+Prüfung in R:
+
+```{r}
+modell <- lm(y ~ x, data = ankauf)
+coef(modell)
+```
+
+```{r}
+#| fig-cap: "Mit jedem Spiel steigt der vorhergesagte Preis um 8 Euro; Paket 4 liegt deutlich unter der Geraden"
+#| fig-alt: "Streudiagramm der sechs Pakete mit ansteigender Regressionsgerade. Fünf Punkte liegen nahe an der Geraden, Paket 4 liegt 8 Euro darunter."
+ggplot(ankauf, aes(x = x, y = y)) +
+  geom_smooth(method = "lm", se = FALSE, color = trendcol) +
+  geom_point(size = 3, color = grau_dunkel) +
+  annotate("text", x = 5.15, y = 50, label = "Paket 4", hjust = 0) +
+  scale_x_continuous(breaks = 1:7) +
+  labs(x = "Anzahl Spiele", y = "Verkaufspreis (Euro)")
+```
+
+## c) Interpretation
+
+- *Steigung:* "Pakete mit einem Spiel mehr erzielen laut Modell im Schnitt 8 Euro mehr."
+- *Achsenabschnitt:* "Für ein Paket mit null Spielen sagt das Modell 20 Euro vorher."
+
+Der Achsenabschnitt ist inhaltlich nicht sinnvoll zu deuten: Ein Paket ohne Spiele verkauft niemand, und $x = 0$ liegt außerhalb der beobachteten Werte (1 bis 7).
+Er wird gebraucht, um die Höhe der Geraden festzulegen. 
+Wer ihn als "Sockelbetrag" deutet, den jedes Paket unabhängig von der Anzahl einbringt, sollte dazusagen, dass das eine Vermutung ist.
+
+## d) Residuen
+
+```{r}
+residuen <- ankauf |> 
+  mutate(y_dach = 20 + 8 * x,
+         e = y - y_dach,
+         e_null = y - mean(y))
+```
+
+```{r}
+#| echo: false
+kable(residuen)
+```
+
+*Paket 4* wurde auffällig billig verkauft: 8 Euro unter der Vorhersage von 60 Euro.
+Im Nullmodell wäre es *nicht* aufgefallen, im Gegenteil: Sein Preis von 52 Euro entspricht genau dem Mittelwert, das Residuum ist 0.
+Erst wenn man die Zahl der Spiele berücksichtigt, wird sichtbar, dass 52 Euro für fünf Spiele wenig sind.
+
+Mögliche Gründe (zwei genügen): schlechter Zustand, unbeliebte oder doppelte Titel, fehlende Hüllen oder Anleitungen, ungünstiger Verkaufszeitpunkt, schlechtes Inserat, Zufall.
+
+## e) Modellgüte
+
+```{r}
+guete <- residuen |> 
+  summarise(mae = mean(abs(e)),
+            mse = mean(e^2),
+            mae_null = mean(abs(e_null)),
+            mse_null = mean(e_null^2)) |> 
+  mutate(r2 = 1 - mse / mse_null)
+```
+
+```{r}
+#| echo: false
+kable(guete, digits = 2)
+```
+
+$$\text{MAE} = \frac{1 + 0 + 2 + 8 + 2 + 3}{6} \approx 2.67, \qquad 
+\text{MSE} = \frac{1 + 0 + 4 + 64 + 4 + 9}{6} = \frac{82}{6} \approx 13.67$$
+
+$$R^2 = 1 - \frac{13.67}{312.33} \approx 0.96$$
+
+Der MAE sinkt von 15.00 auf 2.67 Euro, also um rund `r sprintf("%.0f", 100 * (1 - guete$mae / guete$mae_null))`$\,$%.
+Prüfung von $R^2 = r^2$:
+
+```{r}
+cor(ankauf$x, ankauf$y)^2
+```
+
+Mit dem gerundeten Wert: $0.98^2 \approx 0.96$.
+
+## f) Ankaufsentscheidung
+
+Das Modell sagt für vier Spiele $20 + 8 \cdot 4 = 52$ Euro vorher. 
+Abzüglich der 15 Euro für Versand, Reinigung und Gewinn bleibt eine Preisobergrenze von $52 - 15 = 37$ Euro.
+
+Für 40 Euro sollte der Shop also *nicht* kaufen, sondern nachverhandeln.
+
+Dazu kommt der Vorhersagefehler: Das Modell liegt typischerweise um 2.67 Euro daneben, im schlechtesten Fall (Paket 4) waren es 8 Euro. 
+Zieht man den MAE als Sicherheitsabschlag ab, liegt die Obergrenze bei rund 34 Euro. 
+
+> Empfehlung: Höchstens 37 Euro zahlen, besser mit rund 34 Euro in die Verhandlung gehen.
+
+Der MAE stammt aus nur sechs Paketen, an denen auch das Modell berechnet wurde. 
+Bei neuen Paketen dürfte der Fehler eher größer sein. 
+Wer 40 Euro trotzdem annimmt, muss begründen, warum weniger Gewinn in Ordnung ist, denn in den 15 Euro steckt auch der Gewinn.
+
+## g) Extrapolation
+
+$$\hat{y} = 20 + 8 \cdot 40 = 340 \text{ Euro}$$
+
+Darauf sollte man sich *nicht* verlassen. 
+Das Modell beruht auf Paketen mit 1 bis 7 Spielen; 40 Spiele liegen weit außerhalb. 
+Ob der Zusammenhang dort noch linear ist, wissen wir nicht. 
+Denkbar ist beides: ein Mengenrabatt und viele Dubletten (Preis niedriger) oder seltene Sammlerstücke (Preis höher).
+Sinnvoller wäre es, die Sammlung einzeln zu bewerten oder in kleinere Pakete aufzuteilen.
+
+## h) Kritisch nachgefragt
+
+Der Vertrieb deutet die Steigung *kausal*. 
+Das Modell beschreibt aber nur, dass Pakete mit mehr Spielen im Schnitt teurer *waren*, nicht, was passiert, wenn man ein Spiel *hinzufügt*.
+
+- Die 8 Euro gelten für Spiele, wie sie in den Paketen üblicherweise enthalten waren, nicht für unverkäufliche Restposten.
+- Größere Pakete könnten sich auch in anderer Hinsicht unterscheiden, z.$\,$B. aus gepflegten Sammlungen mit beliebten Titeln stammen (Konfundierung).
+- Ein Ladenhüter könnte das Paket sogar abwerten.
+
+*Überprüfung:* ein A/B-Test. 
+Der Shop stellt viele vergleichbare Pakete zusammen und lost aus, welche ein Restposten-Spiel bekommen. 
+Danach vergleicht er die mittleren Verkaufspreise. 
+Lohnend ist die Beigabe nur, wenn der Preisvorteil größer ist als die Kosten für das Spiel und den Mehraufwand.
+
+## Hinweise für die Besprechung
+
+- Häufiger Fehler: Kovarianz mit $n$, Varianz mit `var()` (also $n-1$) berechnen. Dann ergibt sich $\beta_1 \approx 6.67$ statt 8.
+- Häufiger Fehler: Den Achsenabschnitt als "Mindestpreis" ausgeben.
+
+```{r}
+#| include: false
+pruefe(as.numeric(coef(modell)), c(20, 8))
+pruefe(mean((ankauf$x - 4) * (ankauf$y - 52)), 37.33)
+pruefe(mean((ankauf$x - 4)^2), 4.67)
+pruefe(37.333 / var(ankauf$x), 6.67)
+pruefe(cor(ankauf$x, ankauf$y), 0.98)
+pruefe(residuen$e, c(1, 0, 2, -8, 2, 3))
+pruefe(guete$mae, 2.67); pruefe(guete$mse, 13.67); pruefe(guete$r2, 0.96)
+pruefe(guete$mae_null, 15); pruefe(guete$mse_null, 312.33)
+```

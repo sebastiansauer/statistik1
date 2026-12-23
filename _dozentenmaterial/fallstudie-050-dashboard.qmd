@@ -1,0 +1,163 @@
+---
+title: "Musterlösung: Ein Dashboard mit Hilfe von KI"
+subtitle: "Fallstudie Retro Games GmbH, Kapitel Zusammenfassen"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+```
+
+Die Aufgabe ist offen: Es gibt nicht *die* richtige Lösung.
+Dieses Dokument zeigt *eine* gute Lösung und nennt am Ende Kriterien für die Bewertung.
+Das fertige Beispiel steht in `fallstudie-050-dashboard-beispiel.qmd`.
+
+## a) Die eine Frage
+
+> Die Geschäftsführerin möchte wissen, mit welchem Verkaufspreis sie bei neuen und bei gebrauchten Mariokart-Spielen rechnen kann, damit sie einen passenden Angebotspreis festlegt.
+
+Zu ungenau wäre: "Das Dashboard zeigt die Mariokart-Daten."
+
+## b) Kennzahlen und Diagramme
+
+*Kennzahlen* (höchstens vier):
+
+1. Median-Preis neuer Spiele
+2. Median-Preis gebrauchter Spiele
+3. Anzahl der ausgewerteten Auktionen
+
+Als Ergänzung bietet sich die mittlere Hälfte der Preise an (1. bis 3. Quartil), im Beispiel steht sie in der Fußzeile.
+
+*Diagramme* (höchstens drei): ein Histogramm der Preise, getrennt nach Zustand.
+
+*Mittelwert oder Median?* Ein Blick auf alle Preise:
+
+```{r}
+#| fig-cap: "Zwei Auktionen liegen weit über allen anderen (alle 143 Auktionen)"
+#| fig-alt: "Histogramm aller Verkaufspreise: Fast alle Werte liegen unter 80 Dollar, zwei einzelne Auktionen bei rund 118 und 327 Dollar."
+ggplot(mariokart, aes(x = total_pr)) +
+  geom_histogram(binwidth = 10, boundary = 0) +
+  labs(x = "Verkaufspreis (Dollar)", y = "Anzahl Auktionen")
+```
+
+Der Median ist die bessere Wahl.
+Die Verteilung hat zwei Extremwerte, beide bei den gebrauchten Spielen; es sind Pakete mit weiteren Artikeln.
+Sie ziehen den Mittelwert nach oben, der Median bleibt fast unverändert (s. Teil c).
+
+## c) Kennzahlen selbst berechnen
+
+```{r}
+kennzahlen <- function(daten) {
+  daten |> 
+    group_by(cond) |> 
+    summarise(n = n(),
+              mittelwert = mean(total_pr),
+              median = median(total_pr),
+              q1 = quantile(total_pr, 0.25),
+              q3 = quantile(total_pr, 0.75))
+}
+
+alle <- kennzahlen(mariokart)
+ohne_extrem <- mariokart |> 
+  filter(total_pr <= 100) |> 
+  kennzahlen()
+```
+
+Alle Auktionen:
+
+```{r}
+#| echo: false
+kable(alle, digits = 2)
+```
+
+Ohne Auktionen über 100 Dollar (Kontrollwerte für das Dashboard):
+
+```{r}
+#| echo: false
+kable(ohne_extrem, digits = 2)
+```
+
+Bei den gebrauchten Spielen sinkt der Mittelwert durch den Ausschluss von `r sprintf("%.2f", alle$mittelwert[2])` auf `r sprintf("%.2f", ohne_extrem$mittelwert[2])` Dollar, 
+der Median nur von `r sprintf("%.2f", alle$median[2])` auf `r sprintf("%.2f", ohne_extrem$median[2])` Dollar.
+
+## d) Technischer Ansatz
+
+> Wir wählen ein Quarto-Dashboard. 
+> Die Chefin will nur schauen, nicht selbst rechnen, und eine einzelne HTML-Datei lässt sich einfach per E-Mail verschicken. 
+> Außerdem bleibt der Code in R, sodass wir ihn mit unserem Kurswissen prüfen können.
+
+Shiny ist vertretbar, wenn die Gruppe begründet, dass die Chefin selbst filtern will, und die Kosten für den Server nennt. 
+JavaScript ist vertretbar, wenn die Gruppe erklärt, wie sie die Kennzahlen trotzdem prüft.
+
+## e) Das Dashboard bauen lassen
+
+Der Beispiel-Prompt im Buch lässt sich übernehmen; für Quarto ersetzt man "mit flexdashboard in R" durch "als Quarto-Dashboard (`format: dashboard`) mit R".
+Ein gutes Ergebnis zeigt `fallstudie-050-dashboard-beispiel.qmd`. 
+Der Aufbau:
+
+- YAML-Kopf mit `format: dashboard`
+- eine Zeile mit drei Kacheln (`valuebox`)
+- eine Zeile mit dem Histogramm
+- eine Fußzeile mit Datenquelle, Stand und dem Hinweis auf die ausgeschlossenen Auktionen
+
+## f) Prüfen
+
+*Kennzahlen.* Auf dem Dashboard müssen die Werte der zweiten Tabelle aus Teil c stehen: 
+`r sprintf("%.2f", ohne_extrem$median[1])` Dollar (neu), `r sprintf("%.2f", ohne_extrem$median[2])` Dollar (gebraucht), 141 Auktionen.
+
+| Steht auf dem Dashboard ... | ... dann hat die KI vermutlich |
+|:--|:--|
+| 143 Auktionen | den Filter vergessen (oder nur im Diagramm gefiltert) |
+| `r sprintf("%.2f", ohne_extrem$mittelwert[2])` Dollar für gebrauchte Spiele | den Mittelwert statt des Medians berechnet |
+| `r sprintf("%.2f", alle$mittelwert[2])` Dollar für gebrauchte Spiele | den Mittelwert berechnet *und* den Filter vergessen |
+| ganz andere Preise | die Variable verwechselt, z.$\,$B. `start_pr` statt `total_pr` |
+
+*Die sieben Gütekriterien* am Beispiel-Dashboard:
+
+1. *Beantwortet eine Frage*: ja, sie steht im Titel.
+2. *Wichtigstes zuerst*: ja, die Kacheln stehen oben.
+3. *Passendes Punktmodell*: ja, Median und mittlere Hälfte.
+4. *Zeigt die Verteilung*: ja, Histogramm je Zustand.
+5. *Sparsam*: ja, ein Diagramm, eine Farbe je Gruppe.
+6. *Ehrlich beschriftet*: ja, mit Einheit, Quelle, Anzahl und Hinweis auf den Ausschluss.
+7. *So interaktiv wie nötig*: ja, ohne Filter; beide Gruppen sind gleichzeitig zu sehen.
+
+*Beispiele für Nachbesserungs-Prompts*:
+
+> Ergänze in der Fußzeile die mittlere Hälfte der Preise (1. bis 3. Quartil) für neue und für gebrauchte Spiele.
+
+> Stelle die beiden Histogramme untereinander mit gleicher x-Achse, damit man die Preise vergleichen kann.
+
+## g) Reflexion
+
+Eine individuelle Antwort ist gefragt. Gute Antworten ...
+
+- nennen konkrete Code-Stellen: Verstanden sind etwa `filter()`, `group_by()`, `summarise()` und `ggplot()`, unklar vielleicht die Layout-Angaben;
+- unterscheiden, was man verstehen *muss* (Filter und Kennzahlen, denn sie bestimmen die Aussage) und was weniger wichtig ist (Layout und Farben);
+- knüpfen das "gute Gewissen" an die Prüfung in Teil f, nicht an das Aussehen.
+
+Vor dem Verschicken sollte die Chefin auch die Grenzen kennen:
+
+- Die Daten stammen aus eBay-Auktionen; ein *Verkaufspreis* in einer Auktion ist nicht dasselbe wie ein *Angebotspreis* im eigenen Shop.
+- `total_pr` enthält die Versandkosten.
+- Die Daten sind alt (Oktober 2009) und in Dollar.
+- Neuen Spielen liegt häufiger ein Lenkrad bei. Ein Teil des Preisunterschieds könnte daran liegen.
+
+## Vorschlag für die Bewertung
+
+| Kriterium | Punkte |
+|:--|--:|
+| Klare Frage mit Zielgruppe (a) | 2 |
+| Auswahl von Kennzahlen und Diagrammen, Median mit der Verteilung begründet (b) | 4 |
+| Eigene Kontrollwerte richtig berechnet (c) | 3 |
+| Technische Entscheidung begründet (d) | 2 |
+| Dashboard läuft und erfüllt die Gütekriterien (e) | 4 |
+| Prüfung dokumentiert und Verbesserung nachvollziehbar (f) | 3 |
+| Ehrliche Reflexion (g) | 2 |
+| *Summe* | *20* |
+
+```{r}
+#| include: false
+pruefe(alle$n, c(59, 84))
+pruefe(ohne_extrem$n, c(59, 82))
+```

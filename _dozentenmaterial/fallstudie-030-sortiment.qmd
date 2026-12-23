@@ -1,0 +1,169 @@
+---
+title: "Musterlösung: Welche Konsole fliegt aus dem Sortiment?"
+subtitle: "Fallstudie Retro Games GmbH, Kapitel Aufbereiten"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+```
+
+```{r}
+library(tidyverse)
+
+sortiment_breit <- tribble(
+  ~konsole,     ~gewinn_pro_spiel, ~Q1, ~Q2, ~Q3, ~Q4,
+  "NES",                       15,  12,  14,  10,  24,
+  "SNES",                      12,  20,  18,  22,  40,
+  "N64",                        5,  30,  26,  24,  60,
+  "Mega Drive",                10,  16,  12,  14,  18,
+  "Dreamcast",                 20,  NA,  NA,  15,  25,
+  "Summe",                     NA,  78,  70,  85, 167
+)
+```
+
+## a) Erst schauen, dann rechnen
+
+Die Zeile "Summe" ist kein Fall, also keine Konsole, sondern eine Auswertung.
+
+```{r}
+sortiment <- sortiment_breit |> 
+  filter(konsole != "Summe")
+```
+
+Verkauft wurden insgesamt 400 Spiele. 
+Übersieht man die Summenzeile, zählt man jedes Spiel doppelt und kommt auf 800.
+
+## b) Fehlende Werte
+
+`NA` heißt hier: Die Dreamcast war in Q1 und Q2 noch nicht im Sortiment.
+Das ist etwas anderes als 0 (im Sortiment, aber nichts verkauft).
+
+- *Summe*: kein Unterschied. Mit `na.rm = TRUE` ergibt sich 15 + 25 = 40, mit Nullen ebenso.
+- *Mittelwert*: großer Unterschied. Mit `na.rm = TRUE` ist er 40 / 2 = 20 Spiele pro Quartal, mit Nullen nur 40 / 4 = 10.
+
+Die Nullen würden der Dreamcast also zwei schlechte Quartale andichten, die es nie gab.
+Ohne `na.rm = TRUE` liefern `sum()` und `mean()` beide `NA`.
+
+## c) Umformen auf Papier
+
+5 Konsolen mal 4 Quartale ergeben 20 Zeilen. 
+Die 4 Spalten sind `konsole`, `gewinn_pro_spiel`, `quartal` und `verkauft`.
+
+| konsole | gewinn_pro_spiel | quartal | verkauft |
+|:--|--:|:--|--:|
+| NES | 15 | Q1 | 12 |
+| NES | 15 | Q2 | 14 |
+| NES | 15 | Q3 | 10 |
+| NES | 15 | Q4 | 24 |
+
+## d) Umformen in R
+
+```{r}
+sortiment_lang <- sortiment |> 
+  pivot_longer(cols = Q1:Q4, 
+               names_to = "quartal", 
+               values_to = "verkauft")
+
+dim(sortiment_lang)
+```
+
+20 Zeilen und 4 Spalten, wie in Teil c.
+Die beiden `NA`-Zeilen der Dreamcast sind mitgezählt.
+
+## e) Die Vermutung der Chefin
+
+```{r}
+stueckzahl <- sortiment_lang |> 
+  group_by(konsole) |> 
+  summarise(summe = sum(verkauft, na.rm = TRUE),
+            pro_quartal = mean(verkauft, na.rm = TRUE))
+
+stueckzahl |> arrange(-summe)
+stueckzahl |> arrange(-pro_quartal)
+```
+
+Nach der Summe liegt die Dreamcast auf dem letzten Platz, nach dem Mittelwert auf dem dritten.
+Die Summe vergleicht zwei Quartale Dreamcast mit vier Quartalen der übrigen Konsolen.
+Der Mittelwert bezieht die Verkäufe auf die Zeit, in der das Produkt überhaupt angeboten wurde.
+Die Zahl der Chefin (40 Spiele) stimmt also, ihr Schluss daraus nicht.
+
+## f) Gewinn statt Stückzahl
+
+```{r}
+gewinn <- sortiment_lang |> 
+  mutate(gewinn = gewinn_pro_spiel * verkauft) |> 
+  group_by(konsole) |> 
+  summarise(gewinn_summe = sum(gewinn, na.rm = TRUE),
+            gewinn_pro_quartal = mean(gewinn, na.rm = TRUE)) |> 
+  arrange(-gewinn_pro_quartal)
+gewinn
+```
+
+Das N64 verkauft sich mit 140 Spielen am besten, bringt aber nur 700 Euro ein, 
+weil an jedem Spiel nur 5 Euro verdient werden. 
+Nur das Mega Drive bringt noch weniger Gesamtgewinn (600 Euro).
+
+## g) Fairer Vergleich
+
+Im Weihnachtsquartal verkaufen sich alle Konsolen am besten.
+Bei der Dreamcast macht es die Hälfte der gemittelten Quartale aus, bei den anderen nur ein Viertel.
+Das hebt ihren Mittelwert. 
+Fair ist der Vergleich nur für Q3 und Q4:
+
+```{r}
+gewinn_fair <- sortiment_lang |> 
+  filter(quartal %in% c("Q3", "Q4")) |> 
+  mutate(gewinn = gewinn_pro_spiel * verkauft) |> 
+  group_by(konsole) |> 
+  summarise(gewinn_summe = sum(gewinn)) |> 
+  arrange(-gewinn_summe)
+gewinn_fair
+```
+
+Die Dreamcast bleibt vorn, aber ihr Vorsprung vor dem SNES schrumpft:
+In Teil f waren es 400 gegen 300 Euro pro Quartal, jetzt sind es 400 gegen 372 Euro.
+Auf dem letzten Platz liegt das Mega Drive.
+
+## h) Alles in einer Kette
+
+```{r}
+sortiment_breit |> 
+  filter(konsole != "Summe") |> 
+  pivot_longer(cols = Q1:Q4, 
+               names_to = "quartal", 
+               values_to = "verkauft") |> 
+  filter(quartal %in% c("Q3", "Q4")) |> 
+  mutate(gewinn = gewinn_pro_spiel * verkauft) |> 
+  group_by(konsole) |> 
+  summarise(gewinn_summe = sum(gewinn)) |> 
+  arrange(-gewinn_summe)
+```
+
+## i) Empfehlung
+
+> Weichen sollte das Mega Drive: Es bringt sowohl im ganzen Jahr (600 Euro) als auch im zweiten Halbjahr (320 Euro) am wenigsten Gewinn.
+> Die Dreamcast hat nur deshalb so wenige Verkäufe, weil wir sie erst seit Juli führen; im zweiten Halbjahr brachte sie mit 800 Euro sogar den höchsten Gewinn.
+> Vor der Entscheidung sollten wir noch prüfen, wie viel Lagerplatz die Spiele jeder Konsole belegen.
+
+Andere sinnvolle fehlende Informationen: Lagerkosten und Lagerdauer, Restbestand, Einkaufspreise und Verfügbarkeit von Nachschub, 
+der Trend über mehrere Jahre, Verbundkäufe (Kundinnen, die wegen des Mega Drive kommen und anderes mitkaufen).
+
+## Hinweise für die Besprechung
+
+- Häufiger Fehler: `na.rm = TRUE` vergessen; die Dreamcast hat dann `NA` und wird beim Sortieren ans Ende gestellt.
+- Häufiger Fehler: Die `NA` werden durch 0 ersetzt, "damit R nicht meckert".
+- Diskussion: Zwei Quartale sind eine dünne Datenbasis. Der Dreamcast-Erfolg könnte auch ein Neuheitseffekt sein.
+
+```{r}
+#| include: false
+pruefe(sum(sortiment_breit[3:6], na.rm = TRUE), 800)
+pruefe(sum(sortiment[3:6], na.rm = TRUE), 400)
+pruefe(dim(sortiment_lang), c(20, 4))
+o <- c("NES", "SNES", "N64", "Mega Drive", "Dreamcast")
+pruefe(stueckzahl$summe[match(o, stueckzahl$konsole)], c(60, 100, 140, 60, 40))
+pruefe(stueckzahl$pro_quartal[match(o, stueckzahl$konsole)], c(15, 25, 35, 15, 20))
+pruefe(gewinn$gewinn_summe[match(o, gewinn$konsole)], c(900, 1200, 700, 600, 800))
+pruefe(gewinn$gewinn_pro_quartal[match(o, gewinn$konsole)], c(225, 300, 175, 150, 400))
+pruefe(gewinn_fair$gewinn_summe[match(o, gewinn_fair$konsole)], c(510, 744, 420, 320, 800))
+```

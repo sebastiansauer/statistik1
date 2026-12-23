@@ -1,0 +1,166 @@
+---
+title: "Musterlösung: Bringen mehr Produktfotos höhere Preise?"
+subtitle: "Fallstudie Retro Games GmbH, Kapitel Zusammenhänge"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+```
+
+```{r}
+library(tidyverse)
+
+fotos <- tibble(
+  x = c(2, 3, 4, 6, 7, 8),
+  y = c(34, 24, 32, 74, 64, 72),
+  ovp = c("nein", "nein", "nein", "ja", "ja", "ja"))
+
+# Standardabweichung mit Teiler n, wie im Buch
+sd_n <- function(x) sqrt(mean((x - mean(x))^2))
+```
+
+## a) Streudiagramm und Abweichungsrechtecke
+
+```{r}
+#| fig-cap: "Alle Punkte liegen links unten oder rechts oben, bezogen auf die Mittelwerte (gestrichelt)"
+#| fig-alt: "Streudiagramm von sechs Inseraten mit gestrichelten Mittelwertlinien bei 5 Fotos und 50 Euro: drei Punkte ohne OVP links unten, drei Punkte mit OVP rechts oben."
+ggplot(fotos, aes(x = x, y = y)) +
+  referenzlinie(xintercept = 5) +
+  referenzlinie(yintercept = 50) +
+  geom_point(aes(color = ovp, shape = ovp), size = 4) +
+  annotate("text", x = 3, y = 42, label = "ohne OVP", fontface = "bold", color = "#B36B00") +
+  annotate("text", x = 7, y = 80, label = "mit OVP", fontface = "bold", color = "#0072B2") +
+  scale_color_manual(values = c(nein = "#E69F00", ja = "#0072B2"), guide = "none") +
+  scale_shape_manual(values = c(nein = 16, ja = 17), guide = "none") +
+  scale_x_continuous(breaks = 2:8) +
+  labs(x = "Anzahl Fotos", y = "Preis (Euro)")
+```
+
+```{r}
+abweichungen <- fotos |> 
+  mutate(dx = x - mean(x),
+         dy = y - mean(y),
+         rechteck = dx * dy)
+```
+
+```{r}
+#| echo: false
+kable(abweichungen)
+```
+
+Alle sechs Rechtecke haben ein *positives* Vorzeichen: Entweder sind beide Abweichungen negativ (Inserate 1 bis 3) oder beide positiv (4 bis 6).
+Zu erwarten ist daher ein starker positiver Zusammenhang.
+Auffällig sind schon jetzt die zwei getrennten Punktgruppen; innerhalb der Gruppen steigt nichts an.
+
+## b) Kovarianz
+
+$$s_{xy} = \frac{48 + 52 + 18 + 24 + 28 + 66}{6} = \frac{236}{6} \approx 39.33$$
+
+```{r}
+kov <- mean(abweichungen$rechteck)
+kov
+```
+
+Die Einheit ist *Foto mal Euro*, also das Produkt der beiden Einheiten. Anschaulich ist das nicht.
+
+## c) Skalierung
+
+In Cent ist jede Abweichung $dy_i$ hundertmal so groß, also auch die Kovarianz: $\approx 3933.33$ Foto mal Cent.
+Die Korrelation bleibt bei $r \approx 0.89$, weil sich die Einheit beim Standardisieren herauskürzt.
+
+Für ein Reporting über mehrere Abteilungen hinweg taugt die Kovarianz kaum: 
+Ihre Größe hängt von der gewählten Einheit und der Streuung der Variablen ab. 
+Eine Kovarianz von 3933 klingt nach viel mehr als eine von 39, beschreibt hier aber denselben Zusammenhang. 
+Außerdem fehlt ein Maximalwert, an dem man sich orientieren könnte.
+
+## d) Korrelation als mittleres z-Produkt
+
+```{r}
+z_werte <- fotos |> 
+  mutate(z_x = (x - mean(x)) / sd_n(x),
+         z_y = (y - mean(y)) / sd_n(y),
+         z_produkt = z_x * z_y)
+```
+
+```{r}
+#| echo: false
+kable(z_werte, digits = 2)
+```
+
+Mit $s_x \approx 2.16$ und $s_y \approx 20.46$ ist die Summe der $z$-Produkte rund 5.34, also
+
+$$r = \frac{5.34}{6} \approx 0.89.$$
+
+```{r}
+cor(fotos$x, fotos$y)
+```
+
+Nach der groben Richtlinie von Cohen ist das ein *starker* Zusammenhang ($|r| \ge 0.50$).
+
+## e) Scheinkorrelation
+
+```{r}
+r_gruppen <- fotos |> 
+  group_by(ovp) |> 
+  summarise(r = cor(x, y))
+r_gruppen
+```
+
+Innerhalb beider Gruppen ist der Zusammenhang schwach und sogar *negativ* ($r \approx -0.19$), insgesamt aber stark positiv ($r \approx 0.89$).
+
+Gemeinsame Ursache ist vermutlich die *Originalverpackung*: 
+Bundles mit OVP sind wertvoller und erzielen höhere Preise. 
+Zugleich gibt es bei ihnen mehr zu zeigen, und die Verkäufer geben sich mehr Mühe, also haben sie mehr Fotos. 
+Die OVP ist eine Konfundierungsvariable. Vergleicht man nur Bundles mit gleicher Verpackung, bleibt vom Vorteil der Fotos nichts übrig.
+
+*Empfehlung:* Den Fotografen auf Grundlage dieser Daten *nicht* beauftragen. 
+Die Daten belegen nicht, dass Fotos den Preis erhöhen. 
+Sie widerlegen es bei drei Inseraten pro Gruppe allerdings auch nicht. Sinnvoll ist ein Test (Teil g).
+
+## f) Ausreißer
+
+```{r}
+fotos7 <- fotos |> 
+  add_row(x = 1, y = 120)
+r7 <- cor(fotos7$x, fotos7$y)
+r7
+```
+
+Ein einziges zusätzliches Inserat lässt die Korrelation von 0.89 auf rund 0 fallen.
+$r$ ist also *nicht robust*: Wie bei Mittelwert und Standardabweichung haben Extremwerte großen Einfluss, und bei kleinen Stichproben fällt jeder einzelne Wert besonders ins Gewicht. 
+Daher gilt: immer das Streudiagramm ansehen und bei kleinen Stichproben vorsichtig sein.
+Das siebte Inserat einfach zu löschen, wäre dennoch falsch. 
+Man kann es begründet ausschließen (Sonderedition, nicht vergleichbar) und muss das dann angeben.
+
+## g) Kritisch nachgefragt
+
+Ein *A/B-Test* (Experiment):
+
+1. Man nimmt viele Exemplare *desselben* Produkts im selben Zustand, z.$\,$B. 100-mal dasselbe Bundle ohne OVP.
+2. Der *Zufall* entscheidet, welche Hälfte mit wenigen Fotos (z.$\,$B. 2) und welche mit vielen Fotos (z.$\,$B. 8) inseriert wird.
+3. Alles andere bleibt gleich: Beschreibung, Startpreis, Laufzeit, Wochentag.
+4. Am Ende vergleicht man die mittleren Preise der beiden Gruppen. 
+
+Die zufällige Zuteilung sorgt dafür, dass sich die Gruppen nur in der Zahl der Fotos systematisch unterscheiden. 
+Die OVP kann den Unterschied dann nicht mehr erklären.
+Der Fotograf lohnt sich, wenn der Preisvorteil größer ist als seine Kosten pro Inserat.
+
+## Hinweise für die Besprechung
+
+- Häufiger Fehler: `sd()` (Teiler $n-1$) für die $z$-Werte nutzen, die Produkte dann aber durch $n$ teilen. So ergibt sich $r \approx 0.74$ statt 0.89.
+- Das Muster aus Teil e (Gesamttrend und Gruppentrend haben verschiedene Vorzeichen) heißt *Simpson-Paradox*.
+
+```{r}
+#| include: false
+pruefe(sum(abweichungen$rechteck), 236)
+pruefe(kov, 39.33)
+pruefe(100 * kov, 3933.33)
+pruefe(sd_n(fotos$x), 2.16)
+pruefe(sd_n(fotos$y), 20.46)
+pruefe(sum(z_werte$z_produkt), 5.34)
+pruefe(cor(fotos$x, fotos$y), 0.89)
+pruefe(r_gruppen$r, c(-0.19, -0.19))
+pruefe(r7, -0.01)
+pruefe(cor(fotos$x, fotos$y) * 5 / 6, 0.74)
+```

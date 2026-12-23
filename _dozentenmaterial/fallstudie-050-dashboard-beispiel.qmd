@@ -1,0 +1,80 @@
+---
+title: "Mariokart: Mit welchem Verkaufspreis können wir rechnen?"
+format:
+  dashboard:
+    orientation: rows
+    embed-resources: true
+execute:
+  echo: false
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+
+# Auktionen über 100 Dollar ausschließen (Pakete mit weiteren Artikeln)
+preise <- mariokart |> 
+  filter(total_pr <= 100) |> 
+  mutate(zustand = if_else(cond == "new", "Neue Spiele", "Gebrauchte Spiele"),
+         zustand = factor(zustand, levels = c("Neue Spiele", "Gebrauchte Spiele")))
+
+kennzahlen <- preise |> 
+  group_by(zustand) |> 
+  summarise(median = median(total_pr),
+            q1 = quantile(total_pr, 0.25),
+            q3 = quantile(total_pr, 0.75))
+
+median_text <- sprintf("%.0f", kennzahlen$median)
+```
+
+## Row {height=25%}
+
+```{r}
+#| content: valuebox
+#| title: "Neu: Median-Preis (Dollar)"
+#| icon: box-seam
+#| color: light
+list(value = median_text[1])
+```
+
+```{r}
+#| content: valuebox
+#| title: "Gebraucht: Median-Preis (Dollar)"
+#| icon: arrow-repeat
+#| color: light
+list(value = median_text[2])
+```
+
+```{r}
+#| content: valuebox
+#| title: "Ausgewertete Auktionen"
+#| icon: hammer
+#| color: light
+list(value = nrow(preise))
+```
+
+## Row {height=60%}
+
+```{r}
+#| title: "Neue Spiele erzielen meist höhere Preise (gestrichelt: Median)"
+#| fig-alt: "Zwei Histogramme der Verkaufspreise untereinander, oben neue, unten gebrauchte Spiele; der Median neuer Spiele liegt höher."
+#| fig-width: 11
+#| teilbild: false
+#| fig-asp: 0.36
+#| out-width: "100%"
+ggplot(preise, aes(x = total_pr, fill = zustand)) +
+  geom_histogram(binwidth = 5, boundary = 0, color = "white") +
+  geom_vline(data = kennzahlen, aes(xintercept = median), 
+             linetype = "dashed", color = "#4D4D4D") +
+  facet_wrap(~ zustand, ncol = 1) +
+  scale_fill_manual(values = c("#0072B2", "#E69F00"), guide = "none") +
+  labs(x = "Verkaufspreis inklusive Versand (Dollar)", y = "Anzahl Auktionen")
+```
+
+## Row {height=15%}
+
+::: {.card}
+Die mittlere Hälfte der Preise liegt bei neuen Spielen zwischen `r sprintf("%.0f und %.0f", kennzahlen$q1[1], kennzahlen$q3[1])` Dollar, bei gebrauchten zwischen `r sprintf("%.0f und %.0f", kennzahlen$q1[2], kennzahlen$q3[2])` Dollar.
+`r nrow(mariokart) - nrow(preise)` Auktionen über 100 Dollar sind ausgeschlossen.
+Quelle: eBay-Auktionen vom Oktober 2009, Datensatz `mariokart` aus dem R-Paket `openintro`. Auktionspreise sind nicht dasselbe wie Festpreise im Shop.
+:::

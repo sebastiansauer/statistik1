@@ -1,0 +1,285 @@
+---
+title: "Musterlösung: Drei Folien im Faktencheck"
+subtitle: "Fallstudie Retro Games GmbH, Kapitel Verbildlichen"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+```
+
+## a) Folie 1: Achse
+
+Die y-Achse beginnt bei 98 statt bei 0.
+Im Bild ist der Balken von Q1 daher 100 - 98 = 2 Einheiten hoch, der von Q4 aber 106 - 98 = 8 Einheiten, also *viermal* so hoch.
+Tatsächlich stieg der Umsatz von 100 auf 106 Tausend Euro, also um *6$\,$%*.
+
+Der Trick ist die abgeschnittene Achse. 
+Bei Balken steht die Länge für den Wert; das stimmt nur, wenn die Achse bei 0 beginnt.
+
+```{r}
+#| fig-cap: "Der Umsatz stieg im Laufe des Jahres leicht, um 6 Prozent"
+#| fig-alt: "Balkendiagramm mit vier fast gleich hohen Balken: 100, 102, 103 und 106 Tausend Euro in den Quartalen 1 bis 4."
+umsatz <- tibble(quartal = paste0("Q", 1:4),
+                 umsatz = c(100, 102, 103, 106))
+
+ggplot(umsatz, aes(x = quartal, y = umsatz)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = paste(umsatz, "Tsd. Euro")), vjust = 1.6, size = 3.5) +
+  labs(x = "Quartal", y = "Umsatz (Tausend Euro)") +
+  ohne_y_achse() +
+  ohne_gitter()
+```
+
+Passende Überschrift: "Umsatz wächst im Jahresverlauf um 6$\,$%".
+
+Wer die kleinen Unterschiede deutlicher zeigen will, kann Punkte mit Linie nehmen. 
+Dort steht die *Position* für den Wert, und die Achse darf einen Ausschnitt zeigen, sofern sie klar beschriftet ist.
+
+## b) Folie 2: Anteile
+
+```{r}
+reklamationen <- tibble(
+  kanal = c("Webshop", "App"),
+  bestellungen = c(400, 100),
+  reklamiert = c(40, 20)) |> 
+  mutate(anteil = reklamiert / bestellungen)
+reklamationen
+```
+
+```{r}
+#| fig-cap: "In der App wird ein doppelt so großer Anteil der Bestellungen reklamiert wie im Webshop"
+#| fig-alt: "Gefülltes Balkendiagramm: Im Webshop sind 10 Prozent der Bestellungen reklamiert, in der App 20 Prozent."
+reklamationen |> 
+  mutate(ja = reklamiert, nein = bestellungen - reklamiert) |> 
+  pivot_longer(c(ja, nein), names_to = "status", values_to = "n") |> 
+  mutate(prozent = 100 * n / bestellungen,
+         status = factor(status, levels = c("nein", "ja")),
+         label = if_else(status == "ja", 
+                         sprintf("reklamiert: %.0f%%", prozent),
+                         sprintf("nicht reklamiert: %.0f%%", prozent)),
+         textfarbe = if_else(status == "ja", "#1A1A1A", "white")) |> 
+  ggplot(aes(x = kanal, y = n, fill = status, group = status)) +
+  geom_col(position = "fill", color = "white", linewidth = 1.2) +
+  geom_text(aes(label = label, color = textfarbe), 
+            position = position_fill(vjust = 0.5), fontface = "bold") +
+  scale_fill_manual(values = c(ja = "#E69F00", nein = "#0072B2"), guide = "none") +
+  scale_color_identity() +
+  labs(x = "Kanal", y = "Anteil der Bestellungen") +
+  ohne_y_achse() +
+  ohne_gitter()
+```
+
+Ja, Kanal und Reklamation hängen in diesen Daten zusammen, denn die Anteile unterscheiden sich: 10$\,$% im Webshop, 20$\,$% in der App.
+Gäbe es keinen Zusammenhang, wären die Balken gleich aufgeteilt.
+
+Die Überschrift ist irreführend. 
+In absoluten Zahlen gibt es in der App zwar halb so viele Reklamationen (20 statt 40), aber es wird dort auch nur ein Viertel so oft bestellt. 
+Bezogen auf die Bestellungen ist die Reklamationsquote in der App *doppelt* so hoch. 
+Die App läuft also nicht rund.
+Warum das so ist, sagen die Daten nicht: Vielleicht werden über die App andere Produkte bestellt.
+
+## c) Folie 3: Histogramm
+
+```{r}
+lieferzeit <- tibble(
+  lager = rep(c("Nord", "Süd"), each = 10),
+  tage = c(1, 1, 2, 2, 2, 2, 2, 2, 3, 3,
+           7, 7, 8, 8, 8, 8, 8, 8, 9, 9))
+```
+
+```{r}
+#| fig-cap: "Mit einem Balken pro Tag sind zwei Gipfel zu sehen"
+#| fig-alt: "Histogramm der Lieferzeiten mit zwei getrennten Gipfeln bei 2 und bei 8 Tagen; an den Tagen 4 bis 6 gibt es keine Lieferungen."
+ggplot(lieferzeit, aes(x = tage)) +
+  geom_histogram(binwidth = 1) +
+  scale_x_continuous(breaks = 1:9) +
+  labs(x = "Lieferzeit (Tage)", y = "Anzahl Bestellungen")
+```
+
+Die Verteilung ist *bimodal* (zweigipflig) mit Gipfeln bei 2 und bei 8 Tagen. 
+Sie ist symmetrisch um 5 Tage, aber dazwischen, an den Tagen 4 bis 6, ist sie leer. 
+Mit einer Normalverteilung (ein Gipfel in der Mitte) hat sie nichts gemein.
+
+```{r}
+#| fig-cap: "Mit nur zwei Balken verschwinden Gipfel und Lücke"
+#| fig-alt: "Histogramm derselben Lieferzeiten mit zwei gleich hohen Balken: je 10 Bestellungen mit 1 bis 5 und mit 6 bis 10 Tagen."
+ggplot(lieferzeit, aes(x = tage)) +
+  geom_histogram(breaks = c(0.5, 5.5, 10.5)) +
+  scale_x_continuous(breaks = c(3, 8), labels = c("1 bis 5", "6 bis 10")) +
+  scale_y_continuous(breaks = seq(0, 10, by = 2)) +
+  labs(x = "Lieferzeit (Tage)", y = "Anzahl Bestellungen")
+```
+
+Verloren gehen die beiden Gipfel und die Lücke. 
+Zwei gleich hohe Balken sehen nach einer Gleichverteilung aus. 
+Die Balkenbreite entscheidet also mit, was man sieht; es lohnt sich, mehrere auszuprobieren.
+
+## d) Folie 3: Normalverteilung
+
+95$\,$% der Werte müssten im Bereich $\mu \pm 2\sigma = 5 \pm 2 \cdot 3$ liegen, also zwischen *-1 und 11 Tagen*.
+Merkwürdig ist die untere Grenze: Negative Lieferzeiten gibt es nicht. 
+Schon das spricht gegen die Normalverteilung, ganz ohne Diagramm.
+
+*Keine einzige* der 20 Bestellungen kam nach 4 bis 6 Tagen an. 
+Der Mittelwert ist richtig berechnet, beschreibt hier aber eine Lieferzeit, die nie vorkam. 
+
+## e) Folie 3: Boxplot
+
+```{r}
+#| fig-cap: "Der Boxplot aller Lieferzeiten verdeckt die Lücke"
+#| fig-alt: "Ein symmetrischer Boxplot: Median 5 Tage, Box von 2 bis 8 Tagen, Antennen bis 1 und 9 Tage."
+#| fig-height: 2.5
+ggplot(lieferzeit, aes(x = tage)) +
+  geom_boxplot() +
+  scale_x_continuous(breaks = 1:9) +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = "Lieferzeit (Tage)", y = NULL)
+```
+
+Nein, der Boxplot hätte nicht vor dem Fehler bewahrt. 
+Er ist symmetrisch, mit dem Median bei 5 Tagen, und wirkt damit unverdächtig. 
+Ein Boxplot zeigt nur fünf Kennwerte; ob die Verteilung einen oder zwei Gipfel hat, sieht man ihm nicht an.
+Höchstens die im Verhältnis zu den Antennen sehr breite Box könnte stutzig machen.
+
+Besser ist es, die Lager zu trennen:
+
+```{r}
+#| fig-cap: "Das Lager Nord liefert rund sechs Tage schneller als das Lager Süd"
+#| fig-alt: "Zwei Histogramme untereinander: Lager Nord mit Lieferzeiten von 1 bis 3 Tagen, Lager Süd mit 7 bis 9 Tagen, ohne Überlappung."
+ggplot(lieferzeit, aes(x = tage)) +
+  geom_histogram(binwidth = 1) +
+  facet_wrap(~ lager, ncol = 1) +
+  scale_x_continuous(breaks = 1:9) +
+  labs(x = "Lieferzeit (Tage)", y = "Anzahl Bestellungen")
+```
+
+Zwei Boxplots nebeneinander (`aes(x = lager, y = tage)`) sind ebenso richtig.
+
+Die Kundin sollte die Lieferzeit *des Lagers* erfahren, aus dem ihre Bestellung kommt: "Lieferzeit 1 bis 3 Tage" (Nord) oder "7 bis 9 Tage" (Süd). 
+"Im Schnitt 5 Tage" wäre für jede einzelne Kundin falsch.
+
+## f) Eigene Folie in R
+
+```{r}
+mariokart_klein <- mariokart |> 
+  filter(total_pr < 100)
+
+mariokart_klein |> count(cond)
+```
+
+Ausgeschlossen werden zwei Auktionen: Bei beiden wurde Mariokart zusammen mit anderen Artikeln verkauft (einmal samt Konsole, einmal mit weiteren Spielen).
+Alle vier Fragen sind hier gelöst; verlangt ist nur eine.
+
+### Wie verteilen sich die Verkaufspreise? 
+
+Ziel: *Verteilung* einer metrischen Variablen, also ein Histogramm.
+
+```{r}
+#| fig-cap: "Die meisten Mariokart-Auktionen enden zwischen 35 und 60 Dollar (n = 141; zwei Auktionen ab 100 Dollar ausgeschlossen)"
+#| fig-alt: "Histogramm der Verkaufspreise von 29 bis 75 Dollar; die meisten Werte liegen zwischen 35 und 60 Dollar."
+ggplot(mariokart_klein, aes(x = total_pr)) +
+  geom_histogram(binwidth = 5, boundary = 0) +
+  labs(x = "Verkaufspreis (Dollar)", y = "Anzahl Auktionen")
+```
+
+### Erzielen neue Spiele höhere Preise als gebrauchte?
+
+Ziel: *Unterschied* einer metrischen Variablen zwischen zwei Gruppen, also Boxplots.
+
+```{r}
+#| fig-cap: "Neue Spiele erzielen meist höhere Preise als gebrauchte (n = 141; zwei Auktionen ab 100 Dollar ausgeschlossen)"
+#| fig-alt: "Zwei Boxplots der Verkaufspreise: Der Median neuer Spiele liegt rund 12 Dollar über dem gebrauchter Spiele; die Verteilungen überlappen sich."
+mariokart_klein |> 
+  mutate(cond = if_else(cond == "new", "neu", "gebraucht")) |> 
+  ggplot(aes(x = cond, y = total_pr)) +
+  geom_boxplot() +
+  labs(x = "Zustand", y = "Verkaufspreis (Dollar)")
+```
+
+```{r}
+preise <- mariokart_klein |> 
+  group_by(cond) |> 
+  summarise(median = median(total_pr), n = n())
+preise
+```
+
+### Hängen Startgebot und Verkaufspreis zusammen?
+
+Ziel: *Zusammenhang* zweier metrischer Variablen, also ein Streudiagramm.
+
+```{r}
+#| fig-cap: "Höhere Startgebote gehen tendenziell mit etwas höheren Preisen einher (n = 141; zwei Auktionen ab 100 Dollar ausgeschlossen)"
+#| fig-alt: "Streudiagramm: Sehr viele Punkte liegen bei Startgeboten nahe 0 Dollar mit breit gestreuten Verkaufspreisen; bei hohen Startgeboten sind die Preise tendenziell höher."
+ggplot(mariokart_klein, aes(x = start_pr, y = total_pr)) +
+  geom_point() +
+  labs(x = "Startgebot (Dollar)", y = "Verkaufspreis (Dollar)")
+```
+
+Der Zusammenhang ist nicht stark, denn die meisten Auktionen starten nahe 0 Dollar und enden bei ganz unterschiedlichen Preisen.
+Ein Teil davon ist Mechanik: Der Verkaufspreis kann nicht unter dem Startgebot liegen.
+
+### Liegt neuen Spielen häufiger ein Lenkrad bei?
+
+Ziel: *Zusammenhang* zweier nominaler Variablen, also ein gefülltes Balkendiagramm.
+
+```{r}
+#| fig-cap: "Neuen Spielen liegt häufiger ein Lenkrad bei als gebrauchten (n = 141; zwei Auktionen ab 100 Dollar ausgeschlossen)"
+#| fig-alt: "Gefülltes Balkendiagramm: 93 Prozent der neuen und 61 Prozent der gebrauchten Spiele haben mindestens ein Lenkrad."
+lenkrad <- mariokart_klein |> 
+  mutate(cond = if_else(cond == "new", "neu", "gebraucht"),
+         lenkrad = if_else(wheels > 0, "mit", "ohne")) |> 
+  count(cond, lenkrad) |> 
+  group_by(cond) |> 
+  mutate(prozent = 100 * n / sum(n)) |> 
+  ungroup()
+
+lenkrad |> 
+  mutate(lenkrad = factor(lenkrad, levels = c("ohne", "mit")),
+         textfarbe = if_else(lenkrad == "mit", "white", "#1A1A1A")) |> 
+  ggplot(aes(x = cond, y = n, fill = lenkrad, group = lenkrad)) +
+  geom_col(position = "fill", color = "white", linewidth = 1.2) +
+  geom_text(aes(label = sprintf("%s Lenkrad: %.0f%%", lenkrad, prozent), color = textfarbe),
+            position = position_fill(vjust = 0.5), fontface = "bold") +
+  scale_fill_manual(values = c(ohne = "#E69F00", mit = "#0072B2"), guide = "none") +
+  scale_color_identity() +
+  labs(x = "Zustand", y = "Anteil der Auktionen") +
+  ohne_y_achse() +
+  ohne_gitter()
+```
+
+## g) Selbstkontrolle
+
+Am Beispiel der Frage nach neuen und gebrauchten Spielen:
+
+1. *Erst die Botschaft, dann das Diagramm.* Die Botschaft ist ein Unterschied zwischen Gruppen, daher Boxplots nebeneinander.
+2. *Lage schlägt Fläche und Winkel.* Die Mediane liegen auf einer gemeinsamen Achse und lassen sich direkt vergleichen.
+3. *Weniger ist mehr.* Keine Farben ohne Bedeutung, kein Hintergrund, kein 3D-Effekt.
+4. *Direkt beschriften.* Die Gruppen stehen an der Achse, die Einheit (Dollar) steht im Achsentitel, eine Legende ist nicht nötig.
+
+Ehrliche Überschrift: "Neue Spiele erzielen *meist* höhere Preise als gebrauchte".
+Zu viel verspräche "Neue Spiele sind immer teurer" (die Verteilungen überlappen sich) oder 
+"Der Zustand treibt den Preis" (eine Ursache zeigt das Diagramm nicht; neuen Spielen liegt z.$\,$B. auch häufiger ein Lenkrad bei).
+
+## h) Kritisch nachgefragt
+
+Die *Zahlen* stimmen tatsächlich: Umsätze, Reklamationen, Mittelwert und Streuung sind korrekt. 
+Falsch sind aber die *Aussagen*:
+
+- Folie 1: "durch die Decke" passt nicht zu 6$\,$% Wachstum; die abgeschnittene Achse täuscht das Auge.
+- Folie 2: Es wird die falsche Zahl gezeigt, nämlich die Anzahl statt des Anteils.
+- Folie 3: "Schön normalverteilt" ist schlicht falsch, und die Zusammenfassung verschweigt die zwei Lager.
+
+Richtige Zahlen reichen also nicht. 
+Ein ehrliches Diagramm braucht auch eine passende Achse, die passende Bezugsgröße, den Blick auf die Verteilung und eine Überschrift, die nicht mehr verspricht, als die Daten hergeben.
+
+```{r}
+#| include: false
+pruefe(reklamationen$anteil, c(0.1, 0.2))
+pruefe(as.numeric(table(factor(lieferzeit$tage, levels = 1:9))), c(2, 6, 2, 0, 0, 0, 2, 6, 2))
+pruefe(as.numeric(quantile(lieferzeit$tage)), c(1, 2, 5, 8, 9))
+pruefe(mean(lieferzeit$tage), 5)
+pruefe(count(mariokart_klein, cond)$n, c(59, 82))
+pruefe(filter(lenkrad, lenkrad == "mit")$prozent, c(61, 93), tol = 0.5)
+pruefe(-diff(preise$median), 12, tol = 0.7)
+```

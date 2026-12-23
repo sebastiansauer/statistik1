@@ -1,0 +1,176 @@
+---
+title: "Musterlösung: Die Preisgarantie"
+subtitle: "Fallstudie Retro Games GmbH, Kapitel Modellgüte"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+```
+
+```{r}
+library(tidyverse)
+
+preise <- tibble(
+  linie = rep(c("A", "B", "C"), each = 5),
+  y = c(46, 49, 50, 51, 54,
+        20, 48, 50, 52, 80,
+        30, 33, 60, 63, 64))
+```
+
+## a) Streuung als Modellfehler
+
+```{r}
+streuung <- preise |> 
+  group_by(linie) |> 
+  summarise(mittelwert = mean(y),
+            spannweite = max(y) - min(y),
+            iqr = IQR(y),
+            mae = mean(abs(y - mean(y))),
+            varianz = var(y),
+            sd = sd(y))
+```
+
+```{r}
+#| echo: false
+kable(streuung, digits = 2)
+```
+
+Rechenweg für den MAE der Linie A: $(4 + 1 + 0 + 1 + 4) / 5 = 10/5 = 2$ Euro.
+Für die Varianz: $(16 + 1 + 0 + 1 + 16) / 4 = 34/4 = 8.5$ Euro², also $s = \sqrt{8.5} \approx 2.92$ Euro.
+
+## b) Rangfolge
+
+| Kennzahl | größte Streuung | mittlere | kleinste |
+|:--|:--|:--|:--|
+| MAE | C (14.8) | B (12.8) | A (2.0) |
+| IQR | C (30) | B (4) | A (2) |
+| SD | B (21.26) | C (16.99) | A (2.92) |
+
+MAE und IQR liefern dieselbe Rangfolge, die SD vertauscht B und C.
+Auch die Abstände unterscheiden sich stark: Nach dem IQR ist B fast so ruhig wie A, nach dem MAE fast so unruhig wie C.
+
+*Warum ist die SD bei B so groß und der IQR so klein?*
+Die SD quadriert die Abweichungen. Die beiden Extremwerte 20 und 80 weichen je 30 Euro ab und tragen jeweils $30^2 = 900$ bei, zusammen 1800 der insgesamt 1808 Einheiten. 
+Der IQR betrachtet nur die mittlere Hälfte der Daten (48 bis 52) und bemerkt die Extremwerte gar nicht.
+
+*Empfehlung:* Für ein robustes Standard-Reporting eignet sich der IQR, weil einzelne Fehlbewertungen ihn nicht verzerren.
+Da der IQR die Extremwerte aber völlig ausblendet, sollten Minimum und Maximum dabeistehen: Gerade der Ausreißer nach unten (20 Euro) verursacht bei der Garantie den Schaden.
+Auch der MAE ist mit guter Begründung vertretbar, denn er ist weniger empfindlich als die SD und in Euro leicht zu verstehen.
+
+## c) Schaden bei einer Garantie von 50 Euro
+
+```{r}
+schaden_50 <- preise |> 
+  mutate(schaden = pmax(0, 50 - y)) |> 
+  group_by(linie) |> 
+  summarise(schaden_gesamt = sum(schaden),
+            schaden_mittel = mean(schaden))
+schaden_50
+```
+
+Rechenweg: 
+A: $4 + 1 = 5$ Euro; B: $30 + 2 = 32$ Euro; C: $20 + 17 = 37$ Euro; jeweils geteilt durch 5.
+
+*Prognose und Garantiepreis sind nicht dasselbe.* 
+Die Prognose soll möglichst nah am tatsächlichen Preis liegen; Fehler nach oben und nach unten zählen gleich und gleichen sich beim Mittelwert aus.
+Beim Schaden zählt nur eine Richtung: Liegt der Marktpreis unter der Schwelle, zahlt der Shop; liegt er darüber, bekommt er nichts zurück.
+Der Schaden hängt also davon ab, wie weit die Preise *nach unten* streuen, und das unterscheidet sich trotz gleichem Mittelwert erheblich.
+
+Zum Weiterdenken: Der mittlere Schaden ist hier genau halb so groß wie der MAE. 
+Die Abweichungen unter und über dem Mittelwert sind in der Summe gleich groß, und nur die untere Hälfte kostet Geld.
+
+## d) Gruppenmodell für Linie C
+
+```{r}
+linie_c <- preise |> 
+  filter(linie == "C") |> 
+  mutate(G = c(0, 0, 1, 1, 1)) |> 
+  group_by(G) |> 
+  mutate(y_dach = mean(y)) |> 
+  ungroup() |> 
+  mutate(e = y - y_dach)
+
+mae_gruppe <- mean(abs(linie_c$e))
+mae_null <- 14.8
+```
+
+```{r}
+#| echo: false
+kable(linie_c, digits = 2)
+```
+
+Der MAE sinkt von 14.80 auf `r sprintf("%.2f", mae_gruppe)` Euro, also um `r sprintf("%.0f", 100 * (1 - mae_gruppe / mae_null))`$\,$%.
+Fast die gesamte Streuung in Linie C kommt vom Lenkrad.
+
+*Wann lohnt es sich, $G$ zu erheben?* 
+Wenn (1) sich die Gruppen im Preis deutlich unterscheiden und innerhalb der Gruppen wenig streuen, 
+(2) das Merkmal billig und zuverlässig zu erfassen ist und 
+(3) es *vor* der Entscheidung bekannt ist. 
+Beim Lenkrad ist das alles gegeben: Ein Blick ins Paket genügt.
+Der Shop könnte dann zwei Garantiepreise festlegen, einen mit und einen ohne Lenkrad.
+
+## e) Risikopuffer
+
+```{r}
+puffer <- preise |> 
+  filter(linie != "C") |> 
+  group_by(linie) |> 
+  mutate(p_gar = mean(y) - sd(y),
+         schaden = pmax(0, p_gar - y)) |> 
+  summarise(p_gar = first(p_gar),
+            schaden_mittel = mean(schaden))
+puffer
+```
+
+*Vertrieb:* Bei Linie A ist die Garantie mit rund 47 Euro noch attraktiv, sie liegt nur knapp unter dem üblichen Marktpreis.
+Bei Linie B ist sie mit rund 29 Euro praktisch wertlos: Vier der fünf Konkurrenzangebote liegen bei 48 Euro oder mehr. Eine solche Garantie beeindruckt niemanden.
+
+*Controlling:* Der mittlere Schaden sinkt bei A von 1.00 auf 0.22 Euro und bei B von 6.40 auf 1.75 Euro. 
+Das Risiko ist also kleiner, aber bei B immer noch höher als bei A ganz *ohne* Puffer. 
+Der Schaden bei B stammt allein vom Ausreißer (20 Euro).
+
+*Fazit:* Der Puffer funktioniert bei A, bei B nicht gut. 
+Zwei Extremwerte blähen dort die SD auf, und die Schwelle rutscht zu tief. 
+Besser wäre es, die Ausreißer zu prüfen (Ist das 20-Euro-Angebot wirklich dasselbe Bundle?), einen robusten Puffer zu wählen (z.$\,$B. das 1. Quartil, 48 Euro) oder die Erstattung pro Verkauf zu deckeln.
+
+## f) z-Werte
+
+$$z_{\text{Preis}} = \frac{54 - 50}{2.92} \approx 1.37, \qquad z_{\text{Zeit}} = \frac{4.0 - 3.0}{0.5} = 2.00$$
+
+Die *Lieferzeit* ist ungewöhnlicher: Sie liegt 2 Standardabweichungen über ihrem Mittelwert, der Preis nur 1.37.
+
+Verloren gehen die Einheiten und damit die absolute Größe: 
+Dem $z$-Wert sieht man nicht mehr an, dass es um 4 Euro bzw. einen Tag geht. 
+Ob die Abweichung *praktisch* wichtig ist, lässt sich nur mit den Originalwerten beurteilen.
+
+## g) Kritisch nachgefragt
+
+- *Kleine Gruppen:* Die Gruppenmittelwerte beruhen auf zwei bzw. drei Preisen. Schon ein weiteres Angebot kann sie stark verschieben. 
+- *Neue Daten:* Der kleine Fehler gilt für die Daten, an denen das Modell berechnet wurde. Bei neuen Preisen ist er vermutlich größer. Auch ändert sich der Markt, z.$\,$B. durch Rabattaktionen.
+- *Gezieltes Ausnutzen:* Kundinnen und Kunden suchen aktiv nach dem *billigsten* Angebot. Für den Schaden zählt daher nicht ein typischer, sondern der niedrigste auffindbare Preis. Die Garantiefälle sind keine Zufallsauswahl der Marktpreise.
+
+Die Lehre: Ein kleiner Modellfehler sagt, wie gut das Modell die *vorhandenen* Daten beschreibt, nicht, wie teuer eine darauf gebaute Entscheidung wird.
+
+## Hinweise für die Besprechung
+
+- Häufiger Fehler: Bei der SD durch $n$ statt $n-1$ teilen. Dann ergeben sich 2.61, 19.02 und 15.19.
+- Häufiger Fehler: Beim Schaden auch die negativen Differenzen mitzählen. Dann kommt überall 0 heraus.
+
+```{r}
+#| include: false
+pruefe(streuung$mittelwert, c(50, 50, 50))
+pruefe(streuung$spannweite, c(8, 60, 34))
+pruefe(streuung$iqr, c(2, 4, 30))
+pruefe(streuung$mae, c(2, 12.8, 14.8))
+pruefe(streuung$varianz, c(8.5, 452, 288.5))
+pruefe(streuung$sd, c(2.92, 21.26, 16.99))
+pruefe(streuung$sd * sqrt(4 / 5), c(2.61, 19.02, 15.19))
+pruefe(schaden_50$schaden_gesamt, c(5, 32, 37))
+pruefe(schaden_50$schaden_mittel, c(1, 6.4, 7.4))
+pruefe(puffer$p_gar, c(47.08, 28.74))
+pruefe(puffer$schaden_mittel, c(0.22, 1.75))
+pruefe(unique(linie_c$y_dach), c(31.5, 62.33))
+pruefe(mae_gruppe, 1.53)
+pruefe(4 / streuung$sd[1], 1.37)
+```

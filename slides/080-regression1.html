@@ -124,7 +124,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="080-regression1_files/libs/revealjs/dist/theme/quarto-11f7092c04dc3f57fdd3c610b75a9fef.css">
+  <link rel="stylesheet" href="080-regression1_files/libs/revealjs/dist/theme/quarto-a29f31cdc42b6892395439104c54d030.css">
   <link rel="stylesheet" href="slides.css">
   <link href="080-regression1_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="080-regression1_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -237,7 +237,7 @@ Sebastian Sauer
 </div>
 </div>
 
-  <p class="date">23. Dezember 2026, 09:39 Uhr</p>
+  <p class="date">25. Dezember 2026, 23:24 Uhr</p>
 </section>
 <section>
 <section id="einstieg" class="title-slide slide level1 center" data-footer="false">
@@ -275,18 +275,24 @@ Sebastian Sauer
 <p>Vorhersagen</p>
 </div>
 </section>
-<section id="vorhersage-ohne-uv-tonis-frage" class="slide level2 smaller">
+<section id="vorhersage-ohne-uv-tonis-frage" class="slide level2 nostretch">
 <h2>Vorhersage ohne UV: Tonis Frage</h2>
-<p>Toni fragt: “Welche Statistiknote kann ich in der Klausur erwarten?” — wie viel sie gelernt hat, verrät sie nicht.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a>noten2 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/noten2.csv"</span>)</span>
-<span id="cb1-2"><a href="" aria-label="2"></a>noten2 <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">mw =</span> <span class="fu">mean</span>(y))  <span class="co"># y: Punktwert in der Klausur</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Beste Antwort ohne Prädiktor: der Mittelwert der letzten Klausur (ca. 91 Punkte) — wir nutzen den Mittelwert als <em>Punktmodell</em>.</p>
+<div class="bild-text bild-gross">
+<div class="bild">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../080-regression1_files/figure-html/fig-noten3-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Mittelwert als Vorhersagewert, bzw. Mittelwert als Punktmodell"><img data-src="../080-regression1_files/figure-html/fig-noten3-1.png" style="width:42.0%" alt="Streudiagramm der Klausurpunkte von 100 Studierenden (x: Studierenden-ID, y: Punkte); eine waagrechte blaue Linie bei etwa 91 Punkten markiert den Mittelwert, um den die Punkte ohne erkennbares Muster streuen."></a></p>
+<p><a href="../080-regression1_files/figure-html/fig-noten3-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Mittelwert als Vorhersagewert, bzw. Mittelwert als Punktmodell"><img data-src="../080-regression1_files/figure-html/fig-noten3-1.png" alt="Streudiagramm der Klausurpunkte von 100 Studierenden (x: Studierenden-ID, y: Punkte); eine waagrechte blaue Linie bei etwa 91 Punkten markiert den Mittelwert, um den die Punkte ohne erkennbares Muster streuen."></a></p>
 <figcaption>Mittelwert als Vorhersagewert, bzw. Mittelwert als Punktmodell</figcaption>
 </figure>
 </div>
+</div>
+<div class="text">
+<p>Toni fragt: “Welche Statistiknote kann ich in der Klausur erwarten?” Die Lernzeit verrät sie nicht.</p>
+<p>Beste Antwort: der <strong>Mittelwert</strong> der letzten Klausur, ca. 91 Punkte (<em>Punktmodell</em>)</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a>noten2 <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/noten2.csv"</span>)</span>
+<span id="cb1-2"><a href="" aria-label="2"></a>noten2 <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">mw =</span> <span class="fu">mean</span>(y))  <span class="co"># y: Punktwert in der Klausur</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="footer">
 <p>Vorhersagen</p>
 </div>
@@ -315,8 +321,9 @@ Sebastian Sauer
 </section>
 <section id="toni-verrät-die-lernzeit" class="slide level2">
 <h2>Toni verrät die Lernzeit</h2>
-<p>Toni: “Ich hab insgesamt 42 Stunden gelernt.” Der Trend im Streudiagramm ist deutlich: Je mehr Lernzeit, desto mehr Klausurpunkte. Laut Trendgerade kann Toni ca. 83 Punkte erwarten.</p>
-<p><img data-src="../080-regression1_files/figure-html/fig-noten4-1.png" style="width:45.0%" alt="Streudiagramm: Lernzeit in Stunden auf der x-Achse, Klausurpunkte auf der y-Achse. Die Punkte steigen im Mittel von links unten nach rechts oben, mit deutlicher Streuung."> <img data-src="../080-regression1_files/figure-html/fig-noten4-2.png" style="width:45.0%" alt="Dasselbe Streudiagramm mit gestrichelten Linien bei den Mittelwerten und einer ansteigenden blauen Geraden. Tonis Vorhersage bei 42 Stunden ist als oranger Punkt auf der Geraden markiert."></p>
+<p>Toni: “Ich hab insgesamt 42 Stunden gelernt.”</p>
+<p><img data-src="../080-regression1_files/figure-html/fig-noten4-1.png" style="width:49.0%" alt="Streudiagramm: Lernzeit in Stunden auf der x-Achse, Klausurpunkte auf der y-Achse. Die Punkte steigen im Mittel von links unten nach rechts oben, mit deutlicher Streuung."> <img data-src="../080-regression1_files/figure-html/fig-noten4-2.png" style="width:49.0%" alt="Dasselbe Streudiagramm mit gestrichelten Linien bei den Mittelwerten und einer ansteigenden blauen Geraden. Tonis Vorhersage bei 42 Stunden ist als oranger Punkt auf der Geraden markiert."></p>
+<p>Je mehr Lernzeit, desto mehr Klausurpunkte: Laut Trendgerade kann Toni ca. <strong>83 Punkte</strong> erwarten.</p>
 <div class="footer">
 <p>Vorhersagen</p>
 </div>
@@ -326,11 +333,33 @@ Sebastian Sauer
 <h1>Geradenmodelle</h1>
 
 </section>
-<section id="vom-punktmodell-zum-geradenmodell" class="slide level2">
+<section id="vom-punktmodell-zum-geradenmodell" class="slide level2 nostretch">
 <h2>Vom Punktmodell zum Geradenmodell</h2>
-<p>Wir modellieren die Daten (bzw. deren Zusammenhang) mit einer Geraden.</p>
-<p>Ein <em>Geradenmodell</em> ist eine Verallgemeinerung des Punktmodells: Ein Punktmodell sagt für alle Beobachtungen den gleichen Wert vorher.</p>
-<p>In einem Geradenmodell wird nicht mehr (notwendig) für jede Beobachtung die gleiche Vorhersage <span class="math inline">\(\hat{y}\)</span> gemacht.</p>
+<div class="vergleich">
+<div class="seite">
+<p><strong>Punktmodell</strong></p>
+<p><a href="../080-regression1_files/figure-html/fig-noten3-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img data-src="../080-regression1_files/figure-html/fig-noten3-1.png" style="width:100.0%" alt="Streudiagramm der Klausurpunkte von 100 Studierenden (x: Studierenden-ID, y: Punkte); eine waagrechte blaue Linie bei etwa 91 Punkten markiert den Mittelwert, um den die Punkte ohne erkennbares Muster streuen."></a></p>
+<p>Für alle Beobachtungen der gleiche Wert</p>
+</div>
+<div class="seite">
+<p><strong>Geradenmodell</strong></p>
+<p><a href="../080-regression1_files/figure-html/fig-noten4-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img data-src="../080-regression1_files/figure-html/fig-noten4-2.png" style="width:100.0%" alt="Dasselbe Streudiagramm mit gestrichelten Linien bei den Mittelwerten und einer ansteigenden blauen Geraden. Tonis Vorhersage bei 42 Stunden ist als oranger Punkt auf der Geraden markiert."></a></p>
+<p>Je nach <span class="math inline">\(x\)</span> eine andere Vorhersage <span class="math inline">\(\hat{y}\)</span></p>
+</div>
+</div>
+<aside class="notes">
+<p>Wir modellieren die Daten (bzw. deren Zusammenhang) mit einer Geraden. Ein <em>Geradenmodell</em> ist eine Verallgemeinerung des Punktmodells: Ein Punktmodell sagt für alle Beobachtungen den gleichen Wert vorher. In einem Geradenmodell wird nicht mehr (notwendig) für jede Beobachtung die gleiche Vorhersage <span class="math inline">\(\hat{y}\)</span> gemacht.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="footer">
 <p>Geradenmodelle</p>
 </div>
@@ -381,7 +410,7 @@ Sebastian Sauer
 <h2>Elemente einer Regressionsgeraden</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../img/regr.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Achsenabschnitt (\beta_0) und Steigung (\beta_1) einer Regressionsgeraden [@menk_linear_2014]"><img data-src="../img/regr.png" style="width:55.0%" alt="Koordinatensystem mit einer ansteigenden Regressionsgeraden. Der Achsenabschnitt beta0 ist als Punkt auf der y-Achse markiert; ein grau hinterlegtes Steigungsdreieck zwischen den Punkten P und Q zeigt, dass die Gerade beim Schritt von x0 zu x0 plus 1 um beta1 ansteigt."></a></p>
+<p><a href="../img/regr.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Achsenabschnitt (\beta_0) und Steigung (\beta_1) einer Regressionsgeraden [@menk_linear_2014]"><img data-src="../img/regr.png" style="width:66.0%" alt="Koordinatensystem mit einer ansteigenden Regressionsgeraden. Der Achsenabschnitt beta0 ist als Punkt auf der y-Achse markiert; ein grau hinterlegtes Steigungsdreieck zwischen den Punkten P und Q zeigt, dass die Gerade beim Schritt von x0 zu x0 plus 1 um beta1 ansteigt."></a></p>
 <figcaption>Achsenabschnitt (<span class="math inline">\(\beta_0\)</span>) und Steigung (<span class="math inline">\(\beta_1\)</span>) einer Regressionsgeraden <span class="citation" data-cites="menk_linear_2014">(<a href="#/referenzen" role="doc-biblioref" onclick="">Menk, 2014</a>)</span></figcaption>
 </figure>
 </div>
@@ -420,21 +449,27 @@ Sebastian Sauer
 </section>
 <section id="verschiedene-daten-verschiedene-geraden" class="slide level2">
 <h2>Verschiedene Daten, verschiedene Geraden</h2>
-<p><img data-src="../080-regression1_files/figure-html/fig-regr-div-1.png" style="width:45.0%" alt="Streudiagramm mit steil ansteigender blauer Regressionsgeraden; die Punkte liegen eng um die Gerade."> <img data-src="../080-regression1_files/figure-html/fig-regr-div-2.png" style="width:45.0%" alt="Streudiagramm mit fallender blauer Regressionsgeraden und positivem Achsenabschnitt; die Punkte liegen ähnlich eng um die Gerade wie im ersten Datensatz."></p>
+<p><img data-src="../080-regression1_files/figure-html/fig-regr-div-1.png" style="width:49.0%" alt="Streudiagramm mit steil ansteigender blauer Regressionsgeraden; die Punkte liegen eng um die Gerade."> <img data-src="../080-regression1_files/figure-html/fig-regr-div-2.png" style="width:49.0%" alt="Streudiagramm mit fallender blauer Regressionsgeraden und positivem Achsenabschnitt; die Punkte liegen ähnlich eng um die Gerade wie im ersten Datensatz."></p>
 <p>Je nach Datenlage können sich Regressionsgeraden in Steigung oder Achsenabschnitt unterscheiden.</p>
 <div class="footer">
 <p>Geradenmodelle</p>
 </div>
 </section>
-<section id="toni-will-es-genau-wissen" class="slide level2">
+<section id="toni-will-es-genau-wissen" class="slide level2 nostretch">
 <h2>Toni will es genau wissen</h2>
-<p>“Wie viele Punkte bekomme ich, wenn ich gar nicht lerne? Und wie viele pro gelernter Stunde?”</p>
-<p>Den <span class="math inline">\(\color{ycol}{Y}\)</span>-Wert bei <span class="math inline">\(\color{xcol}{x}=0\)</span> gibt der <strong>Achsenabschnitt</strong> zurück:</p>
+<div class="bild-text bild-gross">
+<div class="bild">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../080-regression1_files/figure-html/fig-beta0-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Der Achsenabschnitt: Wie viele Punkte kann Toni erwarten bei 0 Lernstunden? (roter Punkt bei x=0)"><img data-src="../080-regression1_files/figure-html/fig-beta0-1.png" style="width:45.0%" alt="Streudiagramm Lernzeit gegen Klausurpunkte mit ansteigender blauer Regressionsgeraden und gestrichelten Mittelwertlinien. Die Gerade ist bis x gleich 0 verlängert; dort markiert ein roter Punkt den Achsenabschnitt, also die erwartete Punktzahl bei null Lernstunden."></a></p>
+<p><a href="../080-regression1_files/figure-html/fig-beta0-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Der Achsenabschnitt: Wie viele Punkte kann Toni erwarten bei 0 Lernstunden? (roter Punkt bei x=0)"><img data-src="../080-regression1_files/figure-html/fig-beta0-1.png" alt="Streudiagramm Lernzeit gegen Klausurpunkte mit ansteigender blauer Regressionsgeraden und gestrichelten Mittelwertlinien. Die Gerade ist bis x gleich 0 verlängert; dort markiert ein roter Punkt den Achsenabschnitt, also die erwartete Punktzahl bei null Lernstunden."></a></p>
 <figcaption>Der Achsenabschnitt: Wie viele Punkte kann Toni erwarten bei 0 Lernstunden? (roter Punkt bei x=0)</figcaption>
 </figure>
+</div>
+</div>
+<div class="text">
+<p>“Wie viele Punkte bekomme ich, wenn ich gar nicht lerne? Und wie viele pro gelernter Stunde?”</p>
+<p>Den <span class="math inline">\(\color{ycol}{Y}\)</span>-Wert bei <span class="math inline">\(\color{xcol}{x}=0\)</span> gibt der <strong>Achsenabschnitt</strong> zurück (roter Punkt).</p>
+</div>
 </div>
 <div class="footer">
 <p>Geradenmodelle</p>
@@ -482,17 +517,24 @@ Sebastian Sauer
 <p>Geradenmodelle</p>
 </div>
 </section>
-<section id="vorhersagefehler-residuum" class="slide level2">
+<section id="vorhersagefehler-residuum" class="slide level2 nostretch">
 <h2>Vorhersagefehler (Residuum)</h2>
+<div class="bild-text">
+<div class="bild">
+<p><a href="abbildungen/080-regression1-residuum.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img data-src="abbildungen/080-regression1-residuum.png" alt="Streudiagramm von Lernzeit und Klausurpunkten mit Regressionsgerade. Für eine hervorgehobene Beobachtung zeigt ein senkrechter grüner Strich das Residuum e, den Abstand vom beobachteten Wert y (unten) zum vorhergesagten Wert y-Dach auf der Geraden."></a></p>
+</div>
+<div class="text">
 <p>Die Differenz zwischen tatsächlichem Wert und vorhergesagtem Wert nennt man Vorhersagefehler (<em>error</em>) oder <em>Residuum</em>:</p>
 <p><span class="math display">\[\color{errorcol}{e_i} = \color{ycol}{y_i} - \color{modelcol}{\hat{y}_i}\]</span></p>
+</div>
+</div>
 <div class="footer">
 <p>Geradenmodelle</p>
 </div>
 </section>
 <section id="vorhersagefehler-im-vergleich" class="slide level2 smaller">
 <h2>Vorhersagefehler im Vergleich</h2>
-<p><img data-src="../080-regression1_files/figure-html/fig-resid-1.png" style="width:42.0%" alt="Streudiagramm Lernzeit gegen Klausurpunkte mit ansteigender blauer Regressionsgeraden; grüne senkrechte Striche verbinden jeden orangen Punkt mit der Geraden und zeigen die Vorhersagefehler, meist eher kurz."> <img data-src="../080-regression1_files/figure-html/fig-resid-2.png" style="width:42.0%" alt="Dasselbe Streudiagramm mit waagrechter blauer Linie beim Mittelwert der Klausurpunkte; die grünen Fehlerbalken von den Punkten zur Linie sind insgesamt deutlich länger als beim Geradenmodell."></p>
+<p><img data-src="../080-regression1_files/figure-html/fig-resid-1.png" style="width:49.0%" alt="Streudiagramm Lernzeit gegen Klausurpunkte mit ansteigender blauer Regressionsgeraden; grüne senkrechte Striche verbinden jeden orangen Punkt mit der Geraden und zeigen die Vorhersagefehler, meist eher kurz."> <img data-src="../080-regression1_files/figure-html/fig-resid-2.png" style="width:49.0%" alt="Dasselbe Streudiagramm mit waagrechter blauer Linie beim Mittelwert der Klausurpunkte; die grünen Fehlerbalken von den Punkten zur Linie sind insgesamt deutlich länger als beim Geradenmodell."></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="" aria-label="1"></a><span class="fu">mae</span>(lm0)                  <span class="co"># 11.2</span></span>
 <span id="cb6-2"><a href="" aria-label="2"></a><span class="fu">mae</span>(lm_toni)              <span class="co">#  8.0</span></span>
 <span id="cb6-3"><a href="" aria-label="3"></a><span class="fu">mae</span>(lm_toni) <span class="sc">/</span> <span class="fu">mae</span>(lm0)   <span class="co">#  0.71</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
@@ -527,11 +569,48 @@ Sebastian Sauer
 <p>Geradenmodelle</p>
 </div>
 </section>
-<section id="berechnung-der-modellkoeffizienten" class="slide level2 smaller">
+<section id="berechnung-der-modellkoeffizienten" class="slide level2 nostretch">
 <h2>Berechnung der Modellkoeffizienten</h2>
-<p>Wie legt man die Regressionsgerade in das Streudiagramm? Die Koeffizienten <span class="math inline">\(\beta_0\)</span> und <span class="math inline">\(\beta_1\)</span> wählt man so, dass die Residuen <em>minimal</em> sind — genauer: die Summe der quadrierten Residuen wird minimiert.</p>
+<div class="bild-text bild-gross">
+<div class="bild">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="../img/RegressionSpring.gif" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Minimierung der Residuen (Bildquelle: Karsten Lübke, FOM)"><img data-src="../img/RegressionSpring.gif" alt="Animiertes Streudiagramm mit etwa 14 Punkten, die einem ansteigenden Trend folgen. Eine zunächst waagrechte Gerade dreht sich schrittweise steiler; die als Federn gezeichneten Abstände der Punkte zur Geraden (Residuen) werden kürzer, bis die Gerade der kleinsten Quadrate erreicht ist."></a></p>
+<figcaption>Minimierung der Residuen (Bildquelle: Karsten Lübke, FOM)</figcaption>
+</figure>
+</div>
+</div>
+<div class="text">
+<p>Wie legt man die Regressionsgerade in das Streudiagramm?</p>
+<p><span class="math inline">\(\beta_0\)</span> und <span class="math inline">\(\beta_1\)</span> wählt man so, dass die Residuen <em>minimal</em> sind.</p>
+</div>
+</div>
+<div class="quelle">
+<p>Bildquelle: Karsten Lübke, FOM</p>
+</div>
+<div class="footer">
+<p>Geradenmodelle</p>
+</div>
+</section>
+<section id="minimiert-wird-die-summe-der-quadrierten-residuen" class="slide level2 nostretch">
+<h2>Minimiert wird die Summe der quadrierten Residuen</h2>
+<div class="bild-text">
+<div class="bild">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a href="../img/RegressionRSS.gif" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Minimierung der quadrierten Residuen"><img data-src="../img/RegressionRSS.gif" alt="Animiertes Streudiagramm mit etwa 14 Punkten. Eine zunächst waagrechte Gerade wird schrittweise steiler; die quadrierten Residuen sind als orange Quadrate gezeichnet und werden kleiner, die Summe der Quadrate sinkt bis zum optimalen Modell."></a></p>
+<figcaption>Minimierung der quadrierten Residuen</figcaption>
+</figure>
+</div>
+</div>
+<div class="text">
 <p><span class="math display">\[\text{min}\sum_i \color{errorcol}{e_i}^2\]</span></p>
-<p><img data-src="../img/RegressionSpring.gif" style="width:32.0%" alt="Animiertes Streudiagramm mit etwa 14 Punkten, die einem ansteigenden Trend folgen. Eine zunächst waagrechte Gerade dreht sich schrittweise steiler; die als Federn gezeichneten Abstände der Punkte zur Geraden (Residuen) werden kürzer, bis die Gerade der kleinsten Quadrate erreicht ist."> <img data-src="../img/RegressionRSS.gif" style="width:32.0%" alt="Animiertes Streudiagramm mit etwa 14 Punkten. Eine zunächst waagrechte Gerade wird schrittweise steiler; die quadrierten Residuen sind als orange Quadrate gezeichnet und werden kleiner, die Summe der Quadrate sinkt bis zum optimalen Modell."></p>
+<p>Jedes Quadrat im Bild ist ein quadriertes Residuum.</p>
+</div>
+</div>
+<div class="quelle">
+<p>Bildquelle: Karsten Lübke, FOM</p>
+</div>
 <div class="footer">
 <p>Geradenmodelle</p>
 </div>
@@ -541,12 +620,32 @@ Sebastian Sauer
 <h1><span class="math inline">\(R^2\)</span> als Maß der Modellgüte</h1>
 
 </section>
-<section id="verringerung-der-fehlerstreuung" class="slide level2">
+<section id="verringerung-der-fehlerstreuung" class="slide level2 nostretch">
 <h2>Verringerung der Fehlerstreuung</h2>
-<p><code>lm_toni</code> weist noch 55 % der Fehlerstreuung (MSE) des Nullmodells auf — das Modell hat sich also um <span class="math inline">\(1 - 0{,}55 = 0{,}45\)</span> verbessert.</p>
-<p>Wir vergleichen die Fehlerstreuung (MSE) des Modells mit der des Nullmodells:</p>
+<div class="bild-text">
+<div class="bild">
+<p><a href="abbildungen/080-regression1-r2-anteil.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9"><img data-src="abbildungen/080-regression1-r2-anteil.png" alt="Zwei Balken für die Fehlerstreuung (MSE): Das Nullmodell hat 193 (100 Prozent), lm_toni nur noch 106 (55 Prozent). Die Lücke, gestrichelt umrandet, ist R-Quadrat gleich 0.45."></a></p>
+</div>
+<div class="text">
+<p><span class="math inline">\(R^2\)</span> vergleicht die Fehlerstreuung des Modells mit der des Nullmodells:</p>
 <p><span class="math display">\[R^2 = 1 - \frac{\text{MSE}_{m}}{\text{MSE}_{m0}}\]</span></p>
+<p><span class="math inline">\(1 - 0.55 = 0.45\)</span></p>
+</div>
+</div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="" aria-label="1"></a><span class="fu">r2</span>(lm_toni)   <span class="co"># R2: 0.45</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<aside class="notes">
+<p><code>lm_toni</code> weist noch 55 % der Fehlerstreuung (MSE) des Nullmodells auf; das Modell hat sich also um 0.45 verbessert.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="footer">
 <p><span class="math inline">\(R^2\)</span> als Maß der Modellgüte</p>
 </div>
@@ -571,14 +670,33 @@ Sebastian Sauer
 <p><span class="math inline">\(R^2\)</span> als Maß der Modellgüte</p>
 </div>
 </section>
-<section id="extremfälle-von-r²" class="slide level2 smaller">
+<section id="extremfälle-von-r²" class="slide level2 nostretch">
 <h2>Extremfälle von R²</h2>
-<p><img data-src="../080-regression1_files/figure-html/fig-r2-extreme-1.png" style="width:40.0%" alt="Streudiagramm von 100 zufällig verteilten Punkten ohne erkennbares Muster mit einer blauen Regressionsgeraden, die nahezu waagrecht verläuft."> <img data-src="../080-regression1_files/figure-html/fig-r2-extreme-2.png" style="width:40.0%" alt="Zehn Punkte liegen exakt auf einer ansteigenden blauen Geraden; es gibt keine Abweichungen von der Geraden."></p>
-<ul>
-<li><span class="math inline">\(R^2=1\)</span>: Alle Punkte liegen auf der Geraden; die Prognose ist gleich dem beobachteten Wert.</li>
-<li><span class="math inline">\(R^2=0\)</span>: Die Vorhersage ist so gut, als würde man für jedes <span class="math inline">\(y\)</span> den Mittelwert <span class="math inline">\(\bar{y}\)</span> vorhersagen.</li>
-<li>Je größer <span class="math inline">\(R^2\)</span>, desto besser passt das Modell zu den Daten (“Fit”).</li>
-</ul>
+<div class="vergleich">
+<div class="seite">
+<p><strong><span class="math inline">\(R^2=0\)</span></strong></p>
+<p><a href="../080-regression1_files/figure-html/fig-r2-extreme-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10"><img data-src="../080-regression1_files/figure-html/fig-r2-extreme-1.png" style="width:100.0%" alt="Streudiagramm von 100 zufällig verteilten Punkten ohne erkennbares Muster mit einer blauen Regressionsgeraden, die nahezu waagrecht verläuft."></a></p>
+<p>So gut, als würde man immer den Mittelwert <span class="math inline">\(\bar{y}\)</span> vorhersagen</p>
+</div>
+<div class="seite">
+<p><strong><span class="math inline">\(R^2=1\)</span></strong></p>
+<p><a href="../080-regression1_files/figure-html/fig-r2-extreme-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11"><img data-src="../080-regression1_files/figure-html/fig-r2-extreme-2.png" style="width:100.0%" alt="Zehn Punkte liegen exakt auf einer ansteigenden blauen Geraden; es gibt keine Abweichungen von der Geraden."></a></p>
+<p>Alle Punkte liegen auf der Geraden</p>
+</div>
+</div>
+<aside class="notes">
+<p><span class="math inline">\(R^2=1\)</span>: Die Prognose ist gleich dem beobachteten Wert (<span class="math inline">\(r=1\)</span>). <span class="math inline">\(R^2=0\)</span>: keine Korrelation (<span class="math inline">\(r=0\)</span>). Je größer <span class="math inline">\(R^2\)</span>, desto besser passt das Modell zu den Daten (“Fit”).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="footer">
 <p><span class="math inline">\(R^2\)</span> als Maß der Modellgüte</p>
 </div>
@@ -596,21 +714,29 @@ Sebastian Sauer
 <p>Interpretation eines Regressionsmodells</p>
 </div>
 </section>
-<section id="koeffizienten-interpretieren" class="slide level2 smaller">
+<section id="koeffizienten-interpretieren" class="slide level2">
 <h2>Koeffizienten interpretieren</h2>
+<p>Ohne Kenntnis der kausalen Abhängigkeiten sind <span class="math inline">\(\beta_0\)</span> und <span class="math inline">\(\beta_1\)</span> nur eingeschränkt zu interpretieren.</p>
 <ul>
-<li>Achsenabschnitt (<span class="math inline">\(\beta_0\)</span>) und Steigung (<span class="math inline">\(\beta_1\)</span>) sind nur eingeschränkt zu interpretieren, wenn man die zugrundeliegenden kausalen Abhängigkeiten nicht kennt.</li>
-<li>Allein aufgrund eines statistischen Zusammenhangs darf man keine kausalen Abhängigkeiten annehmen. Ohne Theorie kann man nur <em>deskriptiv</em> argumentieren — oder sich mit Modellgüte und Vorhersagen begnügen.</li>
-<li>In <code>lm_toni</code> liegt der Achsenabschnitt bei <span class="math inline">\(y \approx 46\)</span>: Beobachtungen mit <span class="math inline">\(x=0\)</span> können laut Modell diesen Wert erwarten.</li>
-<li>Oft sind UV-Werte von 0 unrealistisch, z. B. bei einer Regression von Gewicht auf Körpergröße — es gibt keine Menschen der Größe 0.</li>
+<li>Ein statistischer Zusammenhang allein belegt <strong>keine</strong> Kausalität</li>
+<li>Ohne Theorie kann man nur <em>deskriptiv</em> argumentieren</li>
+<li>Oder man begnügt sich mit Modellgüte und Vorhersagen</li>
 </ul>
+<div class="footer">
+<p>Interpretation eines Regressionsmodells</p>
+</div>
+</section>
+<section id="den-achsenabschnitt-interpretieren" class="slide level2">
+<h2>Den Achsenabschnitt interpretieren</h2>
+<p>In <code>lm_toni</code> liegt der Achsenabschnitt bei <span class="math inline">\(y \approx 46\)</span>: Beobachtungen mit <span class="math inline">\(x=0\)</span> können laut Modell diesen Wert erwarten.</p>
+<p>Oft sind UV-Werte von 0 <strong>unrealistisch</strong>, z. B. bei einer Regression von Gewicht auf Körpergröße: Es gibt keine Menschen der Größe 0.</p>
 <div class="footer">
 <p>Interpretation eines Regressionsmodells</p>
 </div>
 </section>
 <section id="die-steigung-interpretieren" class="slide level2">
 <h2>Die Steigung interpretieren</h2>
-<p>“Im Modell <code>lm_toni</code> beträgt der Regressionskoeffizient <span class="math inline">\(\beta_1 = 0{,}88\)</span>. Zwei Studentinnen, deren Lernzeit sich um eine Stunde unterscheidet, unterscheiden sich <em>laut Modell</em> um den Wert von <span class="math inline">\(\beta_1\)</span>.”</p>
+<p>“Im Modell <code>lm_toni</code> beträgt der Regressionskoeffizient <span class="math inline">\(\beta_1 = 0.88\)</span>. Zwei Studentinnen, deren Lernzeit sich um eine Stunde unterscheidet, unterscheiden sich <em>laut Modell</em> um den Wert von <span class="math inline">\(\beta_1\)</span>.”</p>
 <div class="callout callout-caution callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -636,9 +762,10 @@ Sebastian Sauer
 <section id="regression-in-der-praxis" class="slide level2 smaller">
 <h2>Regression in der Praxis</h2>
 <p>Wie viel Strom wird morgen verbraucht, welchen Preis erzielt ein Gebrauchtwagen, wie viele Kunden erwarten wir im nächsten Monat?</p>
+<p><a href="mermaid/080-regression1-praxis.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12"><img data-src="mermaid/080-regression1-praxis.png" style="width:100.0%" alt="Ablauf: Aus vorhandenen Daten wird eine Gerade geschätzt, daraus folgt die Vorhersage für neue Fälle."></a></p>
+<p>Grenzen kennen:</p>
 <ul>
-<li>Aus vorhandenen Daten wird eine Gerade geschätzt; damit liest man Vorhersagen für neue Fälle ab</li>
-<li>Grenzen kennen: Wie gut trägt das Modell (Modellgüte, <span class="math inline">\(R^2\)</span>)?</li>
+<li>Wie gut trägt das Modell (Modellgüte, <span class="math inline">\(R^2\)</span>)?</li>
 <li>Für welchen Wertebereich der UV gilt es? Außerhalb (“Extrapolation”) sind Vorhersagen riskant</li>
 </ul>
 <div class="footer">
@@ -650,14 +777,16 @@ Sebastian Sauer
 <h1>Wie man mit Statistik lügt</h1>
 
 </section>
-<section id="r-vs.-r²-eine-nichtlineare-beziehung" class="slide level2 smaller">
+<section id="r-vs.-r²-eine-nichtlineare-beziehung" class="slide level2 nostretch">
 <h2>r vs.&nbsp;R²: eine nichtlineare Beziehung</h2>
-<p>Der Unterschied in Modellgüte zwischen <span class="math inline">\(r=.1\)</span> und <span class="math inline">\(r=.2\)</span> ist <em>viel kleiner</em> als zwischen <span class="math inline">\(r=.7\)</span> und <span class="math inline">\(r=.8\)</span> — da <span class="math inline">\(r = \sqrt{R^2}\)</span>, dürfen Unterschiede in <span class="math inline">\(r\)</span> nicht wie Unterschiede in <span class="math inline">\(R^2\)</span> interpretiert werden.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><a href="../080-regression1_files/figure-html/fig-r-r2-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Der Zusammenhang von r und R-Quadrat ist nicht linear"><img data-src="../080-regression1_files/figure-html/fig-r-r2-1.png" style="width:42.0%" alt="Liniendiagramm: Korrelation r von -1 bis 1 auf der x-Achse, R-Quadrat von 0 bis 1 auf der y-Achse. Die Kurve ist eine nach oben geöffnete Parabel mit Minimum 0 bei r gleich 0 und Maximum 1 bei r gleich -1 und 1; sie steigt zu den Rändern hin immer steiler."></a></p>
-<figcaption>Der Zusammenhang von r und R-Quadrat ist nicht linear</figcaption>
-</figure>
+<div class="bild-text bild-klein">
+<div class="bild">
+<p><a href="abbildungen/080-regression1-r-r2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-13"><img data-src="abbildungen/080-regression1-r-r2.png" alt="Kurve von R-Quadrat gegen die Korrelation r von 0 bis 1, immer steiler ansteigend. Von r gleich 0.1 auf 0.2 steigt R-Quadrat nur um 0.03, von 0.7 auf 0.8 dagegen um 0.15."></a></p>
+</div>
+<div class="text">
+<p>Der Unterschied in Modellgüte zwischen <span class="math inline">\(r=0.1\)</span> und <span class="math inline">\(r=0.2\)</span> ist <em>viel kleiner</em> als zwischen <span class="math inline">\(r=0.7\)</span> und <span class="math inline">\(r=0.8\)</span>.</p>
+<p>Denn: <span class="math inline">\(|r| = \sqrt{R^2}\)</span></p>
+</div>
 </div>
 <div class="callout callout-caution callout-titled callout-style-default">
 <div class="callout-body">
@@ -672,6 +801,19 @@ Sebastian Sauer
 </div>
 </div>
 </div>
+<aside class="notes">
+<p>Da <span class="math inline">\(|r| = \sqrt{R^2}\)</span>, dürfen Unterschiede in <span class="math inline">\(r\)</span> nicht wie Unterschiede in <span class="math inline">\(R^2\)</span> interpretiert werden.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="footer">
 <p>Wie man mit Statistik lügt</p>
 </div>
@@ -683,7 +825,7 @@ Sebastian Sauer
 </section>
 <section id="der-datenwahrsager-legt-los" class="slide level2">
 <h2>Der Datenwahrsager legt los</h2>
-<p>Ziel: eine genaue Vorhersage der Verkaufspreise (<code>total_pr</code>) von Mariokart-Auktionen — betriebswirtschaftlich hoch relevant.</p>
+<p>Ziel: eine genaue Vorhersage der Verkaufspreise (<code>total_pr</code>) von Mariokart-Auktionen — betriebswirtschaftlich hoch relevant. Zunächst mit <em>allen</em> Auktionen, auch den zwei über 100 Dollar (s. Vertiefung).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="" aria-label="1"></a>lm2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(total_pr <span class="sc">~</span> start_pr, <span class="at">data =</span> mariokart)</span>
 <span id="cb9-2"><a href="" aria-label="2"></a><span class="fu">r2</span>(lm2)   <span class="co"># R2: 0.005</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Oh nein! Unterirdisch schlecht. Anstelle von bloßem Rumprobieren: Welche Variable korreliert am stärksten mit <code>total_pr</code>?</p>
@@ -721,7 +863,7 @@ Sebastian Sauer
 </div><div class="column" style="width:50%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a href="../080-regression1_files/figure-html/fig-lm3-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Verbildlichung der erwarteten Werte laut lm3"><img data-src="../080-regression1_files/figure-html/fig-lm3-1.png" style="width:100.0%" alt="Streudiagramm: Versandkosten ship_pr auf der x-Achse, Gesamtpreis total_pr auf der y-Achse. Die meisten Punkte liegen bei Versandkosten bis etwa 12 Dollar und Preisen unter 80 Dollar; eine ansteigende Gerade mit grauem Unsicherheitsband verläuft bis etwa 23 Dollar Versandkosten, wo ein einzelner Ausreißer weit oberhalb liegt."></a></p>
+<p><a href="../080-regression1_files/figure-html/fig-lm3-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-14" title="Verbildlichung der erwarteten Werte laut lm3"><img data-src="../080-regression1_files/figure-html/fig-lm3-1.png" style="width:100.0%" alt="Streudiagramm: Versandkosten ship_pr auf der x-Achse, Gesamtpreis total_pr auf der y-Achse. Die meisten Punkte liegen bei Versandkosten bis etwa 12 Dollar und Preisen unter 80 Dollar; eine ansteigende Gerade mit grauem Unsicherheitsband verläuft bis etwa 26 Dollar Versandkosten, wo ein einzelner Ausreißer weit oberhalb liegt."></a></p>
 <figcaption>Verbildlichung der erwarteten Werte laut lm3</figcaption>
 </figure>
 </div>
@@ -751,24 +893,37 @@ Sebastian Sauer
 <section id="hintergrund-ein-prognosewettbewerb" class="slide level2 smaller">
 <h2>Hintergrund: ein Prognosewettbewerb</h2>
 <p>Ziel: Immobilienpreise vorhersagen und die Vorhersagen als CSV bei <a href="https://www.kaggle.com/">kaggle.com</a> einreichen — Kaggle-Competition “House Prices – Advanced Regression Techniques”.</p>
-<div class="callout callout-caution callout-titled callout-style-default">
-<div class="callout-body">
-<div class="callout-title">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<p><strong>Vorsicht</strong></p>
-</div>
-<div class="callout-content">
+<table class="caption-top">
+<colgroup>
+<col style="width: 36%">
+<col style="width: 64%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Datei</th>
+<th style="text-align: left;">Inhalt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><em>train.csv</em> (<code>d_train</code>)</td>
+<td style="text-align: left;">Häuser mit bekanntem Preis (<code>SalePrice</code>), zum Modellbau</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><em>test.csv</em> (<code>d_test</code>)</td>
+<td style="text-align: left;">Häuser, deren Preis vorhergesagt werden soll</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><em>data_description.txt</em></td>
+<td style="text-align: left;">Codebook</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><em>sample_submission.csv</em></td>
+<td style="text-align: left;">Beispiel einer Prognosedatei</td>
+</tr>
+</tbody>
+</table>
 <p>Diese Fallstudie führt in die Prüfungsleistung “Prognosewettbewerb” ein.</p>
-</div>
-</div>
-</div>
-<ul>
-<li><code>d_train</code> (<em>train.csv</em>): Häuser mit bekanntem Preis (<code>SalePrice</code>) — zum Modellbau</li>
-<li><code>d_test</code> (<em>test.csv</em>): Häuser, deren Preis vorhergesagt werden soll</li>
-<li><em>data_description.txt</em>: Codebook; <em>sample_submission.csv</em>: Beispiel einer Prognosedatei</li>
-</ul>
 <div class="footer">
 <p>Fallstudie Ames: Immobilienpreise vorhersagen</p>
 </div>
@@ -804,10 +959,10 @@ Sebastian Sauer
 <h2>Modellvergleich per RMSE</h2>
 <table class="caption-top">
 <colgroup>
-<col style="width: 18%">
-<col style="width: 30%">
-<col style="width: 34%">
-<col style="width: 16%">
+<col style="width: 14%">
+<col style="width: 50%">
+<col style="width: 24%">
+<col style="width: 12%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -828,13 +983,13 @@ Sebastian Sauer
 <td style="text-align: left;"><code>lm_immo1</code></td>
 <td style="text-align: left;"><code>OverallQual</code></td>
 <td style="text-align: right;">ca. 48 600</td>
-<td style="text-align: right;">0,63</td>
+<td style="text-align: right;">0.63</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>lm_immo2</code></td>
 <td style="text-align: left;"><code>OverallQual + GrLivArea + GarageCars</code></td>
 <td style="text-align: right;">ca. 40 600</td>
-<td style="text-align: right;">0,74</td>
+<td style="text-align: right;">0.74</td>
 </tr>
 </tbody>
 </table>
@@ -855,7 +1010,7 @@ Sebastian Sauer
 <ul>
 <li>Kaggle erwartet exakt zwei Spalten, <code>Id</code> und <code>SalePrice</code>, und so viele Zeilen wie <code>d_test</code>.</li>
 <li><code>write_csv</code> statt <code>write.csv</code>: Letzteres fügt ungefragt eine namenlose Zeilennummern-Spalte ein.</li>
-<li><code>lm_immo2</code> erzielte bei Kaggle einen Score von 0,555.</li>
+<li><code>lm_immo2</code> erzielte bei Kaggle einen Score von 0.555.</li>
 </ul>
 <div class="footer">
 <p>Fallstudie Ames: Immobilienpreise vorhersagen</p>
@@ -863,7 +1018,7 @@ Sebastian Sauer
 </section>
 <section id="wie-geht-es-besser" class="slide level2">
 <h2>Wie geht es besser?</h2>
-<p>Diese Fallstudie hat ein einfaches Prognosemodell vorgestellt. Ansatzpunkte zur Verbesserung:</p>
+<p>Ansatzpunkte zur Verbesserung:</p>
 <ul>
 <li>Welche UV sollte ich in das Modell aufnehmen?</li>
 <li>Wie gehe ich mit fehlenden Werten um?</li>
@@ -871,20 +1026,51 @@ Sebastian Sauer
 <li>Sollte man manche UV quadrieren?</li>
 <li>Wie gehe ich mit nominalskalierten Variablen mit vielen Stufen um?</li>
 </ul>
-<p>Viel Spielraum für Ihre Kreativität!</p>
+<aside class="notes">
+<p>Diese Fallstudie hat ein einfaches Prognosemodell vorgestellt. Viel Spielraum für Ihre Kreativität!</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="footer">
 <p>Fallstudie Ames: Immobilienpreise vorhersagen</p>
 </div>
 </section>
-<section id="vertiefung-einflussreiche-beobachtungen" class="slide level2 smaller">
+<section id="vertiefung-einflussreiche-beobachtungen" class="slide level2 nostretch">
 <h2>Vertiefung: Einflussreiche Beobachtungen</h2>
-<p>Auch eine Regressionsgerade lässt sich von einzelnen Beobachtungen mit extremen Werten stark lenken. Regression von <code>total_pr</code> auf <code>ship_pr</code>:</p>
+<div class="bild-text bild-gross">
+<div class="bild">
+<p><a href="abbildungen/080-regression1-einfluss.png" class="lightbox" data-gallery="quarto-lightbox-gallery-15"><img data-src="abbildungen/080-regression1-einfluss.png" alt="Streudiagramm von Versandkosten und Gesamtpreis. Zwei Auktionen mit Preisen über 100 Dollar sind orange hervorgehoben. Mit allen Auktionen steigt die blaue Gerade mit 4.3 Dollar pro Dollar Versandkosten; ohne die zwei verläuft die gestrichelte Gerade mit Steigung 0.06 fast waagrecht."></a></p>
+</div>
+<div class="text">
+<p><strong>Zwei</strong> Auktionen über 100 Dollar bestimmen das gesamte Modell:</p>
 <ul>
-<li>Alle Auktionen: Steigung 4.3 Dollar pro Dollar Versandkosten, <span class="math inline">\(R^2=0.29\)</span></li>
-<li>Ohne die zwei Auktionen mit Preisen über 100 Dollar: Steigung nur noch etwa 0.06, <span class="math inline">\(R^2\)</span> praktisch null</li>
-<li>Zwei Beobachtungen haben das gesamte Modell bestimmt</li>
-<li>Vor dem Interpretieren: Streudiagramm ansehen, prüfen, ob einzelne Punkte dominieren</li>
+<li>alle: <span class="math inline">\(R^2=0.29\)</span></li>
+<li>ohne die zwei: <span class="math inline">\(R^2\)</span> praktisch null</li>
 </ul>
+<p>Vor dem Interpretieren das Streudiagramm ansehen</p>
+</div>
+</div>
+<aside class="notes">
+<p>Auch eine Regressionsgerade lässt sich von einzelnen Beobachtungen mit extremen Werten stark lenken. Regression von <code>total_pr</code> auf <code>ship_pr</code>: Steigung 4.3 Dollar pro Dollar Versandkosten mit allen Auktionen, nur noch etwa 0.06 ohne die zwei Auktionen mit Preisen über 100 Dollar. Daher vor dem Interpretieren prüfen, ob einzelne Punkte dominieren.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="footer">
 <p>Vertiefung</p>
 </div>

@@ -7,7 +7,7 @@ date-format: "D. MMMM YYYY, HH:mm [Uhr]"
 lang: de-DE
 format:
   revealjs:
-    theme: [default, statistik1.scss]
+    theme: [default, statistik1.scss, folien-typen.scss]
     lightbox: true
     slide-number: true
     chalkboard: true
@@ -66,9 +66,15 @@ Einstieg
 
 ## Praxisbezug: Data Science ist 80 % Aufbereiten
 
-Laut *Harvard Business Review* verbringen Data Scientists ca. **80 %** ihrer Zeit mit dem *Aufbereiten* von Daten [@bowne-anderson_what_2018].
+::: {.zahl}
+80 %
+:::
 
-Uncoole Tätigkeiten wie Tippfehler entfernen oder Daten nutzbar machen — aber unverzichtbar. Das Aufbereiten von Daten verlangt keine aufwändige Mathematik, sondern ein paar Handgriffe und Kniffe: das *Datenjudo*.
+So viel ihrer Zeit verbringen Data Scientists laut *Harvard Business Review* mit dem *Aufbereiten* von Daten [@bowne-anderson_what_2018].
+
+::: {.notes}
+Uncoole Tätigkeiten wie Tippfehler entfernen oder Daten nutzbar machen, aber unverzichtbar. Das Aufbereiten von Daten verlangt keine aufwändige Mathematik, sondern ein paar Handgriffe und Kniffe: das Datenjudo.
+:::
 
 ::: footer
 Einstieg
@@ -76,9 +82,13 @@ Einstieg
 
 ## Das Lego-Prinzip
 
-![Das Lego-Prinzip [@sauer_moderne_2019]](../img/Bausteine_dplyr_crop.png){width="75%" fig-alt="Zwei Kacheln nebeneinander. Links ein komplexes Gebilde in einheitlichem Dunkelgrau, rechts dasselbe Gebilde, dessen Teile in verschiedenen Farben eingefärbt sind und so als einzelne Bausteine erkennbar werden."}
+![Das Lego-Prinzip [@sauer_moderne_2019]](../img/Bausteine_dplyr_crop.png){width="90%" fig-alt="Zwei Kacheln nebeneinander. Links ein komplexes Gebilde in einheitlichem Dunkelgrau, rechts dasselbe Gebilde, dessen Teile in verschiedenen Farben eingefärbt sind und so als einzelne Bausteine erkennbar werden."}
 
-Komplexe Datenaufbereitung wird elegant, wenn man sie in einfache Teilschritte zergliedert — so wie ein komplexes Lego-Modell aus einfachen Bausteinen besteht.
+Komplexe Datenaufbereitung wird elegant, wenn man sie in einfache Teilschritte zergliedert.
+
+::: {.notes}
+So wie ein komplexes Lego-Modell aus einfachen Bausteinen besteht.
+:::
 
 ::: footer
 Einstieg
@@ -93,7 +103,11 @@ Einstieg
 - Den Code dafür schreibt Ihnen eine KI auf Zuruf.
 - Ob es *richtig* ist, einen Fall zu entfernen, hängt von Ihrer **Forschungsfrage** ab — und die kennen nur Sie.
 
-Für jedes Problem fragen wir:
+::: footer
+Was Rohdaten typischerweise falsch machen
+:::
+
+## Drei Fragen an jedes Problem
 
 1. **Woran erkennt man es?**
 2. **Welche Entscheidung muss ich treffen?**
@@ -109,7 +123,7 @@ Die Chefin schickt einen frischen Export: `mariokart_roh`. "Rechnen Sie mal schn
 
 ```r
 mariokart_roh <- read_csv(mariokart_roh_path, col_types = cols(id = "c"))
-nrow(mariokart_roh)            # 146 -- Mariokart hat aber nur 143 Auktionen
+nrow(mariokart_roh)            # 146, Mariokart hat aber nur 143
 mean(mariokart_roh$total_pr)   # NA
 ```
 
@@ -119,26 +133,36 @@ Der erste Schritt ist immer derselbe: **ein Blick in die Daten** (`glimpse`).
 Was Rohdaten typischerweise falsch machen
 :::
 
-## Dubletten {.smaller}
+## Dubletten
 
 :::{.callout-note title="Definition: Dublette"}
 Eine *Dublette* ist ein Fall (eine Zeile), der versehentlich mehrfach im Datensatz steht.
 :::
 
-- **Erkennen:** Eine eindeutige Kennung (Auktions-, Kunden-, Matrikelnummer) kommt mehrfach vor:
+**Erkennen:** Eine eindeutige Kennung (Auktions-, Kunden-, Matrikelnummer) kommt mehrfach vor.
 
 ```r
 mariokart_roh |> count(id) |> filter(n > 1)   # 3 Auktionen doppelt
 ```
 
-- **Entscheiden:** Gleiche ID = Exportfehler → eine Zeile behalten (`distinct()`). Ohne Kennung lassen sich Dubletten nicht von zufällig gleichen Fällen unterscheiden.
-- **Folgen:** Doppelte Fälle zählen doppelt; die Stichprobe wirkt größer, Kennwerte sind verzerrt.
+::: footer
+Was Rohdaten typischerweise falsch machen
+:::
+
+## Dubletten: Entscheidung und Folgen
+
+- **Entscheiden:** Gleiche ID heißt Exportfehler, also eine Zeile behalten (`distinct()`).
+- **Folgen, wenn man sie ignoriert:** Doppelte Fälle zählen doppelt; die Stichprobe wirkt größer, Kennwerte sind verzerrt.
+
+::: {.notes}
+Ohne Kennung lassen sich Dubletten nicht von zufällig gleichen Fällen unterscheiden.
+:::
 
 ::: footer
 Was Rohdaten typischerweise falsch machen
 :::
 
-## Fehlende Werte {.smaller}
+## Fehlende Werte
 
 - **Erkennen:** `NA` zählen, pro Spalte.
 - **Entscheiden:** Erst fragen, *warum* der Wert fehlt. Pragmatisch: bei der jeweiligen Berechnung weglassen.
@@ -147,8 +171,21 @@ Was Rohdaten typischerweise falsch machen
 mean(mariokart_roh$total_pr, na.rm = TRUE)
 ```
 
-- **Vorsicht, Holzhammer:** `drop_na()` ohne Spaltenangabe löscht *jede* Zeile mit irgendeinem `NA`. Im Rohdatensatz: 9 Zeilen mit `NA`, aber nur bei 2 fehlt der Preis.
-- **Folgen:** Im harmlosen Fall gibt R `NA` zurück. Im unangenehmen Fall schrumpft die Stichprobe stillschweigend — und fehlen Werte nicht zufällig, verzerrt das die Ergebnisse.
+- **Folgen:** Im harmlosen Fall gibt R `NA` zurück. Im unangenehmen Fall schrumpft die Stichprobe stillschweigend.
+
+::: {.notes}
+Fehlen Werte nicht zufällig, verzerrt das die Ergebnisse.
+:::
+
+::: footer
+Was Rohdaten typischerweise falsch machen
+:::
+
+## Vorsicht, Holzhammer: `drop_na()`
+
+Ohne Spaltenangabe löscht `drop_na()` *jede* Zeile mit irgendeinem `NA`.
+
+![](abbildungen/030-aufbereiten-drop-na.png){width="90%" fig-alt="Raster der 146 Zeilen des Rohdatensatzes: 137 Zeilen sind vollständig. Von den 9 Zeilen mit fehlenden Werten fehlt nur bei 2 der Preis; bei 7 ist der Preis vorhanden, sie würden trotzdem gelöscht."}
 
 ::: footer
 Was Rohdaten typischerweise falsch machen
@@ -205,8 +242,32 @@ Was Rohdaten typischerweise falsch machen
 Ein *unplausibler Wert* kann nicht stimmen (z. B. ein negatives Alter). Ein *Extremwert* (Ausreißer) weicht stark ab, ist aber möglich.
 :::
 
-- **Unplausibel:** Eine Auktion soll 70 Tage gedauert haben — bei eBay sind höchstens 10 möglich. → Korrigieren, wenn man sicher ist, sonst `NA`.
-- **Extrem:** 327 und 118 Dollar, alle anderen unter 80 Dollar. Die Titel verraten: eine Konsole mit Spielen bzw. ein Paket mit zehn Spielen.
+:::: {.vergleich}
+::: {.seite}
+**Unplausibel**
+
+- Eine Auktion soll 70 Tage gedauert haben
+- Bei eBay sind höchstens 10 möglich
+:::
+::: {.seite}
+**Extrem**
+
+- 327 und 118 Dollar, alle anderen unter 80
+- Konsole mit Spielen, Paket mit zehn Spielen
+:::
+::::
+
+::: {.notes}
+Was die beiden extremen Auktionen enthalten, verraten ihre Titel.
+:::
+
+::: footer
+Was Rohdaten typischerweise falsch machen
+:::
+
+## Auffälliger Wert: Was tun?
+
+![](mermaid/030-aufbereiten-auffaellige-werte.png){width="100%" fig-alt="Entscheidungsbaum: Kann der Wert nicht stimmen, ist er unplausibel: korrigieren, wenn der wahre Wert sicher bekannt ist, sonst auf NA setzen. Kann er stimmen, ist er extrem: behalten, wenn der Fall zur Forschungsfrage gehört, sonst ausschließen."}
 
 ::: footer
 Was Rohdaten typischerweise falsch machen
@@ -253,11 +314,17 @@ Fünf statt zwei Kategorien: Für R sind `"used"`, `"USED"` und `"gebraucht"` dr
 Was Rohdaten typischerweise falsch machen
 :::
 
-## Aufbereitung dokumentieren {.smaller}
+## Aufbereitung dokumentieren
 
 1. Die **Rohdaten bleiben unangetastet** — man erzeugt einen neuen, bereinigten Datensatz.
 2. **Jeder Schritt steht im Skript.**
 3. **Jede Entscheidung bekommt eine Begründung**, am besten als Kommentar.
+
+::: footer
+Was Rohdaten typischerweise falsch machen
+:::
+
+## Jeder Schritt mit Begründung im Code
 
 ```r
 mariokart_bereinigt <-
@@ -267,7 +334,7 @@ mariokart_bereinigt <-
   # Kodierung vereinheitlichen: nur "new" und "used"
   mutate(cond = str_to_lower(cond),
          cond = if_else(cond == "gebraucht", "used", cond)) |>
-  # Unplausibel: Auktionen dauern höchstens 10 Tage, wahrer Wert unbekannt
+  # Unplausibel: höchstens 10 Tage möglich, wahrer Wert unbekannt
   mutate(duration = if_else(duration > 10, NA, duration)) |>
   # Extremwerte: Bundles gehören nicht zur Forschungsfrage
   filter(total_pr < 100)
@@ -281,9 +348,17 @@ Was Rohdaten typischerweise falsch machen
 
 ## Probleme schon beim Einlesen
 
-`mariokart_roh` kommt aus einer Datenbank: eine Kopfzeile, darunter ein Fall pro Zeile. Von Hand gepflegte Excel-Listen sind oft weniger ordentlich — dann steckt der Fehler schon im *Aufbau der Datei*.
+`mariokart_roh` kommt aus einer Datenbank: eine Kopfzeile, darunter ein Fall pro Zeile.
 
-Ein Kommilitone schickt `umfrage_roh` (zwei zusammengeklebte Excel-Listen, 120 Befragte) samt *Data-Dictionary*: "Wie lange pendeln unsere Studis im Mittel?"
+Von Hand gepflegte Excel-Listen sind oft weniger ordentlich — dann steckt der Fehler schon im *Aufbau der Datei*.
+
+::: footer
+Was Rohdaten typischerweise falsch machen
+:::
+
+## Naiv eingelesen: 129 Zeilen, nur 1 Spalte
+
+Ein Kommilitone schickt `umfrage_roh`: "Wie lange pendeln unsere Studis im Mittel?"
 
 ```r
 umfrage_naiv <- read_csv(umfrage_path)
@@ -296,16 +371,29 @@ ID,alter (Jahre),Geschlecht,STUDIENGANG,Semester,Pendelweg [min],...
 S001,22,maennlich,BWL,7,46,Bus,5,7,13.2
 ```
 
+::: {.notes}
+Die Datei besteht aus zwei zusammengeklebten Excel-Listen mit 120 Befragten. Der Kommilitone liefert ein Data-Dictionary mit.
+:::
+
 ::: footer
 Was Rohdaten typischerweise falsch machen
 :::
 
 ## Vier Stolpersteine beim Einlesen {.smaller}
 
-- **Notizzeile über der Kopfzeile:** `read_csv()` hält immer die erste Zeile für die Kopfzeile. → `skip = 1`
-- **Unbrauchbare Spaltennamen** (Leerzeichen, Klammern, Umlaute): nur mit Backticks ansprechbar, z. B. `` `Pendelweg [min]` ``. → mit `rename()` umbenennen, am besten in die Namen aus dem Data-Dictionary
-- **Fehlcodes:** Fehlende Angaben stehen als leere Zelle, `k.A.` oder `-99`. `k.A.` macht die Spalte zu Text (sieht man bei `glimpse`); `-99` ist eine gültige Zahl — R rechnet klaglos weiter. → `na = c("", "NA", "k.A.", "-99")`
-- **Zeilen, die keine Fälle sind:** Leerzeile, wiederholte Kopfzeile, Summenzeile. Die doppelte Kopfzeile macht stillschweigend *alle* Spalten zu Text. → herausfiltern, dann `type_convert()`
+| Stolperstein | Folge | Abhilfe |
+|:-------------|:------|:--------|
+| **Notizzeile** über der Kopfzeile | `read_csv()` hält sie für die Kopfzeile | `skip = 1` |
+| **Unbrauchbare Spaltennamen** (Leerzeichen, Klammern, Umlaute) | nur mit Backticks ansprechbar, z. B. `` `Pendelweg [min]` `` | `rename()` |
+| **Fehlcode** `k.A.` | macht die Spalte zu Text | `na = c("", "NA", "k.A.", "-99")` |
+| **Fehlcode** `-99` | gültige Zahl: R rechnet klaglos weiter | `na = c("", "NA", "k.A.", "-99")` |
+| **Zeilen, die keine Fälle sind** | doppelte Kopfzeile macht *alle* Spalten zu Text | `filter()`, dann `type_convert()` |
+
+: {tbl-colwidths="[34,36,30]"}
+
+::: {.notes}
+Umbenennen am besten in die Namen aus dem Data-Dictionary. Fehlende Angaben stehen als leere Zelle, `k.A.` oder `-99`. Dass eine Spalte Text ist, sieht man bei `glimpse`. Zeilen, die keine Fälle sind: Leerzeile, wiederholte Kopfzeile, Summenzeile.
+:::
 
 ::: footer
 Was Rohdaten typischerweise falsch machen
@@ -324,8 +412,19 @@ umfrage <-
   type_convert()                                    # Spaltentypen neu bestimmen
 ```
 
-- **Was hätte `-99` angerichtet?** Mittlere Schlafdauer 6.30 statt 7.10 Stunden — rund 48 Minuten daneben, ohne jede Warnung.
-- **Noch nicht fertig:** 123 statt 120 Zeilen, `semester` und `pendelweg_min` sind noch Text (`5. Sem.`, `17 min`). Ab jetzt die bekannten Probleme: Dubletten, Tippfehler, unplausible Werte, Extremwerte.
+**Noch nicht fertig:** 123 statt 120 Zeilen, `semester` und `pendelweg_min` sind noch Text (`5. Sem.`, `17 min`). Ab jetzt die bekannten Probleme: Dubletten, Tippfehler, unplausible Werte, Extremwerte.
+
+::: footer
+Was Rohdaten typischerweise falsch machen
+:::
+
+## Was hätte `-99` angerichtet?
+
+::: {.zahl}
+48 Minuten
+:::
+
+So weit läge die mittlere Schlafdauer daneben: 6.30 statt 7.10 Stunden, ohne jede Warnung.
 
 ::: footer
 Was Rohdaten typischerweise falsch machen
@@ -393,10 +492,10 @@ Die Verben des Datenjudos
 
 ## Zeilen filtern: `filter`
 
-![Filtern einer Tabelle mit `filter`: Gruppe *B* wurde entfernt.](../030-aufbereiten_files/figure-html/fig-filter-1.png){width="55%" fig-alt="Links die Ausgangstabelle mit drei Zeilen (Anni, Berti in Gruppe A, Charli in Gruppe B), in der Mitte der Pfeil mit dem Wort „filter“, rechts die Tabelle mit nur noch den orange hinterlegten Zeilen von Anni und Berti."}
+![](abbildungen/030-aufbereiten-filter.png){width="100%" fig-alt="Links die Ausgangstabelle mit drei Zeilen (Anni, Berti in Gruppe A, Charli in Gruppe B), in der Mitte der Pfeil mit dem Wort „filter“, rechts die Tabelle mit nur noch den orange hinterlegten Zeilen von Anni und Berti."}
 
 ```r
-filter(mariokart, stock_photo == "yes")                  # == prüft auf Gleichheit
+filter(mariokart, stock_photo == "yes")  # == prüft auf Gleichheit
 filter(mariokart, stock_photo == "yes" & cond == "new")  # UND
 filter(mariokart, stock_photo == "yes" | cond == "new")  # ODER
 ```
@@ -432,7 +531,7 @@ Die Verben des Datenjudos
 
 ## Spalten auswählen: `select`
 
-![Auswählen von Spalten mit `select`](../030-aufbereiten_files/figure-html/fig-select-1.png){width="55%" fig-alt="Links die Ausgangstabelle mit den Spalten id, name, gruppe und note, in der Mitte der Pfeil mit dem Wort „select“, rechts eine Tabelle mit nur noch den Spalten id und note. Die weggefallene Spalte name ist orange hervorgehoben."}
+![](abbildungen/030-aufbereiten-select.png){width="100%" fig-alt="Links die Ausgangstabelle mit den Spalten id, name, gruppe und note, in der Mitte der Pfeil mit dem Wort „select“, rechts eine Tabelle mit nur noch den Spalten id und note. Die weggefallene Spalte name ist orange hervorgehoben."}
 
 ```r
 select(mariokart, cond, total_pr)
@@ -445,7 +544,7 @@ Die Verben des Datenjudos
 
 ## Zeilen sortieren: `arrange`
 
-![Sortieren einer Tabelle mit `arrange`: Die Noten wurden aufsteigend sortiert.](../030-aufbereiten_files/figure-html/fig-arrange-1.png){width="55%" fig-alt="Links die Ausgangstabelle mit drei Zeilen, in der Mitte der Pfeil mit dem Wort „arrange“, rechts dieselbe Tabelle, nun nach der Spalte note aufsteigend sortiert; die Notenspalte ist orange hinterlegt."}
+![](abbildungen/030-aufbereiten-arrange.png){width="100%" fig-alt="Links die Ausgangstabelle mit drei Zeilen, in der Mitte der Pfeil mit dem Wort „arrange“, rechts dieselbe Tabelle, nun nach der Spalte note aufsteigend sortiert; die Notenspalte ist orange hinterlegt."}
 
 ```r
 arrange(mariokart, total_pr)     # aufsteigend (Voreinstellung)
@@ -460,7 +559,7 @@ Die Verben des Datenjudos
 
 ## Spalten neu berechnen: `mutate`
 
-![Spalten verändern/neu berechnen mit `mutate`](../030-aufbereiten_files/figure-html/fig-mutate-1.png){width="55%" fig-alt="Links die Ausgangstabelle mit den Spalten id, name, gruppe und note, in der Mitte der Pfeil mit dem Wort „mutate“, rechts dieselbe Tabelle mit einer zusätzlichen, orange hinterlegten Spalte punkte."}
+![](abbildungen/030-aufbereiten-mutate.png){width="100%" fig-alt="Links die Ausgangstabelle mit den Spalten id, name, gruppe und note, in der Mitte der Pfeil mit dem Wort „mutate“, rechts dieselbe Tabelle mit einer zusätzlichen, orange hinterlegten Spalte punkte."}
 
 ```r
 mariokart_yen <- mutate(mariokart, total_pr_yen = total_pr * 133)
@@ -482,13 +581,18 @@ mutate(mariokart_gezaehlt, anteil = n / sum(n))
 count(mariokart, cond, stock_photo)   # nach mehreren Spalten
 ```
 
+| cond | n | anteil |
+|:-----|--:|-------:|
+| new | 59 | 0.41 |
+| used | 84 | 0.59 |
+
 ::: footer
 Die Verben des Datenjudos
 :::
 
 ## Zusammenfassen: `summarise`
 
-![Zusammenfassen mit `summarise`: Die Noten wurden zum Mittelwert zusammengefasst.](../030-aufbereiten_files/figure-html/fig-summarise-1.png){width="55%" fig-alt="Links die Ausgangstabelle mit drei Noten, in der Mitte der Pfeil mit dem Wort „summarise“, rechts eine Tabelle mit nur einer Zeile und einer Spalte, die den Mittelwert der Noten enthält."}
+![](abbildungen/030-aufbereiten-summarise.png){width="100%" fig-alt="Links die Ausgangstabelle mit drei Noten, in der Mitte der Pfeil mit dem Wort „summarise“, rechts eine Tabelle mit nur einer Zeile und einer Spalte, die den Mittelwert der Noten enthält."}
 
 ```r
 summarise(mariokart, preis_mw = mean(total_pr))
@@ -500,9 +604,9 @@ summarise(mariokart, preis_mw = mean(total_pr))
 Die Verben des Datenjudos
 :::
 
-## Aufteilen: `group_by` {.smaller}
+## Aufteilen: `group_by`
 
-![Gruppieren mit `group_by`: Aufteilung anhand der Variable `gruppe`.](../030-aufbereiten_files/figure-html/fig-group-1.png){width="50%" fig-alt="Links die Ausgangstabelle mit drei Zeilen, in der Mitte der Pfeil mit dem Wort „group_by(gruppe)“, rechts zwei Teiltabellen: oben Anni und Berti mit blau hinterlegter Gruppe A, unten Charli mit orange hinterlegter Gruppe B."}
+![](abbildungen/030-aufbereiten-group-by.png){width="100%" fig-alt="Links die Ausgangstabelle mit drei Zeilen, in der Mitte der Pfeil mit dem Wort „group_by(gruppe)“, rechts zwei Teiltabellen: oben Anni und Berti mit blau hinterlegter Gruppe A, unten Charli mit orange hinterlegter Gruppe B."}
 
 ```r
 mariokart_gruppiert <- group_by(mariokart, cond)
@@ -515,21 +619,34 @@ Alle nachfolgenden Berechnungen laufen *für jede Teiltabelle einzeln* — darum
 Die Verben des Datenjudos
 :::
 
-## Breit und lang umformen: `pivot_longer` und `pivot_wider`
+## Breit und lang umformen: `pivot_longer` und `pivot_wider` {.nostretch}
 
-![Gleiche Information, andere Anordnung: Gleiche Farbe heißt gleiches Jahr.](../img/lang-breit-anim.gif){width="40%" fig-alt="Die Tabelle mit den Spalten Produkt, Umsatz_2021, Umsatz_2022 und Umsatz_2023 wird zur Tabelle mit den Spalten Produkt, Jahr und Umsatz und wieder zurück. Die Spaltenköpfe der Jahre werden zu Werten der Spalte Jahr."}
+:::: {.bild-text}
+::: {.bild}
+![Gleiche Information, andere Anordnung: Gleiche Farbe heißt gleiches Jahr.](../img/lang-breit-anim.gif){fig-alt="Die Tabelle mit den Spalten Produkt, Umsatz_2021, Umsatz_2022 und Umsatz_2023 wird zur Tabelle mit den Spalten Produkt, Jahr und Umsatz und wieder zurück. Die Spaltenköpfe der Jahre werden zu Werten der Spalte Jahr."}
+:::
+::: {.text}
+Für die meisten Auswertungen und Diagramme braucht man das **Langformat** (Tidy Data).
 
-Für die meisten Auswertungen und Diagramme braucht man das **Langformat** (Tidy Data). Liegen die Daten breit vor, formt man sie um.
+Liegen die Daten breit vor, formt man sie um.
+:::
+::::
 
 ::: footer
 Die Verben des Datenjudos
 :::
 
-## Breit → lang: `pivot_longer` {.smaller}
+## Breit → lang: `pivot_longer`
 
 :::{.callout-note title="Definition: pivot_longer"}
 `pivot_longer` wandelt eine Tabelle vom Breit- ins Langformat um. Man gibt an, welche Spalten zusammengefasst werden (`cols`), wie die neue Spalte mit den bisherigen Spaltenköpfen heißt (`names_to`) und wie die neue Spalte mit den Werten heißt (`values_to`).
 :::
+
+::: footer
+Die Verben des Datenjudos
+:::
+
+## Umsatz im Langformat: eine Zeile pro Jahr {.smaller}
 
 :::: {.columns}
 ::: {.column width="58%"}
@@ -584,9 +701,7 @@ Die Verben des Datenjudos
 
 Jedes Verb bekommt eine **Tabelle** als Input und liefert eine **Tabelle** als Output.
 
-::: {style="text-align: center; font-size: 1.4em; margin: 1em 0;"}
-▥ → `verb` → ▥
-:::
+![](mermaid/030-aufbereiten-tabelle-verb-tabelle.png){width="740px" fig-alt="Eine Tabelle geht in ein Verb hinein, eine Tabelle kommt heraus."}
 
 Darum kann man Verben hintereinanderschalten wie Stationen an einem Fließband.
 
@@ -600,7 +715,7 @@ Die Verben des Datenjudos
 
 Jede Station macht genau eine einfache Sache; die Pfeife `|>` reicht das Ergebnis an die nächste Station weiter.
 
-![`filter()` entfernt Zeilen, `select()` Spalten, `summarise()` fasst zu einer Kennzahl zusammen](../img/pipe-fliessband-statisch.png){width="75%" fig-alt="Eine kleine Tabelle läuft auf einem Fließband durch drei Stationen: filter entfernt die Zeile mit dem gebrauchten Spiel, select behält nur total_pr, summarise bildet den Mittelwert. Zwischen den Stationen steht die Pfeife."}
+![`filter()` entfernt Zeilen, `select()` Spalten, `summarise()` fasst zu einer Kennzahl zusammen](../img/pipe-fliessband-statisch.png){width="100%" fig-alt="Eine kleine Tabelle läuft auf einem Fließband durch drei Stationen: filter entfernt die Zeile mit dem gebrauchten Spiel, select behält nur total_pr, summarise bildet den Mittelwert. Zwischen den Stationen steht die Pfeife."}
 
 ::: footer
 Die Pfeife
@@ -611,7 +726,8 @@ Die Pfeife
 Ohne Pfeife: verschachtelt wie russische Puppen, zu lesen *von innen nach außen*:
 
 ```r
-summarise(group_by(filter(mariokart, total_pr < 100), cond), preis_mw = mean(total_pr))
+summarise(group_by(filter(mariokart, total_pr < 100), cond),
+          preis_mw = mean(total_pr))
 ```
 
 Viel lesbarer:
@@ -643,9 +759,7 @@ Die Pfeife
 
 ## Mariokart am Fließband
 
-::: {style="text-align: center; margin-bottom: 0.5em;"}
-▥ → filter → ▥ → select → ▥ → group_by → ▥ → summarise → ▥
-:::
+![](mermaid/030-aufbereiten-fliessband.png){width="100%" fig-alt="Die Tabelle mariokart durchläuft nacheinander die Stationen filter, select, group_by und summarise bis zum Ergebnis."}
 
 ```r
 mariokart |>
@@ -694,9 +808,15 @@ Die Pfeife
 - `ungroup()` ist guter Stil — sonst rechnen spätere Verben unbemerkt pro Gruppe weiter.
 - Ein Verb darf mehrfach vorkommen: `filter` *vor* `summarise` (Auktionen) und *danach* (Gruppen).
 
-:::{.callout-tip title="Lange Pfeifen Schritt für Schritt bauen"}
-Station für Station aufbauen und nach jeder Zeile prüfen: Sieht die Zwischentabelle aus wie erwartet? Bei Fehlern nur bis *vor* eine Pfeife ausführen. Die letzte Zeile endet *ohne* Pfeife.
+::: footer
+Die Pfeife
 :::
+
+## Lange Pfeifen Schritt für Schritt bauen
+
+![](mermaid/030-aufbereiten-pfeife-bauen.png){width="100%" fig-alt="Kreislauf: Station anhängen, Code ausführen, prüfen, ob die Zwischentabelle wie erwartet aussieht. Wenn ja, die nächste Station anhängen. Wenn nein, den Code nur bis vor eine Pfeife ausführen."}
+
+Die letzte Zeile endet *ohne* Pfeife.
 
 ::: footer
 Die Pfeife
@@ -706,12 +826,14 @@ Die Pfeife
 
 ## Der Arbeitsablauf
 
-Der Code einer KI läuft fast immer ohne Fehlermeldung durch. Ob er *das Richtige* tut, verrät R nicht.
+![](mermaid/030-aufbereiten-ki-ablauf.png){width="100%" fig-alt="Ablauf: Aufgabe präzise formulieren, Code erhalten, Code lesen, Ergebnis prüfen. Findet man beim Lesen unbestellte Schritte, fragt man nach."}
 
-1. **Aufgabe präzise formulieren** — in den Begriffen der Rohdaten-Probleme.
-2. **Code erhalten.**
-3. **Code lesen:** jede Zeile als "und dann"-Satz. Unbestellte Schritte? Nachfragen!
-4. **Ergebnis prüfen:** Zeilenzahl vorher/nachher, vorkommende Kategorien, Größenordnung.
+- **Lesen:** jede Zeile als "und dann"-Satz
+- **Prüfen:** Zeilenzahl vorher/nachher, vorkommende Kategorien, Größenordnung
+
+::: {.notes}
+Der Code einer KI läuft fast immer ohne Fehlermeldung durch. Ob er das Richtige tut, verrät R nicht. Die Aufgabe formuliert man in den Begriffen der Rohdaten-Probleme.
+:::
 
 ::: footer
 Aufbereiten mit KI
@@ -751,20 +873,30 @@ Die Reihenfolge am Fließband ist nicht egal.
 Aufbereiten mit KI
 :::
 
-## Fehler 2 und 3: Holzhammer und Faustregel {.smaller}
+## Fehler 2: Holzhammer `drop_na()`
 
-**Fehler 2:** `drop_na()` ohne Spaltenangabe
+Ohne Spaltenangabe fliegen auch Auktionen mit vorhandenem Preis raus:
 
 ```r
 nrow(mariokart_vorbereitet)            # 143
 nrow(drop_na(mariokart_vorbereitet))   # 134
 ```
 
-Auch Auktionen mit vorhandenem Preis fliegen raus. Besser: `na.rm = TRUE` oder `drop_na(total_pr)`.
+Besser: `na.rm = TRUE` oder `drop_na(total_pr)`.
 
-**Fehler 3:** Ausreißer nach 1.5-IQR-Faustregel entfernt
+::: footer
+Aufbereiten mit KI
+:::
 
-Die Regel trifft die beiden Bundles — *und* eine ganz normale Auktion für 75 Dollar (neues Spiel mit drei Lenkrädern). Eine Faustregel liefert Kandidaten, keine Entscheidung.
+## Fehler 3: Ausreißer nach Faustregel entfernt
+
+![](abbildungen/030-aufbereiten-faustregel.png){width="90%" fig-alt="Verkaufspreise auf einer Achse. Die 1.5-IQR-Faustregel markiert drei Auktionen als Ausreißer: die Bundles für 118 und 327 Dollar, aber auch ein normales neues Spiel mit drei Lenkrädern für 75 Dollar."}
+
+Eine Faustregel liefert Kandidaten, keine Entscheidung.
+
+::: {.notes}
+Die 1.5-IQR-Faustregel trifft die beiden Bundles und eine ganz normale Auktion für 75 Dollar (neues Spiel mit drei Lenkrädern).
+:::
 
 ::: footer
 Aufbereiten mit KI
@@ -804,11 +936,15 @@ Aufbereiten mit KI
 
 ## Einmal bereinigen, dann fragen
 
+![](mermaid/030-aufbereiten-fallstudie.png){width="94%" fig-alt="Aus mariokart_roh mit 146 Zeilen wird mariokart_bereinigt mit 139 Zeilen. Damit werden alle drei Fragen beantwortet: teuerstes Spiel mit Foto je Zustand, Versandpauschale je Anzahl Lenkräder, mittlerer Preis in Yen minus 10 Prozent Provision."}
+
+::: {.notes}
 1. `mariokart_bereinigt` erzeugen (Pipeline von oben) und prüfen: 146 → 139 Zeilen, `cond` hat nur noch `new` und `used`.
 2. Drei Fragen der Chefin beantworten — alle mit den bereinigten Daten:
    - Das teuerste Spiel mit Foto, je Zustand?
    - Die mittlere Versandpauschale je Anzahl Lenkräder (nur Gruppen mit mind. 10 Spielen)?
    - Der mittlere Preis in Yen, abzüglich 10 % Provision?
+:::
 
 ::: footer
 Fallstudie Auktionshaus Hammerschlag: Vom Rohdatensatz zur Antwort
@@ -878,6 +1014,8 @@ Fallstudie Auktionshaus Hammerschlag: Vom Rohdatensatz zur Antwort
 | 2: Versandkosten bei einem Lenkrad | `NA` | 3.68 Dollar |
 | 3: mittlerer Preis in Yen | 6.632 Yen (mit `na.rm = TRUE`) | 6.304 Yen |
 
+: {tbl-colwidths="[40,37,23]"}
+
 Frage 1 und 2 scheitern *sichtbar*. Frage 3 liefert eine plausible Zahl, die rund 330 Yen zu hoch ist — diesen Fehler sieht man dem Ergebnis nicht an.
 
 ::: footer
@@ -888,9 +1026,13 @@ Fallstudie Auktionshaus Hammerschlag: Vom Rohdatensatz zur Antwort
 
 ## Datenjudo in der Forschung: COVIDiSTRESS
 
-@mulukom_psychological_2020 untersuchten psychologische Auswirkungen der Covid19-Pandemie (Vereinsamung, Angst, Depression) — angemeldet unter der Projekt-ID *tsjnb* bei der Open Science Foundation.
+@mulukom_psychological_2020 untersuchten psychologische Auswirkungen der Covid19-Pandemie: Vereinsamung, Angst, Depression.
 
-Die R-Syntax zur Datenaufbereitung ist öffentlich einsehbar — ein guter Teil davon entspricht dem, was Sie in diesem Kapitel gelernt haben. Ein Beispiel dafür, wie angewandte Forschung und ein akutes gesellschaftliches Problem zusammenkommen.
+Die R-Syntax zur Datenaufbereitung ist öffentlich einsehbar. Ein guter Teil davon entspricht dem, was Sie in diesem Kapitel gelernt haben.
+
+::: {.notes}
+Die Studie ist unter der Projekt-ID *tsjnb* bei der Open Science Foundation angemeldet. Ein Beispiel dafür, wie angewandte Forschung und ein akutes gesellschaftliches Problem zusammenkommen.
+:::
 
 ::: footer
 Praxisbezug
@@ -898,7 +1040,7 @@ Praxisbezug
 
 # Wie man mit Statistik lügt {.center footer=false}
 
-## Der ungewichtete-Mittelwert-Trick {.smaller}
+## Der ungewichtete-Mittelwert-Trick
 
 Eine Analystin möchte zeigen, dass der Verkaufspreis "viel zu niedrig" ist (Ist-Wert: 50 Dollar):
 
@@ -911,7 +1053,17 @@ mariokart_wheels |>
   summarise(mean(pr_mean))   # ungewichteter Mittelwert -> 56 Dollar
 ```
 
-Der *ungewichtete* Mittelwert über die Gruppen (56 Dollar) ist falsch und irreführend — der korrekte, *gewichtete* Mittelwert ergibt weiterhin 50 Dollar.
+::: footer
+Wie man mit Statistik lügt
+:::
+
+## Drei Auktionen verzerren den ungewichteten Mittelwert
+
+![](abbildungen/030-aufbereiten-ungewichtet.png){width="88%" fig-alt="Mittlerer Preis je Anzahl Lenkräder. Die Gruppen mit 3 und 4 Lenkrädern sind teuer, enthalten aber nur 2 und 1 Auktionen. Ungewichtet ergibt sich ein Mittelwert von 56 Dollar, gewichtet 50 Dollar."}
+
+::: {.notes}
+Der ungewichtete Mittelwert über die Gruppen (56 Dollar) ist falsch und irreführend; der korrekte, gewichtete Mittelwert ergibt weiterhin 50 Dollar.
+:::
 
 ::: footer
 Wie man mit Statistik lügt
@@ -919,17 +1071,24 @@ Wie man mit Statistik lügt
 
 # Weitere Fallstudien {.center footer=false}
 
-## Fallstudie Palmer-Archipel: Die Pinguine {.smaller}
+## Fallstudie Palmer-Archipel: Die Pinguine {.nostretch}
 
-![Possierlich: Die Pinguine [@horst_statistics_2024]](../img/penguins.png){width="35%" fig-alt="Gezeichnete Illustration von drei Pinguinen vor farbigen Farbklecksen: links ein Zügelpinguin, in der Mitte ein Eselspinguin mit ausgebreiteten Flügeln, rechts ein Adeliepinguin."}
+:::: {.bild-text}
+::: {.bild}
+![Possierlich: Die Pinguine [@horst_statistics_2024]](../img/penguins.png){fig-alt="Gezeichnete Illustration von drei Pinguinen vor farbigen Farbklecksen: links ein Zügelpinguin, in der Mitte ein Eselspinguin mit ausgebreiteten Flügeln, rechts ein Adeliepinguin."}
+:::
+::: {.text}
+Datensatz `penguins`, Zielvariable Gewicht:
 
-Forschungsfragen zum Datensatz `penguins` (Zielvariable: Gewicht):
-
-1. Medianes Gewicht, gruppiert nach Spezies und Geschlecht?
+1. Medianes Gewicht nach Spezies und Geschlecht?
 2. Wie viele Pinguine pro Spezies?
 3. Schwerster und leichtester Pinguin pro Spezies?
+:::
+::::
 
+::: {.notes}
 Zugabe: Wie groß ist in jeder Gruppe der Anteil "schwerer" Tiere (über 4 kg)? Tipp: Alles geht in *einer* Pfeifenkette.
+:::
 
 ::: footer
 Weitere Fallstudien

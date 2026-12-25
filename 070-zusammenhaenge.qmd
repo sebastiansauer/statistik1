@@ -308,8 +308,8 @@ im rechten Teildiagramm ist es umgekehrt: Die Rechtecke in Quadranten mit negati
 ```{r}
 #| label: fig-kov
 #| fig-alt:
-#|   - "Streudiagramm mit Abweichungsrechtecken: Die Punkte steigen von links unten nach rechts oben; die orangen Rechtecke im Quadranten rechts oben und links unten überwiegen deutlich die wenigen dunklen Rechtecke."
-#|   - "Streudiagramm mit Abweichungsrechtecken: Die Punkte fallen von links oben nach rechts unten; die Rechtecke in den Quadranten links oben und rechts unten überwiegen."
+#|   - "Streudiagramm mit Abweichungsrechtecken: Die Punkte steigen von links unten nach rechts oben; die blauen (positiven) Rechtecke in den Quadranten rechts oben und links unten überwiegen deutlich die wenigen orangen (negativen) Rechtecke."
+#|   - "Streudiagramm mit Abweichungsrechtecken: Die Punkte fallen von links oben nach rechts unten; die orangen (negativen) Rechtecke in den Quadranten links oben und rechts unten überwiegen."
 #| fig-cap: "Positive und negative Kovarianz: Einmal resultiert eine positive Summe, einmal eine negative Summe, wenn man die Flächen der Abweichungsrechtecke addiert."
 #| layout: [[45,-10, 45], [100]]
 #| out-width: 80%
@@ -322,12 +322,12 @@ im rechten Teildiagramm ist es umgekehrt: Die Rechtecke in Quadranten mit negati
 x <- rnorm(25)
 y <- x + rnorm(25,3, .5)
 #cor(x,y)
-cor.rect.plot(x,y, col = c(orange, "grey20"))
+cor.rect.plot(x,y, col = c(blue, orange))
 ## negative correlation
 x <- rnorm(25)
 y <- rnorm(25,10,1.5) - x
 #cor(x,y)
-cor.rect.plot(x,y, col = c(orange, "grey20"))
+cor.rect.plot(x,y, col = c(blue, orange))
 ```
 
 
@@ -459,7 +459,7 @@ Zwei Extrembeispiele für Kovarianz-Werte sind in @fig-demos-cov dargestellt.
 #| echo: false
 #| label: fig-demos-cov
 #| fig-alt:
-#|   - "Acht Punkte, symmetrisch um das Mittelwertkreuz verteilt, mit ineinander liegenden Abweichungsrechtecken in zwei Farben (orange und grau); in jedem Quadranten liegt gleich viel Fläche, positive und negative Flächen heben sich auf, die Kovarianz ist null."
+#|   - "Acht Punkte, symmetrisch um das Mittelwertkreuz verteilt, mit ineinander liegenden Abweichungsrechtecken in zwei Farben (positiv blau, negativ orange); in jedem Quadranten liegt gleich viel Fläche, positive und negative Flächen heben sich auf, die Kovarianz ist null."
 #|   - "Sieben Punkte liegen exakt auf einer ansteigenden Geraden; die Abweichungsrechtecke liegen nur in den beiden positiven Quadranten (links unten und rechts oben), perfekter positiver Zusammenhang."
 #| fig-cap: Verschiedene Werte der Kovarianz
 #| fig-subcap: 
@@ -476,7 +476,7 @@ points1 <- data.frame(
 
 cor.rect.plot(y = points1$y, x = points1$x,
               xlab = "X", ylab = "Y",
-              col = c(orange, "grey40"))
+              col = c(blue, orange))
 
 # perfect correlation
 points2 <- data.frame(
@@ -486,7 +486,7 @@ points2 <- data.frame(
 
 cor.rect.plot(y = points2$y, x = points2$x,
               xlab = "X", ylab = "Y",
-              col = c(orange, "grey40"))
+              col = c(blue, orange))
 
 # perfect negative correlation
 points3 <- data.frame(
@@ -501,7 +501,7 @@ points3 <- data.frame(
 
 
 
-Bei einer Kovarianz von (ungefähr) null ist die Gesamt-Fläche der Abweichungsrechtecke, wenn man sie pro *Quadrant* aufsummiert, 
+Bei einer Kovarianz von (ungefähr) null sind die Gesamtfläche der *positiven* und die Gesamtfläche der *negativen* Abweichungsrechtecke 
 (ungefähr) gleich groß, s. @fig-covnull.
 Zur Erinnerung: Bei der Varianz waren es Quadrate; bei der Kovarianz sind es jetzt Rechtecke.
 
@@ -548,7 +548,7 @@ points1 <- data.frame(
 
 cor.rect.plot(y = points1$y, x = points1$x,
               xlab = "X", ylab = "Y",
-              col = c(orange, "grey40"))
+              col = c(blue, orange))
 
 
 # simulated data, uncorrelated
@@ -566,7 +566,7 @@ data.df <- data.frame(data)
 
 cor.rect.plot(y = data.df$X1, x = data.df$X2,
               xlab = "X", ylab = "Y",
-              col = c(orange, "grey40"))
+              col = c(blue, orange))
 ```
 
 
@@ -889,6 +889,9 @@ mariokart <- read_csv(paste0(
 :::
 
 
+
+Wir rechnen hier zunächst mit *allen* Auktionen, auch mit den zwei über 100 Dollar.
+Was das ausmacht, zeigt die Vertiefung am Ende dieses Kapitels.
 
 Sie wählen die Variablen von `mariokart`, die Sie in diesem Fall interessieren 
 -- natürlich nur die metrischen -- 

@@ -7,7 +7,7 @@ date-format: "D. MMMM YYYY, HH:mm [Uhr]"
 lang: de-DE
 format:
   revealjs:
-    theme: [default, statistik1.scss]
+    theme: [default, statistik1.scss, folien-typen.scss]
     lightbox: true
     slide-number: true
     chalkboard: true
@@ -41,10 +41,10 @@ csl: ../specifics/apa7.csl
 Einstieg
 :::
 
-## Benötigte R-Pakete & Daten {.smaller}
+## Benötigte R-Pakete & Daten
 
 - Pakete: `tidyverse` [@wickham2019a], `easystats` [@ludecke2022], `yardstick` [@kuhn2024], optional `ggpubr` [@kassambara2023]
-- Daten: die bekannten Mariokart-Daten *und* neu die **Wetterdaten** des [Deutschen Wetterdienstes (DWD)](https://www.dwd.de/) [-@dwd2023; -@dwd2023a]
+- Daten: Mariokart *und* neu die **Wetterdaten** des [Deutschen Wetterdienstes (DWD)](https://www.dwd.de/) [-@dwd2023; -@dwd2023a]
 - Wetterdaten: Monatswerte pro Bundesland (`region`), Jahr (`year`) und Monat (`month`)
 - Temperatur in Grad Celsius, Niederschlag (`precip`) in mm pro Quadratmeter
 
@@ -54,13 +54,22 @@ Einstieg
 
 # Forschungsbezug: Gläserne Kunden {.center footer=false}
 
-## Wie gut kann man Ihre Persönlichkeit vorhersagen? {.smaller}
+## Wie gut kann man Ihre Persönlichkeit vorhersagen? {.nostretch}
 
-@kosinski2013 zeigten, wie gut Persönlichkeitszüge anhand von Facebook-Likes vorhergesagt werden können — sexuelle Orientierung, Ethnie, Alter, Geschlecht, uvm.
+:::: {.bild-text}
+::: {.bild}
+![](../img/pnas.kosinski.1218772110fig03.jpeg){width="82%" fig-alt="Horizontales Balkendiagramm der Vorhersagegenauigkeit (Pearson-Korrelation, 0 bis 1) für zehn Merkmale, darunter Alter, Intelligenz, Persönlichkeitszüge und Anzahl der Facebook-Freunde. Bei Alter, Freundesnetzwerk und Freundezahl zeigt ein einzelner Balken Werte von 0.47 bis 0.75; bei Persönlichkeit, Intelligenz und Lebenszufriedenheit steht ein dunkler Balken (0.17 bis 0.43) vor einem helleren, längeren Balken (bis 0.78)."}
+:::
+::: {.text}
+- Vorhersage aus Facebook-Likes [@kosinski2013]
+- Balken: Korrelation zwischen Vorhersage und tatsächlichem Wert
+- Das Modell: ein *lineares Modell*, wie in diesem Kapitel
+:::
+::::
 
-Das eingesetzte Modell: ein *lineares Modell*, wie in diesem Kapitel behandelt.
-
-![Vorhersagegüte für numerische Merkmale, gemessen als Korrelation zwischen Vorhersage und tatsächlichem Wert [@kosinski2013]](../img/pnas.kosinski.1218772110fig03.jpeg){width="22%" fig-alt="Horizontales Balkendiagramm der Vorhersagegenauigkeit (Pearson-Korrelation, 0 bis 1) für zehn Merkmale, darunter Alter, Intelligenz, Persönlichkeitszüge und Anzahl der Facebook-Freunde. Bei Alter und Freundeszahl sind die Balken am längsten, bei Persönlichkeit, Intelligenz und Lebenszufriedenheit deutlich kürzer."}
+::: {.notes}
+@kosinski2013 zeigten, wie gut Persönlichkeitszüge anhand von Facebook-Likes vorhergesagt werden können: sexuelle Orientierung, Ethnie, Alter, Geschlecht, uvm. Die Abbildung zeigt die Vorhersagegüte für numerische Merkmale.
+:::
 
 ::: footer
 Forschungsbezug: Gläserne Kunden
@@ -70,11 +79,11 @@ Forschungsbezug: Gläserne Kunden
 
 ## Klimawandel: Temperatur und Niederschlag
 
-Neuer Auftrag: Sie analysieren die Wetterdaten des DWD — Temperatur und Niederschlag in Deutschland im Verlauf der Jahre.
+Neuer Auftrag: Sie analysieren die Wetterdaten des DWD.
 
-![Die Temperatur (°C) steigt im Verlauf der Jahre](../090-regression2_files/figure-html/fig-wetter-temp-1.png){width="38%" fig-alt="Liniendiagramm der mittleren Jahrestemperatur in Deutschland über die Jahre (x: Jahr, y: Temperatur in Grad Celsius). Die graue Zeitreihe schwankt von Jahr zu Jahr, die blaue Trendlinie steigt erkennbar an, vor allem in den letzten Jahrzehnten."} ![Niederschlag pro Monat (mm) im Verlauf der Jahre](../090-regression2_files/figure-html/fig-wetter-precip-1.png){width="38%" fig-alt="Liniendiagramm des mittleren monatlichen Niederschlags in Deutschland über die Jahre (x: Jahr, y: Niederschlag in mm). Die graue Zeitreihe schwankt stark, die blaue Trendlinie verläuft vergleichsweise flach."}
+![Die Temperatur (°C) steigt im Verlauf der Jahre](../090-regression2_files/figure-html/fig-wetter-temp-1.png){width="49%" fig-alt="Liniendiagramm der mittleren Jahrestemperatur in Deutschland über die Jahre (x: Jahr, y: Temperatur in Grad Celsius). Die graue Zeitreihe schwankt von Jahr zu Jahr, die blaue Trendlinie steigt erkennbar an, vor allem in den letzten Jahrzehnten."} ![Niederschlag pro Monat (mm) im Verlauf der Jahre](../090-regression2_files/figure-html/fig-wetter-precip-1.png){width="49%" fig-alt="Liniendiagramm des mittleren monatlichen Niederschlags in Deutschland über die Jahre (x: Jahr, y: Niederschlag in mm). Die graue Zeitreihe schwankt stark, die blaue Trendlinie verläuft vergleichsweise flach."}
 
-Grau: Jahresmittel, blau: geglätteter Trend.
+Grau: Jahresmittel, blau: geglätteter Trend
 
 ::: footer
 Wetter in Deutschland
@@ -88,22 +97,23 @@ Forschungsfrage: Um wie viel ist die Temperatur in Deutschland pro Jahr gestiege
 lm_wetter1 <- lm(temp ~ year, data = wetter)
 ```
 
-Laut Modell wurde es pro Jahr im Schnitt um 0.01 °C wärmer — pro Jahrzehnt 0.1 °C, pro Jahrhundert 1 °C.
+Laut Modell wurde es pro Jahr im Schnitt um 0.01 °C wärmer — pro Jahrzehnt 0.13 °C, pro Jahrhundert 1.3 °C.
 
 ::: footer
 Wetter in Deutschland
 :::
 
-## Punkt- und Bereichsschätzung
+## Punkt- und Bereichsschätzung {.nostretch}
 
-1. **Punktschätzung**: der "Best-Guess" für einen Koeffizienten in der Population (Spalte `Coefficient`)
-2. **Bereichsschätzung** (Konfidenzintervall, CI): ein Bereich plausibler Werte, z. B. mit 95 % Sicherheit
+![](abbildungen/090-regression2-punkt-bereich.png){width="82%" fig-alt="Schema mit drei Zeilen über einer Achse für den Koeffizienten: Die Punktschätzung ist ein einzelner Punkt. Ein schmales Konfidenzintervall um diesen Punkt bedeutet eine genaue Schätzung, ein breites Konfidenzintervall eine ungenaue."}
 
 :::{.callout-note title="Definition: Konfidenzintervall"}
 Ein Konfidenzintervall gibt einen Schätzbereich plausibler Werte für einen Populationswert an, auf Basis der Schätzung, die uns die Stichprobe liefert.
 :::
 
-Je schmaler das CI, desto genauer wird der Effekt geschätzt.
+::: {.notes}
+Punktschätzung: der "Best-Guess" für einen Koeffizienten in der Population (Spalte `Coefficient`). Bereichsschätzung (Konfidenzintervall, CI): ein Bereich plausibler Werte, z. B. mit 95 % Sicherheit. Je schmaler das CI, desto genauer wird der Effekt geschätzt. Das Schema zeigt keine echten Daten.
+:::
 
 ::: footer
 Wetter in Deutschland
@@ -111,38 +121,54 @@ Wetter in Deutschland
 
 ## Temperaturverlauf visualisiert
 
-![Temperaturveränderung in Deutschland. Links: ein Punkt pro Tag (viel Overplotting). Rechts: ein Punkt pro Jahr, mit Regressionsgerade.](../090-regression2_files/figure-html/fig-wetter1-1.png){width="45%" fig-alt="Streudiagramm mit einem Punkt pro Tag (x: Jahr, y: Temperatur in Grad Celsius) und blauer Regressionsgerade. Die Punkte überlagern sich so stark, dass kaum Struktur zu erkennen ist; die Gerade steigt leicht an."} ![](../090-regression2_files/figure-html/fig-wetter1-2.png){width="45%" fig-alt="Streudiagramm mit einem Punkt pro Jahr (x: Jahr, y: mittlere Temperatur in Grad Celsius) und blauer Regressionsgerade. Die Punkte streuen um die ansteigende Gerade, besonders die letzten Jahre liegen hoch."}
+![Temperaturveränderung in Deutschland. Links: ein Punkt pro Monat und Region (viel Overplotting). Rechts: ein Punkt pro Jahr, mit Regressionsgerade.](../090-regression2_files/figure-html/fig-wetter1-1.png){width="49%" fig-alt="Streudiagramm mit einem Punkt pro Monat und Region (x: Jahr, y: Temperatur in Grad Celsius) und blauer Regressionsgerade. Die Punkte überlagern sich so stark, dass kaum Struktur zu erkennen ist; die Gerade steigt leicht an."} ![](../090-regression2_files/figure-html/fig-wetter1-2.png){width="49%" fig-alt="Streudiagramm mit einem Punkt pro Jahr (x: Jahr, y: mittlere Temperatur in Grad Celsius) und blauer Regressionsgerade. Die Punkte streuen um die ansteigende Gerade, besonders die letzten Jahre liegen hoch."}
+
+Links: viel Overplotting. Rechts: ein Punkt pro Jahr.
 
 ::: footer
 Wetter in Deutschland
 :::
 
-## UV zentrieren: Warum? {.smaller}
+## UV zentrieren: Warum? {.nostretch}
 
-Im Modell `temp ~ year` liegt der Achsenabschnitt bei etwa −14 °C — was soll das bedeuten?
+:::: {.bild-text}
+::: {.bild}
+![Ein Modell soll nicht weit außerhalb seines Datenbereichs extrapoliert werden](../img/extrapolating.png){fig-alt="Strichzeichnung (xkcd): Eine Strichfigur zeigt auf ein Diagramm, in dem die Zahl der Ehemänner von gestern null auf heute eins gestiegen ist, und verlängert die Gerade weit nach oben. Sie schließt daraus auf über vier Dutzend Ehemänner im nächsten Monat – ein Beispiel für unsinnige Extrapolation."}
+:::
+::: {.text}
+- Achsenabschnitt von `temp ~ year`: etwa −17 °C
+- $\beta_0$ ist der $Y$-Wert an der Stelle $x=0$
+- `year = 0`: Christi Geburt, sinnlos zu extrapolieren!
+:::
+::::
 
-Der Achsenabschnitt ($\beta_0$) ist der $Y$-Wert an der Stelle $x=0$. In den Wetterdaten wäre `year = 0` Christi Geburt — sinnlos zu extrapolieren!
-
-![Ein Modell soll nicht weit außerhalb seines Datenbereichs extrapoliert werden](../img/extrapolating.png){width="40%" fig-alt="Strichzeichnung (xkcd): Eine Strichfigur zeigt auf ein Diagramm, in dem die Zahl der Ehemänner von gestern null auf heute eins gestiegen ist, und verlängert die Gerade weit nach oben. Sie schließt daraus auf über vier Dutzend Ehemänner im nächsten Monat – ein Beispiel für unsinnige Extrapolation."}
-
-Sinnvoller: einen Referenzwert festlegen, z. B. 1950 — oder gleich den Mittelwert der UV abziehen (*Zentrierung*).
+Sinnvoller: einen Referenzwert festlegen, z. B. 1950 — oder gleich den Mittelwert der UV abziehen (*Zentrierung*).
 
 ::: footer
 Wetter in Deutschland
 :::
 
-## Zentrierte Variable im Modell {.smaller}
+## Zentrierte Variable im Modell
 
 ```r
-wetter <- wetter |> mutate(year_c = year - mean(year))  # "c" wie centered
+wetter <- wetter |>
+  mutate(year_c = year - mean(year))  # "c" wie centered
 lm_wetter1_zentriert <- lm(temp ~ year_c, data = wetter)
 ```
 
-- Die Steigung bleibt durch das Zentrieren **unverändert** — nur der Achsenabschnitt ändert sich.
-- Das mittlere Jahr der Messreihe ist 1951: Im Jahr 1951 lag die mittlere Temperatur bei ca. 8.5 °C.
-- Regressionsgleichung: `temp_pred = 8.49 + 0.01*year_c`
+| | `temp ~ year` | `temp ~ year_c` |
+|:---|:---:|:---:|
+| $x = 0$ bedeutet | Christi Geburt | Jahr 1953 (Mittel) |
+| Achsenabschnitt | etwa −17 °C | 8.56 °C |
+| **Steigung** | **0.01** | **0.01** |
 
-Das Modell erklärt aber nur wenig Varianz — die Jahreszeit spielt z. B. eine viel größere Rolle als die Jahreszahl.
+: {tbl-colwidths="[34,30,36]"}
+
+Regressionsgleichung: `temp_pred = 8.56 + 0.01*year_c`
+
+::: {.notes}
+Die Steigung bleibt durch das Zentrieren unverändert, nur der Achsenabschnitt ändert sich. Das mittlere Jahr der Messreihe ist 1953: Im Jahr 1953 lag die mittlere Temperatur bei ca. 8.6 °C. Das Modell erklärt aber nur wenig Varianz: Die Jahreszeit spielt z. B. eine viel größere Rolle als die Jahreszahl.
+:::
 
 ::: footer
 Wetter in Deutschland
@@ -162,7 +188,7 @@ Forschungsfrage: War es in der zweiten Hälfte des 20. Jahrhunderts im Schnitt w
 Wetter in Deutschland
 :::
 
-## Binäre UV in R erzeugen {.smaller}
+## Binäre UV in R erzeugen
 
 ```r
 year <- c(1940, 1950, 1960)
@@ -185,7 +211,7 @@ Wetter in Deutschland
 
 ## Modell mit binärer UV
 
-![Modell `temp ~ after_1950`: (a) Schätzbereich des Parameters, (b) Mittelwertsunterschied als Verteilungsvergleich](../090-regression2_files/figure-html/fig-wetter2-1.png){width="45%" fig-alt="Punkt-Intervall-Diagramm des Regressionskoeffizienten von after_1950TRUE mit 95-%-Konfidenzintervall (x: Koeffizient in Grad Celsius). Der blaue Punkt liegt bei etwa 0.75, das Intervall reicht ungefähr von 0.6 bis 0.9 und enthält nicht die Null."} ![](../090-regression2_files/figure-html/fig-wetter2-2.png){width="45%" fig-alt="Zwei Boxplots der Temperatur (y, Grad Celsius) für die Jahre bis 1950 (FALSE) und danach (TRUE). Blaue Punkte markieren die Mittelwerte und sind durch eine Linie verbunden; der Unterschied ist im Vergleich zur großen Streuung klein."}
+![Modell `temp ~ after_1950`: (a) Schätzbereich des Parameters, (b) Mittelwertsunterschied als Verteilungsvergleich](../090-regression2_files/figure-html/fig-wetter2-1.png){width="49%" fig-alt="Punkt-Intervall-Diagramm des Regressionskoeffizienten von after_1950TRUE mit 95-%-Konfidenzintervall (x: Koeffizient in Grad Celsius). Der blaue Punkt liegt bei etwa 0.75, das Intervall reicht ungefähr von 0.6 bis 0.9 und enthält nicht die Null."} ![](../090-regression2_files/figure-html/fig-wetter2-2.png){width="49%" fig-alt="Zwei Boxplots der Temperatur (y, Grad Celsius) für die Jahre bis 1950 (FALSE) und danach (TRUE). Blaue Punkte markieren die Mittelwerte und sind durch eine Linie verbunden; der Unterschied ist im Vergleich zur großen Streuung klein."}
 
 Es wurde ein gutes halbes Grad wärmer nach 1950 — die Modellgüte ist aber gering.
 
@@ -193,16 +219,22 @@ Es wurde ein gutes halbes Grad wärmer nach 1950 — die Modellgüte ist aber ge
 Wetter in Deutschland
 :::
 
-## Interpretation: binäre UV {.smaller}
+## Interpretation: binäre UV {.nostretch}
 
 :::{.callout-important}
 Ein lineares Modell mit binärer UV zeigt nichts anderes als die Differenz der Gruppenmittelwerte.
 :::
 
-![Sinnbild zur Interpretation eines Modells mit binärer UV (nur Juli in Bayern, reingezoomt)](../090-regression2_files/figure-html/fig-binvar-1.png){width="45%" fig-alt="Streudiagramm der Julitemperatur in Bayern (y) für die Gruppen bis 1950 (x = 0) und nach 1950 (x = 1), Punkte mit horizontalem Versatz. Eine Gerade verbindet die beiden Gruppenmittelwerte; der Achsenabschnitt Beta 0 (orange) ist der Mittelwert bis 1950, der blaue Pfeil Beta 1 zeigt den Anstieg zum Mittelwert nach 1950."}
+:::: {.bild-text .bild-gross}
+::: {.bild}
+![Sinnbild zur Interpretation eines Modells mit binärer UV (nur Juli in Bayern, reingezoomt)](../090-regression2_files/figure-html/fig-binvar-1.png){width="92%" fig-alt="Streudiagramm der Julitemperatur in Bayern (y) für die Gruppen bis 1950 (x = 0) und nach 1950 (x = 1), Punkte mit horizontalem Versatz. Eine Gerade verbindet die beiden Gruppenmittelwerte; der Achsenabschnitt Beta 0 (orange) ist der Mittelwert bis 1950, der blaue Pfeil Beta 1 zeigt den Anstieg zum Mittelwert nach 1950."}
+:::
+::: {.text}
+Mittelwert **bis 1950**: Achsenabschnitt $\beta_0$
 
-1. Mittelwert der 1. Gruppe (bis 1950): Achsenabschnitt ($\beta_0$)
-2. Mittelwert der 2. Gruppe (nach 1950): Achsenabschnitt ($\beta_0$) + Steigung ($\beta_1$)
+Mittelwert **nach 1950**: Achsenabschnitt + Steigung, $\beta_0 + \beta_1$
+:::
+::::
 
 ::: footer
 Wetter in Deutschland
@@ -212,8 +244,8 @@ Wetter in Deutschland
 
 Für die Modellwerte $\color{#56B4E9}{\hat{y}}$ gilt:
 
-- Bis 1950: $\color{#56B4E9}{\hat{y}} = \color{#D55E00}{\beta_0} = 17.7$
-- Nach 1950: $\color{#56B4E9}{\hat{y}} = \color{#D55E00}{\beta_0} + \color{#0072B2}{\beta_1} = \color{#D55E00}{17.7} + \color{#0072B2}{0.6} = 18.3$
+- Bis 1950: $\color{#56B4E9}{\hat{y}} = \color{#D55E00}{\beta_0} = 16.7$
+- Nach 1950: $\color{#56B4E9}{\hat{y}} = \color{#D55E00}{\beta_0} + \color{#0072B2}{\beta_1} = \color{#D55E00}{16.7} + \color{#0072B2}{0.7} = 17.4$
 
 $\beta_1$ lässt sich bei nominalen/binären UV als *Schalter* verstehen, bei metrischen UV als *Dimmer*.
 
@@ -221,7 +253,7 @@ $\beta_1$ lässt sich bei nominalen/binären UV als *Schalter* verstehen, bei me
 Wetter in Deutschland
 :::
 
-## Nominale UV: mehrstufig {.smaller}
+## Nominale UV: mehrstufig
 
 Forschungsfrage: Gibt es substanzielle Temperaturunterschiede zwischen den Bundesländern?
 
@@ -229,46 +261,80 @@ Forschungsfrage: Gibt es substanzielle Temperaturunterschiede zwischen den Bunde
 lm_wetter_region <- lm(temp ~ region, data = wetter)
 ```
 
-Eine nominale UV mit $k$ Stufen wird von `lm` in $k-1$ binäre Variablen umgewandelt. Bei `character`-Variablen wählt R den alphabetisch ersten Wert als Referenzgruppe.
-
-1. Mittelwert 1. Gruppe: Achsenabschnitt ($\beta_0$)
-2. Mittelwert 2. Gruppe: $\beta_0$ + Steigung der 1. Gerade ($\beta_1$)
-3. Mittelwert 3. Gruppe: $\beta_0$ + Steigung der 2. Gerade ($\beta_2$), usw.
+Eine nominale UV mit $k$ Stufen wird von `lm` in $k-1$ binäre Variablen umgewandelt.
 
 ::: footer
 Wetter in Deutschland
 :::
 
-## Interpretation: nominale UV
+## Aus drei Stufen werden zwei binäre Variablen
 
-![Sinnbild zur Interpretation eines Modells mit nominaler UV (Bundesländer)](../090-regression2_files/figure-html/fig-bin-nom-1.png){width="55%" fig-alt="Punktdiagramm der mittleren Temperatur (x) für die Bundesländer (y). Baden-Württemberg ist die Referenzgruppe, ihr Mittelwert b0 wird durch eine orange gestrichelte senkrechte Linie markiert. Die übrigen Länder sind mit Strecken zu dieser Linie verbunden, deren Länge die Koeffizienten zeigt; Bayern und Thüringen liegen deutlich darunter, die meisten anderen darüber."}
+| Bundesland | `BL_Bayern` | `BL_Bra` | Mittelwert laut Modell |
+|:---|:---:|:---:|:---|
+| Baden-Württemberg | 0 | 0 | $\beta_0$ |
+| Bayern | 1 | 0 | $\beta_0 + \beta_1$ |
+| Brandenburg | 0 | 1 | $\beta_0 + \beta_2$ |
 
-Da Baden-Württemberg alphabetisch das erste Bundesland ist, wird es als Referenzgruppe gewählt — ihr Mittelwert entspricht dem Achsenabschnitt.
+: {tbl-colwidths="[32,20,16,32]"}
+
+Bei `character`-Variablen wählt R den alphabetisch ersten Wert als **Referenzgruppe**.
+
+::: {.notes}
+Mittelwert 1. Gruppe: Achsenabschnitt ($\beta_0$). Mittelwert 2. Gruppe: $\beta_0$ + Steigung der 1. Gerade ($\beta_1$). Mittelwert 3. Gruppe: $\beta_0$ + Steigung der 2. Gerade ($\beta_2$), usw. Der Einfachheit halber nur drei Bundesländer.
+:::
 
 ::: footer
 Wetter in Deutschland
 :::
 
-## Faktorvariablen {.smaller}
+## Interpretation: nominale UV {.nostretch}
 
-Forschungsfrage: Wie unterscheidet sich der Niederschlag zwischen den Monaten? Problem: `lm(precip ~ month)` behandelt `month` als *Zahl* — der Monat sollte aber nominal sein.
+![Sinnbild zur Interpretation eines Modells mit nominaler UV (Bundesländer)](../090-regression2_files/figure-html/fig-bin-nom-1.png){width="64%" fig-alt="Punktdiagramm der mittleren Temperatur (x) für die Bundesländer (y). Baden-Württemberg ist die Referenzgruppe, ihr Mittelwert b0 wird durch eine orange gestrichelte senkrechte Linie markiert. Die übrigen Länder sind mit Strecken zu dieser Linie verbunden, deren Länge die Koeffizienten zeigt; Bayern und Thüringen liegen deutlich darunter, die meisten anderen darüber."}
+
+Achsenabschnitt = Mittelwert von Baden-Württemberg
+
+::: {.notes}
+Da Baden-Württemberg alphabetisch das erste Bundesland ist, wird es als Referenzgruppe gewählt; ihr Mittelwert entspricht dem Achsenabschnitt.
+:::
+
+::: footer
+Wetter in Deutschland
+:::
+
+## Faktorvariablen
+
+Forschungsfrage: Wie unterscheidet sich der Niederschlag zwischen den Monaten?
+
+Problem: `lm(precip ~ month)` behandelt `month` als *Zahl* — der Monat sollte aber nominal sein.
 
 ```r
 wetter <- wetter |> mutate(month_factor = factor(month))
 lm_wetter_month_factor <- lm(precip ~ month_factor, data = wetter)
 ```
 
-- `factor()` wandelt eine numerische Variable in eine nominalskalierte Variable um: aus `42` wird `"42"`.
-- Faktorstufen werden bei `factor`-Variablen mitgespeichert (bei `character` nicht) — auch nach dem Filtern.
-- Referenzgruppe ändern: `relevel(month_factor, ref = "7")`
+`factor()` wandelt eine numerische Variable in eine nominalskalierte Variable um: aus `42` wird `"42"`.
 
 ::: footer
 Wetter in Deutschland
 :::
 
-## Niederschlag nach Monat
+## Faktorstufen und Referenzgruppe
 
-![Niederschlagsmengen nach Monaten (Mittelwerte plus SD)](../090-regression2_files/figure-html/fig-wetter-month-1.png){width="60%" fig-alt="Punkt-Intervall-Diagramm des Niederschlags (y) für die zwölf Monate (x). Die Punkte zeigen die Mittelwerte, die senkrechten Linien den Bereich Mittelwert plus minus eine Standardabweichung. Die Mittelwerte sind im Sommer, am höchsten im Juli, größer als in den übrigen Monaten; die Intervalle überlappen stark."}
+- Faktorstufen werden bei `factor`-Variablen mitgespeichert (bei `character` nicht) — auch nach dem Filtern.
+- Referenzgruppe ändern:
+
+```r
+wetter <- wetter |>
+  mutate(month_factor = relevel(month_factor, ref = "7"))
+```
+
+::: footer
+Wetter in Deutschland
+:::
+
+## Niederschlag nach Monat {.nostretch}
+
+![Niederschlagsmengen nach Monaten (Mittelwerte plus SD)](../090-regression2_files/figure-html/fig-wetter-month-1.png){width="80%" fig-alt="Punkt-Intervall-Diagramm des Niederschlags (y) für die zwölf Monate (x). Die Punkte zeigen die Mittelwerte, die senkrechten Linien den Bereich Mittelwert plus minus eine Standardabweichung. Die Mittelwerte sind im Sommer, am höchsten im Juli, größer als in den übrigen Monaten; die Intervalle überlappen stark."}
 
 Referenzgruppe Januar; die 11 übrigen Monate werden im Modell als Unterschied zu Januar ausgegeben.
 
@@ -292,20 +358,28 @@ Beispiel: binäre UV (Monat: Januar vs. Juli) plus metrische UV (Jahr) — so ei
 Wetter in Deutschland
 :::
 
-## Multiple Regression: Beispiel {.smaller}
+## Multiple Regression: Beispiel
 
 ```r
 lm_year_month <- lm(precip ~ year_c + month_factor,
                     data = wetter_month_1_7)
 ```
 
-Interpretation der Koeffizienten:
+| Koeffizient | mm | Interpretation |
+|:---|:---:|:---|
+| $\beta_0$ | 57.23 | Januar 1953 (Referenz) |
+| $\beta_1$ (`year_c`) | 0.03 | Zunahme pro Jahr |
+| $\beta_2$ (`month_factor7`) | 23.77 | Juli im Vergleich zu Januar |
 
-1. Achsenabschnitt ($\beta_0$): Niederschlag im Referenzjahr 1951, Referenzmonat Januar — 57 mm
-2. $\beta_1$ (`year_c`): +0.03 mm Niederschlag pro Jahr (im Referenzmonat)
-3. $\beta_2$ (`month_factor7`): im Juli etwa 24 mm mehr als im Referenzmonat Januar
+: {tbl-colwidths="[40,14,46]"}
 
-Regressionsgleichung: `precip_pred = 57.23 + 0.03*year_c + 23.77*month_factor_7`
+```r
+precip_pred = 57.23 + 0.03*year_c + 23.77*month_factor_7
+```
+
+::: {.notes}
+Achsenabschnitt: Niederschlag im Referenzjahr 1953, Referenzmonat Januar, 57 mm. $\beta_1$: +0.03 mm Niederschlag pro Jahr (im Referenzmonat). $\beta_2$: im Juli etwa 24 mm mehr als im Referenzmonat Januar.
+:::
 
 ::: footer
 Wetter in Deutschland
@@ -316,7 +390,7 @@ Wetter in Deutschland
 Statt die Regressionsgleichung von Hand auszurechnen, lässt man R rechnen:
 
 ```r
-neue_daten <- tibble(year_c = 2020 - 1951,
+neue_daten <- tibble(year_c = 2020 - 1953,
                      month_factor = factor("7"))
 predict(lm_year_month, newdata = neue_daten)
 ```
@@ -327,9 +401,9 @@ Alle Koeffizienten beziehen sich auf die AV *unter der Annahme, dass alle übrig
 Wetter in Deutschland
 :::
 
-## Parallele Regressionsgeraden
+## Parallele Regressionsgeraden {.nostretch}
 
-![Niederschlag für Januar und Juli im Verlauf der Jahre. Die Regressionsgeraden sind parallel.](../090-regression2_files/figure-html/fig-lm3-wetter-1.png){width="60%" fig-alt="Streudiagramm des Niederschlags (y, mm) über dem zentrierten Jahr (x) für Januar (blaue Kreise) und Juli (orange Dreiecke) mit je einer Regressionsgeraden. Die beiden Geraden verlaufen parallel; die Juli-Gerade liegt höher."}
+![Niederschlag für Januar und Juli im Verlauf der Jahre. Die Regressionsgeraden sind parallel.](../090-regression2_files/figure-html/fig-lm3-wetter-1.png){width="80%" fig-alt="Streudiagramm des Niederschlags (y, mm) über dem zentrierten Jahr (x) für Januar (blaue Kreise) und Juli (orange Dreiecke) mit je einer Regressionsgeraden. Die beiden Geraden verlaufen parallel; die Juli-Gerade liegt höher."}
 
 Ein additives Modell (`y ~ x1 + x2`) zwingt die Regressionsgeraden der Gruppen zur Parallelität.
 
@@ -357,22 +431,45 @@ lm_year_month_interaktion <- lm(
 Wetter in Deutschland
 :::
 
-## Nicht-parallele Regressionsgeraden
+## Nicht-parallele Regressionsgeraden {.nostretch}
 
-![Niederschlag im Jahresverlauf mit Interaktionseffekt: Die Regressionsgeraden für Januar und Juli sind *nicht* parallel.](../090-regression2_files/figure-html/fig-wetter-interakt-1.png){width="60%" fig-alt="Streudiagramm des Niederschlags (y, mm) über dem zentrierten Jahr (x) für Januar (blaue Kreise) und Juli (orange Dreiecke) mit je einer Regressionsgeraden. Die Geraden sind nicht parallel: Die Januar-Gerade steigt, die Juli-Gerade fällt leicht."}
+![Niederschlag im Jahresverlauf mit Interaktionseffekt: Die Regressionsgeraden für Januar und Juli sind *nicht* parallel.](../090-regression2_files/figure-html/fig-wetter-interakt-1.png){width="80%" fig-alt="Streudiagramm des Niederschlags (y, mm) über dem zentrierten Jahr (x) für Januar (blaue Kreise) und Juli (orange Dreiecke) mit je einer Regressionsgeraden. Die Geraden sind nicht parallel: Die Januar-Gerade steigt, die Juli-Gerade fällt leicht."}
 
-Sind die Regressionsgeraden mehrerer Gruppen nicht parallel, liegt ein Interaktionseffekt vor. Dann gibt es nicht mehr "den" Effekt des Jahres — er hängt vom Monat ab.
+**Interaktionseffekt**: Es gibt nicht mehr "den" Effekt des Jahres — er hängt vom Monat ab.
+
+::: {.notes}
+Sind die Regressionsgeraden mehrerer Gruppen nicht parallel, liegt ein Interaktionseffekt vor.
+:::
 
 ::: footer
 Wetter in Deutschland
 :::
 
-## Interaktion interpretieren {.smaller}
+## Interaktion interpretieren
 
-- Der Interaktionsterm (`year_c × month_factor[7]`) zeigt, wie *unterschiedlich* sich die Niederschlagsmenge zwischen den Monaten über die Jahre verändert.
-- Pro Jahr ist die Zunahme im Juli um 0.21 mm geringer als im Referenzmonat Januar → für Juli insgesamt: `0.13 - 0.21 = -0.08` mm pro Jahr
-- Im Januar nahm der Niederschlag also zu, im Juli ab.
-- Gleichung: `precip_pred = 57.21 + 0.13*year_c + 23.82*month_factor_7 - 0.21*year_c:month_factor_7`
+| Monat | Veränderung pro Jahr (mm) | Niederschlag |
+|:---|:---:|:---|
+| Januar (Referenz) | 0.13 | nahm zu |
+| Juli | 0.13 − 0.21 = −0.08 | nahm ab |
+
+: {tbl-colwidths="[30,42,28]"}
+
+Der Interaktionsterm (`year_c × month_factor[7]`), −0.21, zeigt, wie *unterschiedlich* sich die Niederschlagsmenge zwischen den Monaten über die Jahre verändert.
+
+```r
+precip_pred = 57.21 + 0.13*year_c + 23.82*month_factor_7
+              - 0.21*year_c:month_factor_7
+```
+
+::: {.notes}
+Pro Jahr ist die Zunahme im Juli um 0.21 mm geringer als im Referenzmonat Januar.
+:::
+
+::: footer
+Wetter in Deutschland
+:::
+
+## Interaktionsmodell: Achsenabschnitt und Modellgüte
 
 :::{.callout-important}
 Der Achsenabschnitt gibt den Wert der AV an unter der Annahme, dass alle UV den Wert null aufweisen.
@@ -386,13 +483,13 @@ Wetter in Deutschland
 
 # Modelle mit vielen UV {.center footer=false}
 
-## Zwei metrische UV: die Regressionsebene {.smaller}
+## Zwei metrische UV: die Regressionsebene
 
-Ein Modell mit zwei metrischen UV lässt sich im 3D-Raum als *Regressionsebene* visualisieren.
+Im 3D-Raum wird das Modell zu einer *Regressionsebene*.
 
-![Ein lineares Modell mit zwei metrischen UV, `y ~ x1 + x2`, im 3D-Raum](../img/3d_scatter1.png){width="30%" fig-alt="Dreidimensionales Streudiagramm mit Punkten, die dicht entlang einer geneigten Regressionsebene für y ~ x1 + x2 liegen."} ![2D-Ansicht des 3D-Modells: je eine Gerade für x2 = −1, 0, 1](../090-regression2_files/figure-html/fig-3d-regr-2d-1.png){width="30%" fig-alt="Streudiagramm von y gegen x1 mit drei parallelen Vorhersagegeraden für x2 gleich minus 1 (orange), 0 (blau) und 1 (grün). Die Geraden steigen an; je größer x2, desto höher die Gerade."}
+![Ein lineares Modell mit zwei metrischen UV, `y ~ x1 + x2`, im 3D-Raum](../img/3d_scatter1.png){width="38%" fig-alt="Dreidimensionales Streudiagramm mit Punkten, die dicht entlang einer geneigten Regressionsebene für y ~ x1 + x2 liegen."} ![2D-Ansicht des 3D-Modells: je eine Gerade für x2 = −1, 0, 1](../090-regression2_files/figure-html/fig-3d-regr-2d-1.png){width="54%" fig-alt="Streudiagramm von y gegen x1 mit drei parallelen Vorhersagegeraden für x2 gleich minus 1 (orange), 0 (blau) und 1 (grün). Die Geraden steigen an; je größer x2, desto höher die Gerade."}
 
-In der 2D-Ansicht wird die Ebene zu parallelen Geraden — eine pro Wert von `x2`.
+In 2D: parallele Geraden — eine pro Wert von `x2`.
 
 ::: footer
 Modelle mit vielen UV
@@ -400,13 +497,13 @@ Modelle mit vielen UV
 
 ## Viele UV ins Modell?
 
-Grundsätzlich können viele UV in ein Modell aufgenommen werden — Richtlinien [@gelman_regression_2021]:
+Es kommt auf das Ziel an [@gelman_regression_2021]:
 
-1. Variablen aufnehmen, die vermutlich Ursachen der Zielvariable sind.
-2. Bei UV mit starken Effekten: auch deren Interaktionseffekte erwägen.
-3. Präzise geschätzte UV (schmales CI) eher im Modell belassen.
+![](mermaid/090-regression2-viele-uv.png){width="100%" fig-alt="Entscheidungsbaum: Ist das Ziel eine hohe Modellgüte, nimmt man vermutliche Ursachen der Zielvariable auf, erwägt Interaktionen bei starken Effekten und belässt präzise geschätzte UV im Modell. Ist das Ziel die Theorieprüfung, nimmt man nur die von der Theorie geforderten UV auf."}
 
-Geht es um Theorieprüfung statt Modellgüte: nur die von der Theorie geforderten UV aufnehmen.
+::: {.notes}
+Grundsätzlich können viele UV in ein Modell aufgenommen werden. Richtlinien: 1. Variablen aufnehmen, die vermutlich Ursachen der Zielvariable sind. 2. Bei UV mit starken Effekten: auch deren Interaktionseffekte erwägen. 3. Präzise geschätzte UV (schmales CI) eher im Modell belassen. Geht es um Theorieprüfung statt Modellgüte: nur die von der Theorie geforderten UV aufnehmen.
+:::
 
 ::: footer
 Modelle mit vielen UV
@@ -418,13 +515,13 @@ Modelle mit vielen UV
 
 Auftrag: den Verkaufspreis von Mariokart-Spielen möglichst exakt vorhersagen.
 
-Vorgehen: Datensatz zufällig in **Train-Sample** (70 %, zum Modellieren) und **Test-Sample** (30 %, zur Güteprüfung) aufteilen.
+![](mermaid/090-regression2-train-test.png){width="88%" fig-alt="Der Datensatz wird zufällig aufgeteilt: 70 Prozent bilden das Train-Sample zum Modellieren, 30 Prozent das Test-Sample zur Güteprüfung."}
 
 ::: footer
 Fallbeispiel zur Prognose
 :::
 
-## Modell "all-in": alle Variablen rein? {.smaller}
+## Modell "all-in": alle Variablen rein?
 
 ```r
 lm_allin <- lm(total_pr ~ ., data = mariokart_train)
@@ -456,7 +553,9 @@ Kommt im Test-Sample eine Ausprägung von `title` vor, die im Train-Sample nicht
 Fallbeispiel zur Prognose
 :::
 
-## Modell "all-in" ohne Titelspalte {.smaller}
+## Modell "all-in" ohne Titelspalte
+
+Nächster Versuch, ohne die Spalten `title` und `id`:
 
 ```r
 mariokart_train2 <- mariokart_train |> select(-c(title, id))
@@ -464,7 +563,13 @@ lm_allin_no_title_no_id <- lm(total_pr ~ ., data = mariokart_train2)
 r2(lm_allin_no_title_no_id)  # ordentliches R²
 ```
 
-Vorhersagegüte im Test-Sample (mit dem Paket `yardstick`):
+::: footer
+Fallbeispiel zur Prognose
+:::
+
+## Vorhersagegüte im Test-Sample
+
+Mit dem Paket `yardstick`:
 
 ```r
 yardstick::mae(data = mariokart_test, truth = total_pr,
@@ -473,7 +578,8 @@ yardstick::rmse(data = mariokart_test, truth = total_pr,
                estimate = lm_allin_predictions)
 ```
 
-Mittlerer Vorhersagefehler (RMSE): ca. 13 Dollar. $R^2$ im Test-Sample: nur 17 %.
+- Mittlerer Vorhersagefehler (RMSE): ca. **13 Dollar**
+- $R^2$ im Test-Sample: nur **17 %**
 
 ::: footer
 Fallbeispiel zur Prognose
@@ -485,7 +591,18 @@ Die Modellgüte im Test-Sample ist (leider) oft *geringer* als im Train-Sample �
 
 Deshalb: vor dem Ausliefern von Vorhersagen die Modellgüte immer an einem *neuen* Datensatz (Test-Sample) prüfen.
 
-`rsq()` (aus `yardstick`) berechnet die Modellgüte für beliebige Vorhersagen — im Gegensatz zu `r2()`, das nur im Train-Sample funktioniert.
+::: footer
+Fallbeispiel zur Prognose
+:::
+
+## Welche R-Funktion prüft neue Daten?
+
+| Funktion | Paket | Modellgüte für |
+|:---|:---|:---|
+| `r2()` | `performance` | nur das Train-Sample |
+| `rsq()` | `yardstick` | beliebige Vorhersagen |
+
+: {tbl-colwidths="[22,34,44]"}
 
 Name-Clash-Alarm: `rmse` gibt es in `performance` *und* `yardstick` — daher `yardstick::rmse` schreiben.
 
@@ -495,12 +612,17 @@ Fallbeispiel zur Prognose
 
 # Vertiefung: Das Aufteilen Ihrer Daten {.center footer=false}
 
-## Analyse- und Assessment-Sample {.smaller}
+## Analyse- und Assessment-Sample
 
 Für eine robuste Schätzung der Modellgüte das Train-Sample noch einmal aufteilen:
 
-1. Modell im *Analyse-Sample* berechnen
-2. Modellgüte im *Assessment-Sample* prüfen
+![](mermaid/090-regression2-analyse-assessment.png){width="88%" fig-alt="Das Train-Sample wird aufgeteilt: 75 Prozent bilden das Analyse-Sample, in dem das Modell berechnet wird; 25 Prozent bilden das Assessment-Sample, in dem die Modellgüte geprüft wird."}
+
+::: footer
+Vertiefung: Das Aufteilen Ihrer Daten
+:::
+
+## Aufteilen mit `rsample`
 
 ```r
 library(rsample)
@@ -516,7 +638,7 @@ mariokart_test <- testing(meine_aufteilung)    # Assessment-Sample
 Vertiefung: Das Aufteilen Ihrer Daten
 :::
 
-## Train- vs. Test-Sample {.smaller}
+## Train- vs. Test-Sample
 
 :::{.callout-note title="Definition: Train-Sample"}
 Den Datensatz, für den Sie sowohl UV *als auch AV* vorliegen haben, nennt man Train-Sample.
@@ -526,7 +648,13 @@ Den Datensatz, für den Sie sowohl UV *als auch AV* vorliegen haben, nennt man T
 Den Datensatz, für den Sie *nur* Daten der UV, aber nicht der AV vorliegen haben, nennt man Test-Sample.
 :::
 
-![](mermaid/090-regression2-stichproben.png){width="45%" fig-alt="Baumdiagramm von oben nach unten: Samples teilt sich in Train-Sample und Test-Sample; das Train-Sample teilt sich weiter in Analyse-Sample und Assessment-Sample."}
+::: footer
+Vertiefung: Das Aufteilen Ihrer Daten
+:::
+
+## Die Stichprobenarten im Überblick
+
+![](mermaid/090-regression2-stichproben.png){width="82%" fig-alt="Baumdiagramm von oben nach unten: Samples teilt sich in Train-Sample und Test-Sample; das Train-Sample teilt sich weiter in Analyse-Sample und Assessment-Sample."}
 
 ::: footer
 Vertiefung: Das Aufteilen Ihrer Daten
@@ -546,45 +674,87 @@ Praxisbezug
 
 # Wie man mit Statistik lügt {.center footer=false}
 
-## Pinguine drehen auf
+## Pinguine drehen auf {.nostretch}
 
+:::: {.bild-text .bild-gross}
+::: {.bild}
+![](https://allisonhorst.github.io/palmerpenguins/reference/figures/culmen_depth.png){fig-alt="Schematische Zeichnung eines Pinguinkopfes im Profil, die Schnabellänge (bill length) und Schnabeltiefe (bill depth) als Maße am Schnabel einzeichnet."}
+:::
+::: {.text}
 Ein Forscherteam untersucht Schnabellänge und Schnabeltiefe bei $n = 344$ Pinguinen der Palmer Station, Antarktis.
+:::
+::::
 
-![Schnabellänge und Schnabeltiefe [@horst_statistics_2024]](https://allisonhorst.github.io/palmerpenguins/reference/figures/culmen_depth.png){width="42%" fig-alt="Schematische Zeichnung eines Pinguinkopfes im Profil, die Schnabellänge (bill length) und Schnabeltiefe (bill depth) als Maße am Schnabel einzeichnet."}
+::: {.quelle}
+Bildquelle: @horst_statistics_2024
+:::
 
 ::: footer
 Wie man mit Statistik lügt
 :::
 
-## Analyse 1: Gesamtdaten
+## Analyse 1: Gesamtdaten {.nostretch}
 
-![Negativer Zusammenhang von Schnabellänge und Schnabeltiefe (alle Pinguine zusammen)](../090-regression2_files/figure-html/fig-peng-simpson1-1.png){width="55%" fig-alt="Streudiagramm der Schnabeltiefe gegen die Schnabellänge von Pinguinen mit einer Regressionsgeraden. Die Gerade fällt: Längere Schnäbel gehen insgesamt mit geringerer Schnabeltiefe einher."}
+:::: {.bild-text .bild-gross}
+::: {.bild}
+![Negativer Zusammenhang von Schnabellänge und Schnabeltiefe (alle Pinguine zusammen)](../090-regression2_files/figure-html/fig-peng-simpson1-1.png){fig-alt="Streudiagramm der Schnabeltiefe gegen die Schnabellänge von Pinguinen mit einer Regressionsgeraden. Die Gerade fällt: Längere Schnäbel gehen insgesamt mit geringerer Schnabeltiefe einher."}
+:::
+::: {.text}
+Klarer Fall: ein *negativer* Zusammenhang.
 
-Klarer Fall: ein *negativer* Zusammenhang. Nobelpreis-verdächtig — oder?
+Nobelpreis-verdächtig — oder?
+:::
+::::
 
 ::: footer
 Wie man mit Statistik lügt
 :::
 
-## Analyse 2: Aufteilung in Arten
+## Analyse 2: Aufteilung in Arten {.nostretch}
 
-![Pro Pinguin-Art betrachtet: ein *positiver* Zusammenhang (schwarze gestrichelte Linie = Gesamtmodell)](../090-regression2_files/figure-html/fig-penguins-groups-1.png){width="55%" fig-alt="Streudiagramm der Schnabeltiefe gegen die Schnabellänge für die Arten Adelie (orange Kreise), Chinstrap (blaue Dreiecke) und Gentoo (grüne Quadrate), jeweils mit steigender Regressionsgerade. Die schwarz gestrichelte Gerade über alle Pinguine fällt dagegen."}
+:::: {.bild-text .bild-gross}
+::: {.bild}
+![Pro Pinguin-Art betrachtet: ein *positiver* Zusammenhang (schwarze gestrichelte Linie = Gesamtmodell)](../090-regression2_files/figure-html/fig-penguins-groups-1.png){fig-alt="Streudiagramm der Schnabeltiefe gegen die Schnabellänge für die Arten Adelie (orange Kreise), Chinstrap (blaue Dreiecke) und Gentoo (grüne Quadrate), jeweils mit steigender Regressionsgerade. Die schwarz gestrichelte Gerade über alle Pinguine fällt dagegen."}
+:::
+::: {.text}
+Gleiche Daten, gegenteiliges Ergebnis: pro Art ein *positiver* Zusammenhang!
 
-Gleiche Daten, gegenteiliges Ergebnis! Ohne Hintergrundwissen ist nicht entscheidbar, welche Analyse "richtig" ist.
+Gestrichelt: Gesamtmodell
+:::
+::::
+
+Ohne Hintergrundwissen ist nicht entscheidbar, welche Analyse "richtig" ist.
 
 ::: footer
 Wie man mit Statistik lügt
 :::
 
-## Kausale Interpretation: Vorsicht {.smaller}
+## Kausale Interpretation: Vorsicht
 
 :::{.callout-important}
 Interpretiere Modellkoeffizienten nur kausal, wenn du ein Kausalmodell hast.
 :::
 
-![Fügt man einem Modell eine Variable hinzu, können sich die Koeffizienten massiv ändern — gleiche Daten, unterschiedliche Modelle.](../090-regression2_files/figure-html/fig-confounder-1.png){width="45%" fig-alt="Streudiagramm von y gegen x mit einer grauen Punktwolke und einer gemeinsamen, deutlich ansteigenden Regressionsgeraden mit Unsicherheitsband."} ![](../090-regression2_files/figure-html/fig-confounder-2.png){width="45%" fig-alt="Dasselbe Streudiagramm, nun mit Gruppe A als orangen Kreisen und Gruppe B als blauen Dreiecken und je einer Regressionsgeraden pro Gruppe. Beide Geraden verlaufen praktisch waagrecht; Gruppe B liegt insgesamt höher."}
+![Fügt man einem Modell eine Variable hinzu, können sich die Koeffizienten massiv ändern — gleiche Daten, unterschiedliche Modelle.](../090-regression2_files/figure-html/fig-confounder-1.png){width="46%" fig-alt="Streudiagramm von y gegen x mit einer grauen Punktwolke und einer gemeinsamen, deutlich ansteigenden Regressionsgeraden mit Unsicherheitsband."} ![](../090-regression2_files/figure-html/fig-confounder-2.png){width="46%" fig-alt="Dasselbe Streudiagramm, nun mit Gruppe A als orangen Kreisen und Gruppe B als blauen Dreiecken und je einer Regressionsgeraden pro Gruppe. Beide Geraden verlaufen praktisch waagrecht; Gruppe B liegt insgesamt höher."}
+
+::: {.notes}
+Fügt man einem Modell eine Variable hinzu, können sich die Koeffizienten massiv ändern: gleiche Daten, unterschiedliche Modelle.
+:::
+
+::: footer
+Wie man mit Statistik lügt
+:::
+
+## Simpsons Paradox
 
 Kippt das Vorzeichen eines Effekts durchs Hinzufügen einer Variable, spricht man von **Simpsons Paradox** [@gelman_regression_2021].
+
+| Modell der Schnabeltiefe | Effekt der Schnabellänge |
+|:---|:---|
+| nur Schnabellänge | negativ |
+| Schnabellänge und Art | positiv |
+
+: {tbl-colwidths="[52,48]"}
 
 ::: footer
 Wie man mit Statistik lügt
@@ -604,7 +774,7 @@ Wie man mit Statistik lügt
 
 ## Dranbleiben zahlt sich aus
 
-![Statistik, Sie und Party: gestern und (vielleicht) morgen [@imgflip2024]](../img/meme-stat1.jpg){width="35%" fig-alt="Meme: Ein junger Mann („Ich“) dreht sich nach einer Frau im roten Kleid („Party“) um, während seine Freundin („Statistik“) empört schaut."} ![](../img/meme-stat2.jpg){width="35%" fig-alt="Meme: Ein junger Mann („Ich“) dreht sich nach einer Frau im roten Kleid („Statistik“) um, während seine Freundin („Party“) empört schaut."}
+![Statistik, Sie und Party: gestern und (vielleicht) morgen [@imgflip2024]](../img/meme-stat1.jpg){width="48%" fig-alt="Meme: Ein junger Mann („Ich“) dreht sich nach einer Frau im roten Kleid („Party“) um, während seine Freundin („Statistik“) empört schaut."} ![](../img/meme-stat2.jpg){width="48%" fig-alt="Meme: Ein junger Mann („Ich“) dreht sich nach einer Frau im roten Kleid („Statistik“) um, während seine Freundin („Party“) empört schaut."}
 
 Wenn Sie an der Statistik dranbleiben, wird sich der Erfolg einstellen.
 

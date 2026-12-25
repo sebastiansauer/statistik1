@@ -1,0 +1,81 @@
+/*-- scss:defaults --*/
+// Folientypen als Klassen an der ##-Überschrift.
+// Braucht die $sb-Variablen aus folien-theme.scss oder start-bayes.scss.
+
+/*-- scss:rules --*/
+
+// ---------- .aussage: ein Satz, groß, sonst höchstens eine Zeile ----------
+// ---------- .frage: dasselbe auf dunklem Grund, für Publikumsfragen --------
+.reveal .slides section.slide.aussage:not(.title-slide):not(.center) > h2:first-child,
+.reveal .slides section.slide.frage:not(.title-slide):not(.center) > h2:first-child {
+  max-width: 88%;
+  margin: 1.6em 0 0.5em;
+  padding: 0 0 0 0.45em;
+  border-bottom: 0;
+  border-left: 8px solid $sb-orange;
+  font-size: 1.9em;
+  line-height: 1.15;
+  &::after { content: none; }
+}
+.reveal .slides section.slide.aussage > p,
+.reveal .slides section.slide.frage > p {
+  max-width: 80%;
+  margin-left: calc(0.45em * 1.9 + 8px);
+}
+.reveal .slides section.slide.aussage > p { color: $sb-grau; }
+
+.reveal .backgrounds .slide-background.frage { background-color: $sb-navy; }
+.reveal .slides section.slide.frage > h2:first-child { color: #fff; }
+.reveal .slides section.slide.frage > p { color: rgba(#fff, 0.85); }
+
+// ---------- .zahl: Kennzahl mit Einordnung ----------
+.reveal .zahl {
+  margin: 0.35em 0 0;
+  font-size: 4.2em;
+  font-weight: 600;
+  line-height: 1;
+  color: $sb-blau;
+  font-variant-numeric: tabular-nums;
+  p { margin: 0; }
+}
+
+// ---------- .vergleich: zwei gleichrangige Spalten ----------
+.reveal .vergleich {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.6em;
+  margin-top: 0.6em;
+  > .seite { border-top: 4px solid $sb-blau; padding-top: 0.3em; }
+  > .seite + .seite { border-top-color: $sb-orange; }
+  // Spaltentitel: fette erste Zeile, keine ###-Überschrift (siehe SKILL.md)
+  .seite > p:first-child { margin: 0; font-size: 1.1em; }
+}
+
+// ---------- .bild-text: etwa quadratisches Bild neben Text ----------
+// Reihenfolge im Quelltext = Reihenfolge auf der Folie (links, rechts).
+.reveal .bild-text {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.4em;
+  align-items: center;
+  margin-top: 0.3em;
+  > .bild, > .text { min-width: 0; }
+  > .bild p, > .bild figure { margin: 0; }
+  > .bild img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 530px;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+}
+
+// Varianten: Diagramm mit Achsen größer; Bild kleiner, wenn darunter noch Text steht
+.reveal .bild-text.bild-gross { grid-template-columns: 3fr 2fr; }
+.reveal .bild-text.bild-klein { grid-template-columns: 2fr 3fr; }
+.reveal .bild-text.bild-klein > .bild img { max-height: 340px; }
+
+// ---------- .quelle: Beleg unter Bild oder Zahl ----------
+.reveal .quelle { margin-top: 0.4em; font-size: 0.55em; color: $sb-grau; }

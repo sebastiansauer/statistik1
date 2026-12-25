@@ -7,7 +7,7 @@ date-format: "D. MMMM YYYY, HH:mm [Uhr]"
 lang: de-DE
 format:
   revealjs:
-    theme: [default, statistik1.scss]
+    theme: [default, statistik1.scss, folien-typen.scss]
     lightbox: true
     slide-number: true
     chalkboard: true
@@ -28,7 +28,7 @@ csl: ../specifics/apa7.csl
 
 # Einstieg {.center footer=false}
 
-## Lernziele {.smaller}
+## Lernziele
 
 - Sie kennen gängige Maße der Streuung einer Stichprobe und können diese definieren und anhand von Beispielen erläutern.
 - Sie können gängige Maße der Streuung einer Stichprobe mit R berechnen.
@@ -38,41 +38,48 @@ csl: ../specifics/apa7.csl
 Einstieg
 :::
 
-## Die Schlankheitspille von Prof. Weiss-Ois {.smaller}
+## Die Schlankheitspille von Prof. Weiss-Ois {.nostretch}
 
-![Prof. Weiss-Ois präsentiert seine Schlankheitspille](../img/teacher.png){width="22%" fig-alt="Zeichnung eines lächelnden Professors mit grauen Locken und Brille, der einen Zeigestock und Unterlagen hält."}
-
+:::: {.bild-text .bild-klein}
+::: {.bild}
+![Prof. Weiss-Ois präsentiert seine Schlankheitspille](../img/teacher.png){fig-alt="Zeichnung eines lächelnden Professors mit grauen Locken und Brille, der einen Zeigestock und Unterlagen hält."}
+:::
+::: {.text}
 **Was er sagt:** "Meine Pille reduziert das Gewicht im Schnitt um 1 kg!"
 
 **Was er NICHT sagt:** Die Werte streuten um 10 kg um den Mittelwert.
 
-Würden Sie die Pille nehmen? Wie sehr die Werte eines Modells streuen, ist eine wichtige Information — bei der Pille kann es sein, dass Sie 10 kg *zunehmen*.
+Es kann also sein, dass Sie 10 kg *zunehmen*. Würden Sie die Pille nehmen?
+:::
+::::
+
+::: {.notes}
+Wie sehr die Werte eines Modells streuen, ist eine wichtige Information.
+:::
 
 ::: footer
 Einstieg
 :::
 
-## Wie man seine Kuh über den Fluss bringt {.smaller}
+## Wie man seine Kuh über den Fluss bringt {.smaller .nostretch}
 
-
-:::: {.columns}
-::: {.column width="55%"}
 Fritz will mit seiner Kuh einen Fluss überqueren. Er fragt Karla, ob der Fluss tief ist.
 
 > Karla: Nö, im Schnitt nur einen Meter.
 
+![Der Fluss ist im Schnitt nur einen Meter tief, trotzdem ist die Kuh ersoffen.](../img/fluss-tief.png){width="68%" fig-alt="Handgezeichnete blaue Linie als Flussprofil: Die Flusssohle verläuft lange flach nahe der Oberfläche, fällt dann steil zu einer tiefen Rinne ab und steigt am anderen Ufer wieder an. Im Mittel ist der Fluss flach, an einer Stelle aber sehr tief."}
+
 Fritz führt seine Kuh durch den Fluss — die Kuh ertrinkt.
 
 > Karla: Übrigens: Lagemaße sagen nicht alles, Fritz.
-:::
-::: {.column width="45%"}
-![Der Fluss ist im Schnitt nur einen Meter tief, trotzdem ist die Kuh ersoffen.](../img/fluss-tief.png){fig-alt="Handgezeichnete blaue Linie als Flussprofil: Die Flusssohle verläuft lange flach nahe der Oberfläche, fällt dann steil zu einer tiefen Rinne ab und steigt am anderen Ufer wieder an. Im Mittel ist der Fluss flach, an einer Stelle aber sehr tief."}
-:::
-::::
 
-:::{.callout-important}
-Die Streuung der Daten zu kennen, ist eine wesentliche Information — ein Lagemaß (wie der Mittelwert) allein reicht nicht.
+::: footer
+Einstieg
 :::
+
+## Ein Lagemaß allein reicht nicht {.aussage}
+
+Neben einem Lagemaß (wie dem Mittelwert) ist die Streuung der Daten eine wesentliche Information.
 
 ::: footer
 Einstieg
@@ -80,13 +87,22 @@ Einstieg
 
 # Woran erkennt man ein gutes Modell? {.center footer=false}
 
-## Wenig vs. viel Streuung {.smaller}
+## Wenig vs. viel Streuung {.smaller .nostretch}
 
-![Wenig (links) vs. viel Streuung (rechts)](../060-modellguete_files/figure-html/fig-streuung-1.png){width="52%" fig-alt="Zwei Punktdiagramme der Gewichtsveränderung von je 100 Versuchspersonen mit einem Mittelwert bei etwa 0, verbunden durch grüne Abweichungsbalken. Links liegen die Punkte eng um die blaue Mittelwertlinie, rechts streuen sie stark zwischen etwa -15 und +19."}
+:::: {.bild-text .bild-gross}
+::: {.bild}
+![Wenig (links) vs. viel Streuung (rechts)](../060-modellguete_files/figure-html/fig-streuung-1.png){fig-alt="Zwei Punktdiagramme der Gewichtsveränderung von je 100 Versuchspersonen mit einem Mittelwert bei etwa 0, verbunden durch grüne Abweichungsbalken. Links liegen die Punkte eng um die blaue Mittelwertlinie, rechts streuen sie stark zwischen etwa -15 und +19."}
+:::
+::: {.text}
+- Gewichtsveränderung nach zwei Schlankheitspillen: gleicher Mittelwert, ganz andere Streuung
+- **Wenig Streuung**: Beobachtete Werte ($y$) liegen nah an den Modellwerten ($\hat{y}$).
+- Die Abweichungen $e = y - \hat{y}$ (der Modellfehler) sind dann gering.
+:::
+::::
 
-Gewichtsveränderung nach zwei Schlankheitspillen: *Dickableibtin extra mild* (links) vs. *Pfundafliptan Forte* (rechts) — gleicher Mittelwert, ganz andere Streuung.
-
-Bei wenig Streuung liegen beobachtete Werte ($y$) nah an den Modellwerten ($\hat{y}$) — die Abweichungen $e = y - \hat{y}$ (der Modellfehler) sind gering.
+::: {.notes}
+Links *Dickableibtin extra mild*, rechts *Pfundafliptan Forte*.
+:::
 
 ::: footer
 Woran erkennt man ein gutes Modell?
@@ -94,13 +110,18 @@ Woran erkennt man ein gutes Modell?
 
 ## Modellgüte = Fit eines Modells
 
-Statt von Modellgüte spricht man (vor allem bei Regressionsmodellen) oft vom *Fit* (engl. für „Passung“) eines Modells:
+Je näher die beobachteten Werte an den Modellwerten liegen, desto besser *passt* das Modell zu den Daten.
 
-- Je näher die beobachteten Werte an den Modellwerten liegen, desto besser *passt* das Modell zu den Daten.
-- Kleiner Modellfehler: *guter Fit* („good fit“)
-- Großer Modellfehler: *schlechter Fit* („poor fit“)
+| Modellfehler | *Fit* (engl. für „Passung“) |
+|---|---|
+| klein | **guter Fit** („good fit“) |
+| groß | **schlechter Fit** („poor fit“) |
 
-Darauf spielt übrigens auch das Logo des Buches an.
+: {tbl-colwidths="[40,60]"}
+
+::: {.notes}
+Statt von Modellgüte spricht man (vor allem bei Regressionsmodellen) oft vom *Fit* eines Modells. Darauf spielt übrigens auch das Logo des Buches an.
+:::
 
 ::: footer
 Woran erkennt man ein gutes Modell?
@@ -118,14 +139,14 @@ Ein Modell ohne Angabe der Modellgüte (Präzision der Schätzung) ist wenig nü
 Woran erkennt man ein gutes Modell?
 :::
 
-## Ein komplexeres Modell reduziert die Streuung {.smaller}
+## Ein komplexeres Modell reduziert die Streuung {.smaller .nostretch}
 
-![Fehlerbalken im einfachen Modell (a) und im komplexeren Modell (b)](../060-modellguete_files/figure-html/fig-fehler-red-1.png){width="36%" fig-alt="Streudiagramm der Verkaufspreise von Mariokart-Spielen (etwa 30 bis 70 Dollar) mit waagerechter blauer Mittelwertlinie bei 48.7 Dollar; grüne senkrechte Balken zeigen die teils langen Abweichungen der Punkte vom Mittelwert."} ![](../060-modellguete_files/figure-html/fig-fehler-red-2.png){width="36%" fig-alt="Dasselbe Streudiagramm mit zwei Gruppenmittelwerten: orange Kreise (0 Räder) um 38.9 Dollar, blaue Dreiecke (2 Räder) um 55.7 Dollar. Die grünen Abweichungsbalken sind im Schnitt deutlich kürzer."}
+![Fehlerbalken im einfachen Modell (a) und im komplexeren Modell (b)](../060-modellguete_files/figure-html/fig-fehler-red-1.png){width="49%" fig-alt="Streudiagramm der Verkaufspreise von Mariokart-Spielen (etwa 30 bis 70 Dollar) mit waagerechter blauer Mittelwertlinie bei 48.7 Dollar; grüne senkrechte Balken zeigen die teils langen Abweichungen der Punkte vom Mittelwert."} ![](../060-modellguete_files/figure-html/fig-fehler-red-2.png){width="49%" fig-alt="Dasselbe Streudiagramm mit zwei Gruppenmittelwerten: orange Kreise (0 Räder) um 38.9 Dollar, blaue Dreiecke (2 Räder) um 55.7 Dollar. Die grünen Abweichungsbalken sind im Schnitt deutlich kürzer."}
 
-Mariokart (nur Spiele unter 100 Dollar): Innerhalb der Gruppen (0 vs. 2 Lenkräder) sind die Fehlerbalken im Schnitt kürzer als im ungruppierten Modell.
+Innerhalb der Gruppen (0 vs. 2 Lenkräder) sind die Fehlerbalken im Schnitt kürzer als im ungruppierten Modell.
 
-:::{.callout-important}
-Durch sinnvolle, komplexere Modelle sinkt die Fehlerstreuung eines Modells.
+::: {.notes}
+Mariokart, nur Spiele unter 100 Dollar. Durch sinnvolle, komplexere Modelle sinkt die Fehlerstreuung eines Modells.
 :::
 
 ::: footer
@@ -172,11 +193,17 @@ $$\mathrm{MAE} := \frac{\sum_{i=1}^n |y_i - \bar{y}|}{n} = \frac{\sum_{i=1}^n |e
 Streuungsmaße
 :::
 
-## MAE: Beispiel & R-Berechnung {.smaller}
+## MAE: Beispiel {.nostretch}
 
-![Abweichungsbalken und der MAE](../060-modellguete_files/figure-html/fig-mae-1.png){width="45%" fig-alt="Vier Beobachtungen mit einem Mittelwert von 0 (blau gestrichelte Linie): Drei Punkte liegen bei +1, einer bei -3. Grüne senkrechte Balken zeigen die Abweichungen +1, -3, +1 und +1."}
+![Abweichungsbalken und der MAE](../060-modellguete_files/figure-html/fig-mae-1.png){width="80%" fig-alt="Vier Beobachtungen mit einem Mittelwert von 0 (blau gestrichelte Linie): Drei Punkte liegen bei +1, einer bei -3. Grüne senkrechte Balken zeigen die Abweichungen +1, -3, +1 und +1."}
 
 $MAE = \frac{1 + |-3| + 1 + 1}{4} = 6/4 = 1.5$
+
+::: footer
+Streuungsmaße
+:::
+
+## MAE mit R berechnen
 
 Den Mittelwert kann man als lineares Modell (Gerade) auffassen: `lm(y ~ 1, data = d)`.
 
@@ -203,25 +230,33 @@ Beispiel: Q1 = 1.65 m, Q3 = 1.75 m → $IQR = 1.75\,m - 1.65\,m = 0.10\,m$ (10 c
 Streuungsmaße
 :::
 
-## IQR am Beispiel Mariokart
+## IQR am Beispiel Mariokart {.nostretch}
 
-![IQR, Q1, Q2, Q3 für das Schlussgebot](../060-modellguete_files/figure-html/fig-iqr-mario-1.png){width="45%" fig-alt="Histogramm der Verkaufspreise in Dollar (etwa 30 bis 75) mit gestrichelten Linien bei Q1 (41.0), Median (46.0) und Q3 (54.0). Ein blauer Balken zwischen Q1 und Q3 markiert den IQR."} ![](../060-modellguete_files/figure-html/fig-iqr-mario-2.png){width="45%" fig-alt="Dichtediagramm derselben Preise mit Gipfel bei etwa 46 Dollar und Ausläufer nach rechts; Q1, Median und Q3 sind gestrichelt markiert, der IQR als blauer Balken zwischen Q1 und Q3."}
+![IQR, Q1, Q2, Q3 für das Schlussgebot](../060-modellguete_files/figure-html/fig-iqr-mario-1.png){width="49%" fig-alt="Histogramm der Verkaufspreise in Dollar (etwa 30 bis 75) mit gestrichelten Linien bei Q1 (41.0), Median (46.0) und Q3 (54.0). Ein blauer Balken zwischen Q1 und Q3 markiert den IQR."} ![](../060-modellguete_files/figure-html/fig-iqr-mario-2.png){width="49%" fig-alt="Dichtediagramm derselben Preise mit Gipfel bei etwa 46 Dollar und Ausläufer nach rechts; Q1, Median und Q3 sind gestrichelt markiert, der IQR als blauer Balken zwischen Q1 und Q3."}
+
+Die mittlere Hälfte der Preise: $IQR = 54.0 - 41.0 = 13.0$ Dollar.
 
 ::: footer
 Streuungsmaße
 :::
 
-## Streuungsmaße für Normalverteilungen {.smaller}
+## Streuungsmaße für Normalverteilungen {.nostretch}
 
 Eine Normalverteilung lässt sich komplett über *Mittelwert* und *Standardabweichung* beschreiben.
 
-Sind die Daten normalverteilt, dann sind auch die Abweichungen vom Mittelwert normalverteilt: Eine Konstante zu addieren (oder abzuziehen) "verschiebt den Berg", ohne die Form zu verändern.
+![](abbildungen/060-modellguete-berg-verschieben.png){width="76%" fig-alt="Zwei gleich geformte Normalverteilungen: Zieht man von den Daten den Mittelwert ab, verschiebt sich die Kurve zur Null, ihre Form bleibt gleich. Die Abweichungen vom Mittelwert sind also ebenfalls normalverteilt."}
+
+Das "verschiebt den Berg", ohne die Form zu verändern.
+
+::: {.notes}
+Sind die Daten normalverteilt, dann sind auch die Abweichungen vom Mittelwert normalverteilt. Das gilt für jede Konstante, die man addiert oder abzieht.
+:::
 
 ::: footer
 Streuungsmaße
 :::
 
-## Definition: Varianz {.smaller}
+## Definition: Varianz
 
 Die Varianz ist der mittlere quadrierte Abstand jedes Werts vom Mittelwert.
 
@@ -233,7 +268,13 @@ $$s^2 := \frac{1}{n}\sum_{i=1}^n (y_i - \bar{y})^2 = \frac{1}{n}\sum_{i=1}^n e_i
 
 (Unkorrigierte Stichprobenvarianz; um die Varianz der Population zu schätzen, teilt man durch $n-1$.)
 
-Sie entspricht dem *Mean Squared Error* (MSE) eines Modells:
+::: footer
+Streuungsmaße
+:::
+
+## Varianz als Mean Squared Error (MSE)
+
+Die Varianz entspricht dem *Mean Squared Error* (MSE) eines Modells:
 
 $$MSE := \frac{1}{n}\sum_{i=1}^N (y_i - \hat{y})^2$$
 
@@ -243,9 +284,9 @@ Im Punktmodell ist der Mittelwert der vorhergesagte Wert: $\hat{y} = \bar{y}$.
 Streuungsmaße
 :::
 
-## Varianz als "mittlerer Quadratfehler"
+## Varianz als "mittlerer Quadratfehler" {.nostretch}
 
-![Sinnbild zur Varianz: quadrierte Fehlerbalken (links) und Varianz als typischer Fehlerbalken (rechts)](../060-modellguete_files/figure-html/fig-mse-1.png){width="45%" fig-alt="Vier Datenpunkte um den Mittelwert 0.00: drei bei 0.1, einer bei -0.3. Über den Abweichungen sind Quadrate eingezeichnet; ihre Flächen betragen 0.010, 0.010, 0.010 und 0.090."} ![](../060-modellguete_files/figure-html/fig-mse-2.png){width="45%" fig-alt="Die Varianz als ein Quadrat über dem Mittelwert 0.00, beschriftet mit der Rechnung 0.03 = (0.01+0.01+0.01+0.09)/4: die mittlere Fläche der quadrierten Fehler."}
+![Sinnbild zur Varianz: quadrierte Fehlerbalken (links) und Varianz als typischer Fehlerbalken (rechts)](../060-modellguete_files/figure-html/fig-mse-1.png){width="49%" fig-alt="Vier Datenpunkte um den Mittelwert 0.00: drei bei 0.1, einer bei -0.3. Über den Abweichungen sind Quadrate eingezeichnet; ihre Flächen betragen 0.010, 0.010, 0.010 und 0.090."} ![](../060-modellguete_files/figure-html/fig-mse-2.png){width="49%" fig-alt="Die Varianz als ein Quadrat über dem Mittelwert 0.00, beschriftet mit der Rechnung 0.03 = (0.01+0.01+0.01+0.09)/4: die mittlere Fläche der quadrierten Fehler."}
 
 Die Varianz fasst die typische *quadrierte* Abweichung der Beobachtungen vom Mittelwert in eine Zahl.
 
@@ -253,17 +294,17 @@ Die Varianz fasst die typische *quadrierte* Abweichung der Beobachtungen vom Mit
 Streuungsmaße
 :::
 
-## Varianz geometrisch {.smaller}
+## Varianz geometrisch {.smaller .nostretch}
 
-:::: {.columns}
-::: {.column width="60%"}
+:::: {.bild-text}
+::: {.text}
 1. Ausgangspunkt: die Häufigkeitsverteilung der Daten.
 2. Daten als Gewichte auf einer Wippe: Der Schwerpunkt ist der Mittelwert.
 3. Für jeden Datenpunkt ein Quadrat mit Kantenlänge = Abstand zum Mittelwert.
 4. Quadrate (bei gleicher Fläche) zu einem Rechteck mit den Seitenlängen $n$ und $\sigma^2$ umformen.
 :::
-::: {.column width="40%"}
-![Varianz als Fläche eines Rechtecks aus umgeformten Abweichungsquadraten [@cmglee_english_2015]](../img/Variance_visualisation.svg.png){width="70%" fig-alt="Vierstufige Darstellung der Varianz: Farbige Klötze auf einer Zahlenachse werden am Mittelwert ausbalanciert, über jedem Klotz wird ein Quadrat mit der Kantenlänge seiner Abweichung aufgespannt, und alle Quadrate bilden zusammen ein Rechteck der Breite n und der Höhe σ², der Varianz."}
+::: {.bild}
+![Varianz als Fläche eines Rechtecks aus umgeformten Abweichungsquadraten [@cmglee_english_2015]](../img/Variance_visualisation.svg.png){height="470px" fig-alt="Vierstufige Darstellung der Varianz: Farbige Klötze auf einer Zahlenachse werden am Mittelwert ausbalanciert, über jedem Klotz wird ein Quadrat mit der Kantenlänge seiner Abweichung aufgespannt, und alle Quadrate bilden zusammen ein Rechteck der Breite n und der Höhe σ², der Varianz."}
 :::
 ::::
 
@@ -278,6 +319,12 @@ Die Standardabweichung (SD, $s, \sigma$) ist die Quadratwurzel der Varianz: $s :
 :::
 
 Durch das Wurzelziehen hat die SD wieder etwa die Größenordnung der Daten — grob die "typische" Abweichung vom Mittelwert.
+
+::: footer
+Streuungsmaße
+:::
+
+## Die Standardabweichung als RMSE
 
 Aus Modellierungssicht ist die SD die Wurzel des MSE — man nennt sie *Root Mean Squared Error*: $RMSE := \sqrt{MSE}$
 
@@ -301,7 +348,19 @@ m_summ <- mariokart_no_extreme %>%
     pr_var = var(total_pr), pr_sd = sd(total_pr))
 ```
 
-![Verteilung des Verkaufspreises (Dichte- und Violindiagramm) mit MW±SD farblich markiert](../060-modellguete_files/figure-html/fig-var-mario-1.png){width="38%" fig-alt="Dichtediagramm des Verkaufspreises (etwa 30 bis 75 Dollar) mit Gipfel bei 45 Dollar und Ausläufer nach rechts. Ein orangefarbenes Band von etwa 38 bis 57 Dollar markiert Mittelwert plus/minus Standardabweichung."} ![](../060-modellguete_files/figure-html/fig-var-mario-2.png){width="38%" fig-alt="Violindiagramm derselben Preise mit einzelnen grauen Punkten; es ist unten und oben schmal und in der Mitte bei etwa 46 Dollar breit. Das orangefarbene Band markiert Mittelwert plus/minus Standardabweichung."}
+| Mittelwert | IQR | MAA | Varianz | SD |
+|---:|---:|---:|---:|---:|
+| 47.4 | 13.0 | 7.2 | 83.1 | 9.1 |
+
+::: footer
+Streuungsmaße
+:::
+
+## Streuung im Bild: Mittelwert ± SD {.nostretch}
+
+![Verteilung des Verkaufspreises (Dichte- und Violindiagramm) mit MW±SD farblich markiert](../060-modellguete_files/figure-html/fig-var-mario-1.png){width="49%" fig-alt="Dichtediagramm des Verkaufspreises (etwa 30 bis 75 Dollar) mit Gipfel bei 45 Dollar und Ausläufer nach rechts. Ein orangefarbenes Band von etwa 38 bis 57 Dollar markiert Mittelwert plus/minus Standardabweichung."} ![](../060-modellguete_files/figure-html/fig-var-mario-2.png){width="49%" fig-alt="Violindiagramm derselben Preise mit einzelnen grauen Punkten; es ist unten und oben schmal und in der Mitte bei etwa 46 Dollar breit. Das orangefarbene Band markiert Mittelwert plus/minus Standardabweichung."}
+
+Das orange Band zeigt den Bereich Mittelwert ± SD.
 
 ::: footer
 Streuungsmaße
@@ -322,14 +381,19 @@ mariokart |>
 Streuungsmaße
 :::
 
-## Warum überhaupt die SD? {.smaller}
+## Warum überhaupt die SD?
 
-Der "gesunde Menschenverstand" würde den MAE (MAA) der Varianz bzw. SD vorziehen — er ist anschaulicher.
+| Streuungsmaß | Wofür? |
+|---|---|
+| **MAE** (MAA) | anschaulicher; reicht für reine Deskription |
+| **SD**, Varianz | Beschreibung der **Normalverteilung**; häufig in Forschungsarbeiten |
+| **IQR** | bei **Extremwerten** oft vorzuziehen |
 
-- Für reine Deskription braucht man Varianz bzw. SD nicht unbedingt.
-- Aber: Die SD ist nützlich zur Beschreibung der **Normalverteilung**.
-- Varianz und SD werden in Forschungsarbeiten häufig berichtet.
-- Bei **Extremwerten** ist der IQR oft vorzuziehen gegenüber mittelwertbasierten Maßen (MAE, Varianz, SD).
+: {tbl-colwidths="[32,68]"}
+
+::: {.notes}
+Der "gesunde Menschenverstand" würde den MAE (MAA) der Varianz bzw. SD vorziehen — er ist anschaulicher. Für reine Deskription braucht man Varianz bzw. SD nicht unbedingt. Bei Extremwerten ist der IQR oft vorzuziehen gegenüber mittelwertbasierten Maßen (MAE, Varianz, SD).
+:::
 
 ::: footer
 Streuungsmaße
@@ -349,6 +413,12 @@ mse(lm_mario_ohne_x_var)   # Mean squared error
 rmse(lm_mario_ohne_x_var)  # Root mean squared error
 ```
 
+::: footer
+Streuung als Modellfehler
+:::
+
+## Mit UV sinkt der Modellfehler
+
 Ein komplexeres Modell mit der Anzahl der Lenkräder als UV hat einen kleineren Modellfehler:
 
 ```r
@@ -356,49 +426,78 @@ lm_wheels <- lm(total_pr ~ wheels, data = mariokart)
 mae(lm_wheels)  # kleiner als beim Nullmodell
 ```
 
+| Modell | MAE (Dollar) |
+|---|---:|
+| Nullmodell (`total_pr ~ 1`) | 10.0 |
+| mit Lenkrädern (`total_pr ~ wheels`) | 7.4 |
+
 ::: footer
 Streuung als Modellfehler
 :::
 
 # Die *z*-Transformation {.center footer=false}
 
-## Wozu die z-Transformation?
+## Wozu die z-Transformation? {.nostretch}
 
-Bei einem Datensatz ist oft schwer zu sagen, welche Ausprägungen "groß" oder "klein" sind. Die *z*-Transformation transformiert Werte in bekannte, verständliche Bereiche:
+Bei einem Datensatz ist oft schwer zu sagen, welche Ausprägungen "groß" oder "klein" sind.
 
-- Mittelwert wird auf null transformiert
-- Streuung (SD) wird auf 1 transformiert
+![](mermaid/060-modellguete-z-transformation.png){width="100%" fig-alt="Die z-Transformation in zwei Schritten: Zentrieren macht aus den Rohwerten zentrierte Werte mit Mittelwert 0. Streuung standardisieren macht daraus z-Werte mit Mittelwert 0 und SD 1."}
 
-Sie besteht aus zwei Schritten: **Zentrieren** und **Streuung standardisieren**.
+Die *z*-Transformation transformiert Werte in bekannte, verständliche Bereiche.
+
+::: {.notes}
+Der Mittelwert wird auf null transformiert, die Streuung (SD) auf 1. Zwei Schritte: Zentrieren und Streuung standardisieren.
+:::
 
 ::: footer
 Die *z*-Transformation
 :::
 
-## Zentrieren {.smaller}
+## Zentrieren {.smaller .nostretch}
 
-![Zentrieren 'schiebt die Verteilung nur zur Seite', ohne sie zu verändern](../img/zentrieren-anim.gif){width="62%" fig-alt="Ein Berg aus orangen Punkten, je Punkt ein verkauftes Spiel, unter einer Dichtekurve mit Mittelwert 47.4 Dollar. Zuerst wandert ein einzelner Punkt von 61.0 um 47.4 nach links auf 13.6, dann wandern alle übrigen Punkte um dieselbe Strecke. Am Ende liegen die Punkte blau unter einer gleich geformten Kurve mit Mittelwert 0.0."}
+![Zentrieren 'schiebt die Verteilung nur zur Seite', ohne sie zu verändern](../img/zentrieren-anim.gif){width="74%" fig-alt="Ein Berg aus orangen Punkten, je Punkt ein verkauftes Spiel, unter einer Dichtekurve mit Mittelwert 47.4 Dollar. Zuerst wandert ein einzelner Punkt von 61.0 um 47.4 nach links auf 13.6, dann wandern alle übrigen Punkte um dieselbe Strecke. Am Ende liegen die Punkte blau unter einer gleich geformten Kurve mit Mittelwert 0.0."}
 
 :::{.callout-note title="Definition: Zentrieren"}
 Von jedem Wert einer Verteilung $X$ wird der Mittelwert subtrahiert: $X_c = X - \bar{X}$. Der neue Mittelwert ist null.
 :::
 
-Je weniger Streuung um den Mittelwert, desto besser eignet sich der Mittelwert als Modell — desto höher die Modellgüte.
+::: footer
+Die *z*-Transformation
+:::
+
+## Je weniger Streuung, desto höher die Modellgüte {.aussage}
+
+Je weniger Streuung um den Mittelwert, desto besser eignet er sich als Modell.
 
 ::: footer
 Die *z*-Transformation
 :::
 
-## Streuung standardisieren {.smaller}
+## Streuung standardisieren {.smaller .nostretch}
 
-Wie viel Abweichung vom Mittelwert ist "viel"? Man setzt die Abweichung in Bezug zur typischen Abweichung (MAE oder — gebräuchlicher — SD): weicht ein Spiel 10 Dollar vom Mittelwert ab und beträgt die SD 10 Dollar, ist die standardisierte Abweichung 1 (10/10 = 1).
+:::: {.bild-text .bild-gross}
+::: {.bild}
+![Zentrierte Werte (oben) vs. z-standardisierte Werte (unten)](../060-modellguete_files/figure-html/fig-z-transf-1.png){fig-alt="Zwei Histogramme übereinander, getrennt durch einen Pfeil nach unten. Oben die zentrierten Werte (etwa -30 bis 20), unten die z-standardisierten Werte (etwa -3 bis 2). Beide haben dieselbe Form mit Mittelwert 0; nur die Skala der Achse ändert sich."}
+:::
+::: {.text}
+- Wie viel Abweichung vom Mittelwert ist "viel"?
+- Man setzt sie in Bezug zur typischen Abweichung (MAE oder — gebräuchlicher — SD).
+- Beispiel: 10 Dollar Abweichung bei einer SD von 10 Dollar ergibt 10/10 = **1**.
+:::
+::::
+
+::: footer
+Die *z*-Transformation
+:::
+
+## Streuung standardisieren in R
+
+Abweichung vom Mittelwert (`abw`) durch die SD teilen:
 
 ```r
 mariokart_no_extreme <- mariokart_no_extreme %>%
   mutate(abw_std = abw / sd(abw))
 ```
-
-![Zentrierte Werte (oben) vs. z-standardisierte Werte (unten)](../060-modellguete_files/figure-html/fig-z-transf-1.png){width="42%" fig-alt="Zwei Histogramme übereinander, getrennt durch einen Pfeil nach unten. Oben die zentrierten Werte (etwa -30 bis 20), unten die z-standardisierten Werte (etwa -3 bis 2). Beide haben dieselbe Form mit Mittelwert 0; nur die Skala der Achse ändert sich."}
 
 ::: footer
 Die *z*-Transformation
@@ -438,13 +537,25 @@ Die *z*-Transformation
 
 # Praxisbezug {.center footer=false}
 
-## Streuung in der Praxis {.smaller}
+## Streuung in der Praxis {.nostretch}
 
-- Streuung ist oft wichtiger als der Mittelwert.
-- Zwei Lieferdienste mit mittlerer Lieferzeit 30 Minuten: einer liefert fast immer nach 25 bis 35 Minuten, der andere mal nach 10, mal nach 90 Minuten.
-- Qualitätssicherung: Fertigungsprozesse werden über ihre Standardabweichung überwacht.
-- Finanzwelt: Die Streuung von Renditen misst das Risiko einer Geldanlage.
-- Die *z*-Transformation macht Werte verschiedener Skalen vergleichbar (z. B. Punkte in zwei Klausuren).
+Streuung ist oft wichtiger als der Mittelwert, z. B. bei zwei Lieferdiensten:
+
+![](abbildungen/060-modellguete-lieferdienste.png){width="85%" fig-alt="Zwei Lieferdienste mit derselben mittleren Lieferzeit von 30 Minuten. Der eine liefert fast immer nach 25 bis 35 Minuten, der andere mal nach 10, mal nach 90 Minuten."}
+
+::: footer
+Praxisbezug
+:::
+
+## Streuung in der Praxis: mehr Beispiele
+
+| Bereich | Nutzen |
+|---|---|
+| Qualitätssicherung | Fertigungsprozesse über ihre Standardabweichung überwachen |
+| Finanzwelt | Streuung von Renditen misst das Risiko einer Geldanlage |
+| *z*-Transformation | Werte verschiedener Skalen vergleichen (z. B. Punkte in zwei Klausuren) |
+
+: {tbl-colwidths="[34,66]"}
 
 ::: footer
 Praxisbezug
@@ -463,22 +574,46 @@ mariokart |>
             sd = sd(total_pr))
 ```
 
-- 👩 „Vorsicht! Die Preise schwanken um bis zu 298 Dollar!" (Spannweite)
-- 👨‍💼 „Unsinn! Die mittlere Hälfte der Preise liegt nur 13 Dollar auseinander." (IQR)
-- Beide haben richtig gerechnet -- und sich das passende Maß herausgepickt.
+:::: {.vergleich}
+::: {.seite}
+**Verbraucherschützerin**
+
+„Vorsicht! Die Preise schwanken um bis zu 298 Dollar!" (Spannweite)
+:::
+::: {.seite}
+**Händler**
+
+„Unsinn! Die mittlere Hälfte der Preise liegt nur 13 Dollar auseinander." (IQR)
+:::
+::::
+
+Beide haben richtig gerechnet -- und sich das passende Maß herausgepickt.
 
 ::: footer
 Wie man mit Statistik lügt
 :::
 
-## Spannweite vs. IQR {.smaller}
+## Spannweite vs. IQR {.smaller .nostretch}
 
-![Dieselben Verkaufspreise, zwei Streuungsmaße](../060-modellguete_files/figure-html/fig-luege-streuung-1.png){width="80%" fig-alt="Punktdiagramm der 143 Verkaufspreise. Fast alle Preise liegen zwischen 30 und 75 Dollar, zwei Ausreißer bei 118 und 327 Dollar. Eine orange Klammer über allen Punkten markiert die Spannweite von 298 Dollar, ein schmales blaues Band die mittlere Hälfte der Preise (IQR, 13 Dollar)."}
+![Dieselben Verkaufspreise, zwei Streuungsmaße](../060-modellguete_files/figure-html/fig-luege-streuung-1.png){width="100%" fig-alt="Punktdiagramm der 143 Verkaufspreise. Fast alle Preise liegen zwischen 30 und 75 Dollar, zwei Ausreißer bei 118 und 327 Dollar. Eine orange Klammer über allen Punkten markiert die Spannweite von 298 Dollar, ein schmales blaues Band die mittlere Hälfte der Preise (IQR, 13 Dollar)."}
 
 - Die Spannweite hängt an zwei Einzelfällen (Pakete mit Konsole bzw. zehn Spielen).
 - Der IQR blendet die äußeren Viertel der Daten komplett aus.
-- *Typische* Schwankung: IQR (oder MAA); mögliche *Extreme*: Spannweite -- mit Hinweis auf die Einzelfälle.
-- Ehrlich: mehrere Maße berichten oder die Wahl begründen.
+
+::: footer
+Wie man mit Statistik lügt
+:::
+
+## Welches Streuungsmaß passt zur Frage?
+
+| Frage | Passendes Maß |
+|---|---|
+| Wie stark schwanken die Preise *typischerweise*? | IQR (oder MAA) |
+| Mit welchen *Extremen* muss man rechnen? | Spannweite, mit Hinweis auf die Einzelfälle |
+
+: {tbl-colwidths="[52,48]"}
+
+Ehrlich: mehrere Maße berichten oder die Wahl begründen.
 
 ::: footer
 Wie man mit Statistik lügt

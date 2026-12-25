@@ -83,6 +83,8 @@ rsync -a --delete --delete-excluded \
   --include='/slides.css' \
   --include='/mermaid/' \
   --include='/mermaid/*.png' \
+  --include='/abbildungen/' \
+  --include='/abbildungen/*.png' \
   --exclude='*' \
   slides/ _book/slides/
 

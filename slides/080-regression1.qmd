@@ -7,7 +7,7 @@ date-format: "D. MMMM YYYY, HH:mm [Uhr]"
 lang: de-DE
 format:
   revealjs:
-    theme: [default, statistik1.scss]
+    theme: [default, statistik1.scss, folien-typen.scss]
     lightbox: true
     slide-number: true
     chalkboard: true
@@ -60,18 +60,23 @@ Die Methode des Vorhersagens, die wir hier betrachten, nennt man auch *lineare R
 Vorhersagen
 :::
 
-## Vorhersage ohne UV: Tonis Frage {.smaller}
+## Vorhersage ohne UV: Tonis Frage {.nostretch}
 
-Toni fragt: "Welche Statistiknote kann ich in der Klausur erwarten?" — wie viel sie gelernt hat, verrät sie nicht.
+:::: {.bild-text .bild-gross}
+::: {.bild}
+![Mittelwert als Vorhersagewert, bzw. Mittelwert als Punktmodell](../080-regression1_files/figure-html/fig-noten3-1.png){fig-alt="Streudiagramm der Klausurpunkte von 100 Studierenden (x: Studierenden-ID, y: Punkte); eine waagrechte blaue Linie bei etwa 91 Punkten markiert den Mittelwert, um den die Punkte ohne erkennbares Muster streuen."}
+:::
+::: {.text}
+Toni fragt: "Welche Statistiknote kann ich in der Klausur erwarten?" Die Lernzeit verrät sie nicht.
+
+Beste Antwort: der **Mittelwert** der letzten Klausur, ca. 91 Punkte (*Punktmodell*)
+:::
+::::
 
 ```r
 noten2 <- read_csv("data/noten2.csv")
 noten2 |> summarise(mw = mean(y))  # y: Punktwert in der Klausur
 ```
-
-Beste Antwort ohne Prädiktor: der Mittelwert der letzten Klausur (ca. 91 Punkte) — wir nutzen den Mittelwert als *Punktmodell*.
-
-![Mittelwert als Vorhersagewert, bzw. Mittelwert als Punktmodell](../080-regression1_files/figure-html/fig-noten3-1.png){width="42%" fig-alt="Streudiagramm der Klausurpunkte von 100 Studierenden (x: Studierenden-ID, y: Punkte); eine waagrechte blaue Linie bei etwa 91 Punkten markiert den Mittelwert, um den die Punkte ohne erkennbares Muster streuen."}
 
 ::: footer
 Vorhersagen
@@ -96,9 +101,11 @@ Vorhersagen
 
 ## Toni verrät die Lernzeit
 
-Toni: "Ich hab insgesamt 42 Stunden gelernt." Der Trend im Streudiagramm ist deutlich: Je mehr Lernzeit, desto mehr Klausurpunkte. Laut Trendgerade kann Toni ca. 83 Punkte erwarten.
+Toni: "Ich hab insgesamt 42 Stunden gelernt."
 
-![Noten und Lernzeit: Rohdaten (a) und mit Modell (b); gestrichelt: Mittelwerte, Punkt: Tonis Vorhersage](../080-regression1_files/figure-html/fig-noten4-1.png){width="45%" fig-alt="Streudiagramm: Lernzeit in Stunden auf der x-Achse, Klausurpunkte auf der y-Achse. Die Punkte steigen im Mittel von links unten nach rechts oben, mit deutlicher Streuung."} ![](../080-regression1_files/figure-html/fig-noten4-2.png){width="45%" fig-alt="Dasselbe Streudiagramm mit gestrichelten Linien bei den Mittelwerten und einer ansteigenden blauen Geraden. Tonis Vorhersage bei 42 Stunden ist als oranger Punkt auf der Geraden markiert."}
+![Noten und Lernzeit: Rohdaten (a) und mit Modell (b); gestrichelt: Mittelwerte, Punkt: Tonis Vorhersage](../080-regression1_files/figure-html/fig-noten4-1.png){width="49%" fig-alt="Streudiagramm: Lernzeit in Stunden auf der x-Achse, Klausurpunkte auf der y-Achse. Die Punkte steigen im Mittel von links unten nach rechts oben, mit deutlicher Streuung."} ![](../080-regression1_files/figure-html/fig-noten4-2.png){width="49%" fig-alt="Dasselbe Streudiagramm mit gestrichelten Linien bei den Mittelwerten und einer ansteigenden blauen Geraden. Tonis Vorhersage bei 42 Stunden ist als oranger Punkt auf der Geraden markiert."}
+
+Je mehr Lernzeit, desto mehr Klausurpunkte: Laut Trendgerade kann Toni ca. **83 Punkte** erwarten.
 
 ::: footer
 Vorhersagen
@@ -106,13 +113,28 @@ Vorhersagen
 
 # Geradenmodelle {.center footer=false}
 
-## Vom Punktmodell zum Geradenmodell
+## Vom Punktmodell zum Geradenmodell {.nostretch}
 
-Wir modellieren die Daten (bzw. deren Zusammenhang) mit einer Geraden.
+:::: {.vergleich}
+::: {.seite}
+**Punktmodell**
 
-Ein *Geradenmodell* ist eine Verallgemeinerung des Punktmodells: Ein Punktmodell sagt für alle Beobachtungen den gleichen Wert vorher.
+![](../080-regression1_files/figure-html/fig-noten3-1.png){width="100%" fig-alt="Streudiagramm der Klausurpunkte von 100 Studierenden (x: Studierenden-ID, y: Punkte); eine waagrechte blaue Linie bei etwa 91 Punkten markiert den Mittelwert, um den die Punkte ohne erkennbares Muster streuen."}
 
-In einem Geradenmodell wird nicht mehr (notwendig) für jede Beobachtung die gleiche Vorhersage $\hat{y}$ gemacht.
+Für alle Beobachtungen der gleiche Wert
+:::
+::: {.seite}
+**Geradenmodell**
+
+![](../080-regression1_files/figure-html/fig-noten4-2.png){width="100%" fig-alt="Dasselbe Streudiagramm mit gestrichelten Linien bei den Mittelwerten und einer ansteigenden blauen Geraden. Tonis Vorhersage bei 42 Stunden ist als oranger Punkt auf der Geraden markiert."}
+
+Je nach $x$ eine andere Vorhersage $\hat{y}$
+:::
+::::
+
+::: {.notes}
+Wir modellieren die Daten (bzw. deren Zusammenhang) mit einer Geraden. Ein *Geradenmodell* ist eine Verallgemeinerung des Punktmodells: Ein Punktmodell sagt für alle Beobachtungen den gleichen Wert vorher. In einem Geradenmodell wird nicht mehr (notwendig) für jede Beobachtung die gleiche Vorhersage $\hat{y}$ gemacht.
+:::
 
 ::: footer
 Geradenmodelle
@@ -155,7 +177,7 @@ Geradenmodelle
 
 ## Elemente einer Regressionsgeraden
 
-![Achsenabschnitt ($\beta_0$) und Steigung ($\beta_1$) einer Regressionsgeraden [@menk_linear_2014]](../img/regr.png){width="55%" fig-alt="Koordinatensystem mit einer ansteigenden Regressionsgeraden. Der Achsenabschnitt beta0 ist als Punkt auf der y-Achse markiert; ein grau hinterlegtes Steigungsdreieck zwischen den Punkten P und Q zeigt, dass die Gerade beim Schritt von x0 zu x0 plus 1 um beta1 ansteigt."}
+![Achsenabschnitt ($\beta_0$) und Steigung ($\beta_1$) einer Regressionsgeraden [@menk_linear_2014]](../img/regr.png){width="66%" fig-alt="Koordinatensystem mit einer ansteigenden Regressionsgeraden. Der Achsenabschnitt beta0 ist als Punkt auf der y-Achse markiert; ein grau hinterlegtes Steigungsdreieck zwischen den Punkten P und Q zeigt, dass die Gerade beim Schritt von x0 zu x0 plus 1 um beta1 ansteigt."}
 
 ::: footer
 Geradenmodelle
@@ -184,7 +206,7 @@ Geradenmodelle
 
 ## Verschiedene Daten, verschiedene Geraden
 
-![Regressionsanalysen mit verschiedenen Koeffizienten, aber gleicher Modellgüte](../080-regression1_files/figure-html/fig-regr-div-1.png){width="45%" fig-alt="Streudiagramm mit steil ansteigender blauer Regressionsgeraden; die Punkte liegen eng um die Gerade."} ![](../080-regression1_files/figure-html/fig-regr-div-2.png){width="45%" fig-alt="Streudiagramm mit fallender blauer Regressionsgeraden und positivem Achsenabschnitt; die Punkte liegen ähnlich eng um die Gerade wie im ersten Datensatz."}
+![Regressionsanalysen mit verschiedenen Koeffizienten, aber gleicher Modellgüte](../080-regression1_files/figure-html/fig-regr-div-1.png){width="49%" fig-alt="Streudiagramm mit steil ansteigender blauer Regressionsgeraden; die Punkte liegen eng um die Gerade."} ![](../080-regression1_files/figure-html/fig-regr-div-2.png){width="49%" fig-alt="Streudiagramm mit fallender blauer Regressionsgeraden und positivem Achsenabschnitt; die Punkte liegen ähnlich eng um die Gerade wie im ersten Datensatz."}
 
 Je nach Datenlage können sich Regressionsgeraden in Steigung oder Achsenabschnitt unterscheiden.
 
@@ -192,13 +214,18 @@ Je nach Datenlage können sich Regressionsgeraden in Steigung oder Achsenabschni
 Geradenmodelle
 :::
 
-## Toni will es genau wissen
+## Toni will es genau wissen {.nostretch}
 
+:::: {.bild-text .bild-gross}
+::: {.bild}
+![Der Achsenabschnitt: Wie viele Punkte kann Toni erwarten bei 0 Lernstunden? (roter Punkt bei x=0)](../080-regression1_files/figure-html/fig-beta0-1.png){fig-alt="Streudiagramm Lernzeit gegen Klausurpunkte mit ansteigender blauer Regressionsgeraden und gestrichelten Mittelwertlinien. Die Gerade ist bis x gleich 0 verlängert; dort markiert ein roter Punkt den Achsenabschnitt, also die erwartete Punktzahl bei null Lernstunden."}
+:::
+::: {.text}
 "Wie viele Punkte bekomme ich, wenn ich gar nicht lerne? Und wie viele pro gelernter Stunde?"
 
-Den $\color{ycol}{Y}$-Wert bei $\color{xcol}{x}=0$ gibt der **Achsenabschnitt** zurück:
-
-![Der Achsenabschnitt: Wie viele Punkte kann Toni erwarten bei 0 Lernstunden? (roter Punkt bei x=0)](../080-regression1_files/figure-html/fig-beta0-1.png){width="45%" fig-alt="Streudiagramm Lernzeit gegen Klausurpunkte mit ansteigender blauer Regressionsgeraden und gestrichelten Mittelwertlinien. Die Gerade ist bis x gleich 0 verlängert; dort markiert ein roter Punkt den Achsenabschnitt, also die erwartete Punktzahl bei null Lernstunden."}
+Den $\color{ycol}{Y}$-Wert bei $\color{xcol}{x}=0$ gibt der **Achsenabschnitt** zurück (roter Punkt).
+:::
+::::
 
 ::: footer
 Geradenmodelle
@@ -260,11 +287,18 @@ predict(modell, newdata = tabelle_mit_prädiktorwerten)
 Geradenmodelle
 :::
 
-## Vorhersagefehler (Residuum)
+## Vorhersagefehler (Residuum) {.nostretch}
 
+:::: {.bild-text}
+::: {.bild}
+![](abbildungen/080-regression1-residuum.png){fig-alt="Streudiagramm von Lernzeit und Klausurpunkten mit Regressionsgerade. Für eine hervorgehobene Beobachtung zeigt ein senkrechter grüner Strich das Residuum e, den Abstand vom beobachteten Wert y (unten) zum vorhergesagten Wert y-Dach auf der Geraden."}
+:::
+::: {.text}
 Die Differenz zwischen tatsächlichem Wert und vorhergesagtem Wert nennt man Vorhersagefehler (*error*) oder *Residuum*:
 
 $$\color{errorcol}{e_i} = \color{ycol}{y_i} - \color{modelcol}{\hat{y}_i}$$
+:::
+::::
 
 ::: footer
 Geradenmodelle
@@ -272,7 +306,7 @@ Geradenmodelle
 
 ## Vorhersagefehler im Vergleich {.smaller}
 
-![Vorhersagefehler als Abweichungsbalken: Geradenmodell lm_toni (a) und Punktmodell lm0 (b)](../080-regression1_files/figure-html/fig-resid-1.png){width="42%" fig-alt="Streudiagramm Lernzeit gegen Klausurpunkte mit ansteigender blauer Regressionsgeraden; grüne senkrechte Striche verbinden jeden orangen Punkt mit der Geraden und zeigen die Vorhersagefehler, meist eher kurz."} ![](../080-regression1_files/figure-html/fig-resid-2.png){width="42%" fig-alt="Dasselbe Streudiagramm mit waagrechter blauer Linie beim Mittelwert der Klausurpunkte; die grünen Fehlerbalken von den Punkten zur Linie sind insgesamt deutlich länger als beim Geradenmodell."}
+![Vorhersagefehler als Abweichungsbalken: Geradenmodell lm_toni (a) und Punktmodell lm0 (b)](../080-regression1_files/figure-html/fig-resid-1.png){width="49%" fig-alt="Streudiagramm Lernzeit gegen Klausurpunkte mit ansteigender blauer Regressionsgeraden; grüne senkrechte Striche verbinden jeden orangen Punkt mit der Geraden und zeigen die Vorhersagefehler, meist eher kurz."} ![](../080-regression1_files/figure-html/fig-resid-2.png){width="49%" fig-alt="Dasselbe Streudiagramm mit waagrechter blauer Linie beim Mittelwert der Klausurpunkte; die grünen Fehlerbalken von den Punkten zur Linie sind insgesamt deutlich länger als beim Geradenmodell."}
 
 ```r
 mae(lm0)                  # 11.2
@@ -305,13 +339,43 @@ mse(lm_toni) / mse(lm0)   # 0.55
 Geradenmodelle
 :::
 
-## Berechnung der Modellkoeffizienten {.smaller}
+## Berechnung der Modellkoeffizienten {.nostretch}
 
-Wie legt man die Regressionsgerade in das Streudiagramm? Die Koeffizienten $\beta_0$ und $\beta_1$ wählt man so, dass die Residuen *minimal* sind — genauer: die Summe der quadrierten Residuen wird minimiert.
+:::: {.bild-text .bild-gross}
+::: {.bild}
+![Minimierung der Residuen (Bildquelle: Karsten Lübke, FOM)](../img/RegressionSpring.gif){fig-alt="Animiertes Streudiagramm mit etwa 14 Punkten, die einem ansteigenden Trend folgen. Eine zunächst waagrechte Gerade dreht sich schrittweise steiler; die als Federn gezeichneten Abstände der Punkte zur Geraden (Residuen) werden kürzer, bis die Gerade der kleinsten Quadrate erreicht ist."}
+:::
+::: {.text}
+Wie legt man die Regressionsgerade in das Streudiagramm?
 
+$\beta_0$ und $\beta_1$ wählt man so, dass die Residuen *minimal* sind.
+:::
+::::
+
+::: {.quelle}
+Bildquelle: Karsten Lübke, FOM
+:::
+
+::: footer
+Geradenmodelle
+:::
+
+## Minimiert wird die Summe der quadrierten Residuen {.nostretch}
+
+:::: {.bild-text}
+::: {.bild}
+![Minimierung der quadrierten Residuen](../img/RegressionRSS.gif){fig-alt="Animiertes Streudiagramm mit etwa 14 Punkten. Eine zunächst waagrechte Gerade wird schrittweise steiler; die quadrierten Residuen sind als orange Quadrate gezeichnet und werden kleiner, die Summe der Quadrate sinkt bis zum optimalen Modell."}
+:::
+::: {.text}
 $$\text{min}\sum_i \color{errorcol}{e_i}^2$$
 
-![Minimierung der Residuen (Bildquelle: Karsten Lübke, FOM)](../img/RegressionSpring.gif){width="32%" fig-alt="Animiertes Streudiagramm mit etwa 14 Punkten, die einem ansteigenden Trend folgen. Eine zunächst waagrechte Gerade dreht sich schrittweise steiler; die als Federn gezeichneten Abstände der Punkte zur Geraden (Residuen) werden kürzer, bis die Gerade der kleinsten Quadrate erreicht ist."} ![Minimierung der quadrierten Residuen](../img/RegressionRSS.gif){width="32%" fig-alt="Animiertes Streudiagramm mit etwa 14 Punkten. Eine zunächst waagrechte Gerade wird schrittweise steiler; die quadrierten Residuen sind als orange Quadrate gezeichnet und werden kleiner, die Summe der Quadrate sinkt bis zum optimalen Modell."}
+Jedes Quadrat im Bild ist ein quadriertes Residuum.
+:::
+::::
+
+::: {.quelle}
+Bildquelle: Karsten Lübke, FOM
+:::
 
 ::: footer
 Geradenmodelle
@@ -319,17 +383,28 @@ Geradenmodelle
 
 # $R^2$ als Maß der Modellgüte {.center footer=false}
 
-## Verringerung der Fehlerstreuung
+## Verringerung der Fehlerstreuung {.nostretch}
 
-`lm_toni` weist noch 55 % der Fehlerstreuung (MSE) des Nullmodells auf — das Modell hat sich also um $1 - 0{,}55 = 0{,}45$ verbessert.
-
-Wir vergleichen die Fehlerstreuung (MSE) des Modells mit der des Nullmodells:
+:::: {.bild-text}
+::: {.bild}
+![](abbildungen/080-regression1-r2-anteil.png){fig-alt="Zwei Balken für die Fehlerstreuung (MSE): Das Nullmodell hat 193 (100 Prozent), lm_toni nur noch 106 (55 Prozent). Die Lücke, gestrichelt umrandet, ist R-Quadrat gleich 0.45."}
+:::
+::: {.text}
+$R^2$ vergleicht die Fehlerstreuung des Modells mit der des Nullmodells:
 
 $$R^2 = 1 - \frac{\text{MSE}_{m}}{\text{MSE}_{m0}}$$
+
+$1 - 0.55 = 0.45$
+:::
+::::
 
 ```r
 r2(lm_toni)   # R2: 0.45
 ```
+
+::: {.notes}
+`lm_toni` weist noch 55 % der Fehlerstreuung (MSE) des Nullmodells auf; das Modell hat sich also um 0.45 verbessert.
+:::
 
 ::: footer
 $R^2$ als Maß der Modellgüte
@@ -347,13 +422,28 @@ Einfach gesagt: $R^2$ gibt an, wie gut (zu welchem Anteil) ein Modell die Zielva
 $R^2$ als Maß der Modellgüte
 :::
 
-## Extremfälle von R² {.smaller}
+## Extremfälle von R² {.nostretch}
 
-![Keine Korrelation ($r=0$, $R^2=0$) und perfekte Korrelation ($r=1$, $R^2=1$)](../080-regression1_files/figure-html/fig-r2-extreme-1.png){width="40%" fig-alt="Streudiagramm von 100 zufällig verteilten Punkten ohne erkennbares Muster mit einer blauen Regressionsgeraden, die nahezu waagrecht verläuft."} ![](../080-regression1_files/figure-html/fig-r2-extreme-2.png){width="40%" fig-alt="Zehn Punkte liegen exakt auf einer ansteigenden blauen Geraden; es gibt keine Abweichungen von der Geraden."}
+:::: {.vergleich}
+::: {.seite}
+**$R^2=0$**
 
-- $R^2=1$: Alle Punkte liegen auf der Geraden; die Prognose ist gleich dem beobachteten Wert.
-- $R^2=0$: Die Vorhersage ist so gut, als würde man für jedes $y$ den Mittelwert $\bar{y}$ vorhersagen.
-- Je größer $R^2$, desto besser passt das Modell zu den Daten ("Fit").
+![](../080-regression1_files/figure-html/fig-r2-extreme-1.png){width="100%" fig-alt="Streudiagramm von 100 zufällig verteilten Punkten ohne erkennbares Muster mit einer blauen Regressionsgeraden, die nahezu waagrecht verläuft."}
+
+So gut, als würde man immer den Mittelwert $\bar{y}$ vorhersagen
+:::
+::: {.seite}
+**$R^2=1$**
+
+![](../080-regression1_files/figure-html/fig-r2-extreme-2.png){width="100%" fig-alt="Zehn Punkte liegen exakt auf einer ansteigenden blauen Geraden; es gibt keine Abweichungen von der Geraden."}
+
+Alle Punkte liegen auf der Geraden
+:::
+::::
+
+::: {.notes}
+$R^2=1$: Die Prognose ist gleich dem beobachteten Wert ($r=1$). $R^2=0$: keine Korrelation ($r=0$). Je größer $R^2$, desto besser passt das Modell zu den Daten ("Fit").
+:::
 
 ::: footer
 $R^2$ als Maß der Modellgüte
@@ -371,12 +461,23 @@ Verschiedene Koeffizienten stehen zur Verfügung: $R^2$, $r$ (Korrelation von ta
 Interpretation eines Regressionsmodells
 :::
 
-## Koeffizienten interpretieren {.smaller}
+## Koeffizienten interpretieren
 
-- Achsenabschnitt ($\beta_0$) und Steigung ($\beta_1$) sind nur eingeschränkt zu interpretieren, wenn man die zugrundeliegenden kausalen Abhängigkeiten nicht kennt.
-- Allein aufgrund eines statistischen Zusammenhangs darf man keine kausalen Abhängigkeiten annehmen. Ohne Theorie kann man nur *deskriptiv* argumentieren — oder sich mit Modellgüte und Vorhersagen begnügen.
-- In `lm_toni` liegt der Achsenabschnitt bei $y \approx 46$: Beobachtungen mit $x=0$ können laut Modell diesen Wert erwarten.
-- Oft sind UV-Werte von 0 unrealistisch, z. B. bei einer Regression von Gewicht auf Körpergröße — es gibt keine Menschen der Größe 0.
+Ohne Kenntnis der kausalen Abhängigkeiten sind $\beta_0$ und $\beta_1$ nur eingeschränkt zu interpretieren.
+
+- Ein statistischer Zusammenhang allein belegt **keine** Kausalität
+- Ohne Theorie kann man nur *deskriptiv* argumentieren
+- Oder man begnügt sich mit Modellgüte und Vorhersagen
+
+::: footer
+Interpretation eines Regressionsmodells
+:::
+
+## Den Achsenabschnitt interpretieren
+
+In `lm_toni` liegt der Achsenabschnitt bei $y \approx 46$: Beobachtungen mit $x=0$ können laut Modell diesen Wert erwarten.
+
+Oft sind UV-Werte von 0 **unrealistisch**, z. B. bei einer Regression von Gewicht auf Körpergröße: Es gibt keine Menschen der Größe 0.
 
 ::: footer
 Interpretation eines Regressionsmodells
@@ -384,7 +485,7 @@ Interpretation eines Regressionsmodells
 
 ## Die Steigung interpretieren
 
-"Im Modell `lm_toni` beträgt der Regressionskoeffizient $\beta_1 = 0{,}88$. Zwei Studentinnen, deren Lernzeit sich um eine Stunde unterscheidet, unterscheiden sich *laut Modell* um den Wert von $\beta_1$."
+"Im Modell `lm_toni` beträgt der Regressionskoeffizient $\beta_1 = 0.88$. Zwei Studentinnen, deren Lernzeit sich um eine Stunde unterscheidet, unterscheiden sich *laut Modell* um den Wert von $\beta_1$."
 
 :::{.callout-caution}
 "Effekt" klingt kausal. Ohne weitere Absicherung darf man Regressionskoeffizienten *nicht* kausal verstehen — besser: *statistischer* Effekt.
@@ -400,8 +501,11 @@ Interpretation eines Regressionsmodells
 
 Wie viel Strom wird morgen verbraucht, welchen Preis erzielt ein Gebrauchtwagen, wie viele Kunden erwarten wir im nächsten Monat?
 
-- Aus vorhandenen Daten wird eine Gerade geschätzt; damit liest man Vorhersagen für neue Fälle ab
-- Grenzen kennen: Wie gut trägt das Modell (Modellgüte, $R^2$)?
+![](mermaid/080-regression1-praxis.png){width="100%" fig-alt="Ablauf: Aus vorhandenen Daten wird eine Gerade geschätzt, daraus folgt die Vorhersage für neue Fälle."}
+
+Grenzen kennen:
+
+- Wie gut trägt das Modell (Modellgüte, $R^2$)?
 - Für welchen Wertebereich der UV gilt es? Außerhalb ("Extrapolation") sind Vorhersagen riskant
 
 ::: footer
@@ -410,14 +514,25 @@ Praxisbezug
 
 # Wie man mit Statistik lügt {.center footer=false}
 
-## r vs. R²: eine nichtlineare Beziehung {.smaller}
+## r vs. R²: eine nichtlineare Beziehung {.nostretch}
 
-Der Unterschied in Modellgüte zwischen $r=.1$ und $r=.2$ ist *viel kleiner* als zwischen $r=.7$ und $r=.8$ — da $r = \sqrt{R^2}$, dürfen Unterschiede in $r$ nicht wie Unterschiede in $R^2$ interpretiert werden.
+:::: {.bild-text .bild-klein}
+::: {.bild}
+![](abbildungen/080-regression1-r-r2.png){fig-alt="Kurve von R-Quadrat gegen die Korrelation r von 0 bis 1, immer steiler ansteigend. Von r gleich 0.1 auf 0.2 steigt R-Quadrat nur um 0.03, von 0.7 auf 0.8 dagegen um 0.15."}
+:::
+::: {.text}
+Der Unterschied in Modellgüte zwischen $r=0.1$ und $r=0.2$ ist *viel kleiner* als zwischen $r=0.7$ und $r=0.8$.
 
-![Der Zusammenhang von r und R-Quadrat ist nicht linear](../080-regression1_files/figure-html/fig-r-r2-1.png){width="42%" fig-alt="Liniendiagramm: Korrelation r von -1 bis 1 auf der x-Achse, R-Quadrat von 0 bis 1 auf der y-Achse. Die Kurve ist eine nach oben geöffnete Parabel mit Minimum 0 bei r gleich 0 und Maximum 1 bei r gleich -1 und 1; sie steigt zu den Rändern hin immer steiler."}
+Denn: $r = \sqrt{R^2}$
+:::
+::::
 
 :::{.callout-caution}
 Unterschiede zwischen Korrelationsdifferenzen dürfen nicht linear interpretiert werden.
+:::
+
+::: {.notes}
+Da $r = \sqrt{R^2}$, dürfen Unterschiede in $r$ nicht wie Unterschiede in $R^2$ interpretiert werden.
 :::
 
 ::: footer
@@ -506,13 +621,16 @@ Fallbeispiel Mariokart
 
 Ziel: Immobilienpreise vorhersagen und die Vorhersagen als CSV bei [kaggle.com](https://www.kaggle.com/) einreichen — Kaggle-Competition "House Prices – Advanced Regression Techniques".
 
-:::{.callout-caution}
-Diese Fallstudie führt in die Prüfungsleistung "Prognosewettbewerb" ein.
-:::
+| Datei | Inhalt |
+|:---|:---|
+| *train.csv* (`d_train`) | Häuser mit bekanntem Preis (`SalePrice`), zum Modellbau |
+| *test.csv* (`d_test`) | Häuser, deren Preis vorhergesagt werden soll |
+| *data_description.txt* | Codebook |
+| *sample_submission.csv* | Beispiel einer Prognosedatei |
 
-- `d_train` (*train.csv*): Häuser mit bekanntem Preis (`SalePrice`) — zum Modellbau
-- `d_test` (*test.csv*): Häuser, deren Preis vorhergesagt werden soll
-- *data_description.txt*: Codebook; *sample_submission.csv*: Beispiel einer Prognosedatei
+: {tbl-colwidths="[36,64]"}
+
+Diese Fallstudie führt in die Prüfungsleistung "Prognosewettbewerb" ein.
 
 ::: footer
 Fallstudie Ames: Immobilienpreise vorhersagen
@@ -565,8 +683,10 @@ Fallstudie Ames: Immobilienpreise vorhersagen
 | Modell | Prädiktoren | RMSE (Dollar) | $R^2$ |
 |:-------|:------------|--------------:|------:|
 | `m0` | keine (Nullmodell, nur Mittelwert) | ca. 79 400 | 0 |
-| `lm_immo1` | `OverallQual` | ca. 48 600 | 0,63 |
-| `lm_immo2` | `OverallQual + GrLivArea + GarageCars` | ca. 40 600 | 0,74 |
+| `lm_immo1` | `OverallQual` | ca. 48 600 | 0.63 |
+| `lm_immo2` | `OverallQual + GrLivArea + GarageCars` | ca. 40 600 | 0.74 |
+
+: {tbl-colwidths="[14,50,24,12]"}
 
 Ob die Modellgüte "gut" ist, beurteilt man am besten *relativ* — im Vergleich zu anderen Modellen, mindestens zum Nullmodell.
 
@@ -588,7 +708,7 @@ write_csv(lm_immo2_subm, "data/ames-kaggle/lm_immo2_subm.csv")
 
 - Kaggle erwartet exakt zwei Spalten, `Id` und `SalePrice`, und so viele Zeilen wie `d_test`.
 - `write_csv` statt `write.csv`: Letzteres fügt ungefragt eine namenlose Zeilennummern-Spalte ein.
-- `lm_immo2` erzielte bei Kaggle einen Score von 0,555.
+- `lm_immo2` erzielte bei Kaggle einen Score von 0.555.
 
 ::: footer
 Fallstudie Ames: Immobilienpreise vorhersagen
@@ -596,7 +716,7 @@ Fallstudie Ames: Immobilienpreise vorhersagen
 
 ## Wie geht es besser?
 
-Diese Fallstudie hat ein einfaches Prognosemodell vorgestellt. Ansatzpunkte zur Verbesserung:
+Ansatzpunkte zur Verbesserung:
 
 - Welche UV sollte ich in das Modell aufnehmen?
 - Wie gehe ich mit fehlenden Werten um?
@@ -604,20 +724,33 @@ Diese Fallstudie hat ein einfaches Prognosemodell vorgestellt. Ansatzpunkte zur 
 - Sollte man manche UV quadrieren?
 - Wie gehe ich mit nominalskalierten Variablen mit vielen Stufen um?
 
-Viel Spielraum für Ihre Kreativität!
+::: {.notes}
+Diese Fallstudie hat ein einfaches Prognosemodell vorgestellt. Viel Spielraum für Ihre Kreativität!
+:::
 
 ::: footer
 Fallstudie Ames: Immobilienpreise vorhersagen
 :::
 
-## Vertiefung: Einflussreiche Beobachtungen {.smaller}
+## Vertiefung: Einflussreiche Beobachtungen {.nostretch}
 
-Auch eine Regressionsgerade lässt sich von einzelnen Beobachtungen mit extremen Werten stark lenken. Regression von `total_pr` auf `ship_pr`:
+:::: {.bild-text .bild-gross}
+::: {.bild}
+![](abbildungen/080-regression1-einfluss.png){fig-alt="Streudiagramm von Versandkosten und Gesamtpreis. Zwei Auktionen mit Preisen über 100 Dollar sind orange hervorgehoben. Mit allen Auktionen steigt die blaue Gerade mit 4.3 Dollar pro Dollar Versandkosten; ohne die zwei verläuft die gestrichelte Gerade mit Steigung 0.06 fast waagrecht."}
+:::
+::: {.text}
+**Zwei** Auktionen über 100 Dollar bestimmen das gesamte Modell:
 
-- Alle Auktionen: Steigung 4.3 Dollar pro Dollar Versandkosten, $R^2=0.29$
-- Ohne die zwei Auktionen mit Preisen über 100 Dollar: Steigung nur noch etwa 0.06, $R^2$ praktisch null
-- Zwei Beobachtungen haben das gesamte Modell bestimmt
-- Vor dem Interpretieren: Streudiagramm ansehen, prüfen, ob einzelne Punkte dominieren
+- alle: $R^2=0.29$
+- ohne die zwei: $R^2$ praktisch null
+
+Vor dem Interpretieren das Streudiagramm ansehen
+:::
+::::
+
+::: {.notes}
+Auch eine Regressionsgerade lässt sich von einzelnen Beobachtungen mit extremen Werten stark lenken. Regression von `total_pr` auf `ship_pr`: Steigung 4.3 Dollar pro Dollar Versandkosten mit allen Auktionen, nur noch etwa 0.06 ohne die zwei Auktionen mit Preisen über 100 Dollar. Daher vor dem Interpretieren prüfen, ob einzelne Punkte dominieren.
+:::
 
 ::: footer
 Vertiefung
